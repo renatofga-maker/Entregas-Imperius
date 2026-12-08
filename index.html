@@ -40,7 +40,7 @@ details{margin-top:8px}summary{cursor:pointer;color:#8b949e;font-size:12px}table
 <div style="padding:0 12px 16px"><details class="card"><summary>Painel e histórico</summary><div id="pai"></div></details></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-let DB_URL="COLE_AQUI_A_URL_DO_FIREBASE";DB_URL=DB_URL.trim().replace(/\/+$/,"");
+let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY=""; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const $=s=>document.querySelector(s),ME=Math.random().toString(36).slice(2),RD=Math.PI/180;
 const DEF={cfg:{band:500,poly:[[-1300,300],[-900,1000],[0,1200],[900,1000],[1400,200],[1100,-700],[200,-1100],[-800,-900]],org:[-21.2085,-50.4325],tc:6,tr:3,spd:25,maxMin:150},day:new Date().toISOString().slice(0,10),trip:[1,1],out:[false,false],items:[],hist:[],log:[],regs:{},ts:0};
