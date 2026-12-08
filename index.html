@@ -35,7 +35,7 @@ details{margin-top:8px}summary{cursor:pointer;color:#8b949e;font-size:12px}table
 <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button id="ecsv">CSV</button><button id="ejson">Backup JSON</button><button id="ijson">Importar</button></div>
 <small style="color:#8b949e;display:block;margin-top:6px">Firebase: cole a URL em DB_URL no início do script. Regras: {"rules":{"estado":{".read":true,".write":true}}}</small></details>
 <button id="nd" style="margin-top:10px">Novo dia (limpar tudo)</button></div>
-<div class="card"><h3>Mapa das zonas e rota</h3><div class="lg"><i style="background:#1a6fd8"></i>Motorista 1 = Território A<i style="background:#e07a00"></i>Motorista 2 = Território B (divisão otimizada automaticamente) · número = ordem da parada · 🏪 partida e chegada</div><div id="map"></div></div></div>
+<div class="card"><h3>Mapa das zonas e rota</h3><div class="lg"><i style="background:#1a6fd8"></i>Motorista 1 = Centro<i style="background:#e07a00"></i>Motorista 2 = Bairros · número = ordem da parada · 🏪 partida e chegada</div><div id="map"></div></div></div>
 <div class="cols" id="cols"></div>
 <div style="padding:0 12px 16px"><details class="card"><summary>Painel e histórico</summary><div id="pai"></div></details></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -46,7 +46,7 @@ const $=s=>document.querySelector(s),ME=Math.random().toString(36).slice(2),RD=M
 const DEF={cfg:{band:500,poly:[[-1300,300],[-900,1000],[0,1200],[900,1000],[1400,200],[1100,-700],[200,-1100],[-800,-900]],org:[-21.2085,-50.4325],tc:6,tr:3,spd:25,maxMin:150},day:new Date().toISOString().slice(0,10),trip:[1,1],out:[false,false],items:[],hist:[],log:[],regs:{},ts:0};
 let S=ld(),res=[],placing=null,q=[],busy=0,map,g,lastN=-1,on=DB_URL.startsWith("http");
 function ld(){try{let s=JSON.parse(localStorage.eV3);if(s)return Object.assign(structuredClone(DEF),s)}catch(e){}return structuredClone(DEF)}
-const ZONE={band:500,poly:[[-1300,300],[-900,1000],[0,1200],[900,1000],[1400,200],[1100,-700],[200,-1100],[-800,-900]],org:[-21.2085,-50.4325]},C=()=>Object.assign(S.cfg,{band:ZONE.band}),ORG=()=>C().org,PIV=()=>C().piv||C().org,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ZONE={cen:1600,band:500,poly:[[-1300,300],[-900,1000],[0,1200],[900,1000],[1400,200],[1100,-700],[200,-1100],[-800,-900]],org:[-21.2085,-50.4325]},C=()=>Object.assign(S.cfg,{band:ZONE.band}),ORG=()=>C().org,PIV=()=>C().piv||C().org,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim(),COL=["#1a6fd8","#e07a00"];
 const km=(a,b)=>Math.hypot((b[1]-a[1])*RD*Math.cos(a[0]*RD),(b[0]-a[0])*RD)*6371*1.3;
 const xy=(p,o)=>[(p[1]-o[1])*111320*Math.cos(o[0]*RD),(p[0]-o[0])*110540];
@@ -68,20 +68,10 @@ if(Math.abs(d-R)<c.band&&load(b)-load(ot)>=8)return[ot,"faixa flexível"];
 return[b,(pi?"zona central":"demais bairros")+" ("+Math.round(d)+" m do Impérios)"]}
 function cst(L){let p=ORG(),r=L.slice(),k=0;while(r.length){let b=0,bd=1e9;r.forEach((x,i)=>{let d=km(p,x.c);if(d<bd){bd=d;b=i}});k+=bd;p=r[b].c;r.splice(b,1)}return k+km(p,ORG())}
 const tmn=L=>cst(L)/C().spd*60+L.reduce((a,i)=>a+svc(i),0),JJ=(a,b)=>{let x=tmn(a),y=tmn(b);return x+y+1.5*Math.abs(x-y)};
-/* divisão ótima: separa as entregas livres em dois grupos geográficos que minimizam o tempo total e equilibram os dois motoristas */
+function isCenter(i){let b=norm(i.bai||"");if(b)return/\bcentro\b/.test(b);return Math.hypot(...xy(i.c,ORG()))<=ZONE.cen}
+/* regra fixa: Motorista 1 = Centro; Motorista 2 = Bairros */
 function optAll(){const lk=d=>S.out[d]||S.items.some(i=>i.drv==d&&i.done);
-let pend=S.items.filter(i=>i.c&&!i.done),fr=pend.filter(i=>!i.manual&&!(i.drv!=null&&lk(i.drv))),base=[0,1].map(d=>pend.filter(i=>!fr.includes(i)&&i.drv==d));if(!fr.length)return;
-const pen=(A,B)=>{let m={};A.forEach(i=>{let k=norm(i.bai||"");if(k)(m[k]=m[k]||[0,0])[0]++});B.forEach(i=>{let k=norm(i.bai||"");if(k)(m[k]=m[k]||[0,0])[1]++});return Object.values(m).reduce((s,v)=>s+4*Math.min(v[0],v[1]),0)};
-const Jf=g=>{let A=base[0].concat(g[0]),B=base[1].concat(g[1]);return JJ(A,B)+pen(A,B)};let best=null;
-for(let a=null;a===null||a<360;a=a===null?0:a+15)for(let r of [0,600,1000,1500,2200,3000]){let g=[[],[]];fr.forEach(i=>{let d=Math.hypot(...xy(i.c,ORG()));g[d<=r?0:(a===null||side(i.c,a)>=0?1:0)].push(i)});let j=Jf(g);if(!best||j<best.j)best={j,g}}
-let g=best.g,imp=1,n=0;
-while(imp&&n++<6){imp=0;let cur=Jf(g);
-for(let k=0;k<2;k++)for(let x of g[k].slice()){if(!g[k].includes(x))continue;let h=[g[0].filter(y=>y!=x),g[1].filter(y=>y!=x)];h[1-k].push(x);let j=Jf(h);if(j<cur-.01){g=h;cur=j;imp=1}}
-for(let x of g[0].slice())for(let y of g[1].slice()){if(!g[0].includes(x)||!g[1].includes(y))continue;let h=[g[0].filter(z=>z!=x).concat(y),g[1].filter(z=>z!=y).concat(x)],j=Jf(h);if(j<cur-.01){g=h;cur=j;imp=1}}}
-let keep=0,sw=0;fr.forEach(i=>{if(i.drv==null)return;if(g[i.drv].includes(i))keep++;if(g[1-i.drv].includes(i))sw++});
-const md=a=>a.length?a.reduce((s,i)=>s+Math.hypot(...xy(i.c,ORG())),0)/a.length:1e9;
-let flip=keep+sw?sw>keep:md(g[0])>md(g[1]);
-g.forEach((L,k)=>L.forEach(i=>{i.drv=flip?1-k:k;i.why="rota otimizada"}))}
+S.items.filter(i=>i.c&&!i.done&&!i.manual&&!(i.drv!=null&&lk(i.drv))).forEach(i=>{let ct=isCenter(i);i.drv=ct?0:1;i.why=ct?"Centro":"Bairro"})}
 function sug(d){let o=1-d,a=st(d),b=st(o);if(!(a.min>b.min+20||a.min>C().maxMin))return[];let rt=a.rt,ro=[ORG(),...b.rt.map(x=>x.c),ORG()],out=[];
 rt.forEach((x,i)=>{if(x.pri)return;let p=i?rt[i-1].c:ORG(),n=i<rt.length-1?rt[i+1].c:ORG(),rem=km(p,x.c)+km(x.c,n)-km(p,n),ins=1e9;
 for(let j=0;j<ro.length-1;j++)ins=Math.min(ins,km(ro[j],x.c)+km(x.c,ro[j+1])-km(ro[j],ro[j+1]));out.push({x,dl:(ins-rem)/C().spd*60})});
@@ -111,7 +101,7 @@ try{let j=await J("https://photon.komoot.io/api/?limit=3&lat=-21.2085&lon=-50.43
 return okc(c)?c:null}
 async function pump(){if(busy)return;busy=1;while(q.length){let it=q.shift();$("#gs").textContent="Localizando… "+(q.length+1);GE=0;GN=0;let c=null,ap=0;
 for(let[n,b] of [[1,1],[1,0],[0,1],[0,0]]){if(c)break;if(n&&!it.num||b&&!it.bai)continue;c=await geo(it.rua,n?it.num:"",b?it.bai:"");if(c&&it.num&&!n)ap=1}
-if(c){it.c=c;it.err="";if(ap)it.appr=1;it.type=it.type||(Math.hypot(...xy(c,ORG()))<=1500?"c":"r");optAll()}else it.err=GN&&GE>=GN?"sem acesso aos serviços de busca de endereço (internet ou bloqueio)":"endereço não encontrado em Araçatuba";
+if(c){it.c=c;it.err="";if(ap)it.appr=1;it.type=it.type||(isCenter(it)?"c":"r");optAll()}else it.err=GN&&GE>=GN?"sem acesso aos serviços de busca de endereço (internet ou bloqueio)":"endereço não encontrado em Araçatuba";
 save();await sl(500)}busy=0;$("#gs").textContent="";save()}
 function mk(rua,num,bai,cli,pri,type){let it={id:Date.now()+"_"+Math.random().toString(36).slice(2,6),rua,num,bai,cli,raw:[rua+(num?", "+num:""),bai].filter(Boolean).join(", "),key:norm(rua+" "+num),type,pri,done:0,c:null,drv:null};S.items.push(it);res.push(it.id);q.push(it)}
 $("#go").onclick=()=>{let rua=$("#rua").value.trim();if(!rua)return;res=[];mk(rua,$("#num").value.trim(),$("#bai").value.trim(),$("#cli").value.trim(),$("#pri").checked,null);["cli","rua","num","bai"].forEach(k=>$("#"+k).value="");$("#pri").checked=false;save();pump()};
@@ -120,7 +110,7 @@ mk(t[0].replace(/\s*\d+.*$/,""),num,t.slice(1).find(x=>x&&!/^\d/.test(x))||"",""
 function row(i,n,d){return`<div class="it ${i.done?"dn":""} d${i.drv}"><span class="n">${i.done?"✓":n||"–"}</span><span class="t"><b><span class="st ${i.pri?"on":""}" data-a="pri" data-id="${i.id}">★</span> ${esc(i.rua)}${i.num?", "+esc(i.num):""}${i.bai?" — "+esc(i.bai):""}</b><div>${esc(i.cli||"Sem nome")} · <span class="cr" data-a="typ" data-id="${i.id}">${i.type=="c"?"comercial":"residencial"}</span>${i.appr?" · localização aproximada":""}${i.why?" · "+esc(i.why):""}</div></span>${i.c?`<a class="wz" href="https://waze.com/ul?ll=${i.c[0]},${i.c[1]}&navigate=yes" target="_blank">Waze</a>`:""}<button data-a="done" data-id="${i.id}">✓</button><button data-a="swap" data-id="${i.id}">⇄ M${2-d}</button><button data-a="del" data-id="${i.id}">✕</button></div>`}
 function R(){let h="";[0,1].forEach(d=>{let s=st(d),its=S.items.filter(i=>i.drv==d),dn=its.filter(i=>i.done),w=[];if(s.min>C().maxMin)w.push(`⚠ tempo estimado acima de ${C().maxMin} min`);
 let sg=sug(d).map(g=>`<div>↪ ${esc(g.x.raw)} → ${name(1-d)} (${g.dl>=0?"+":""}${g.dl.toFixed(1)} min) <button data-a="move" data-id="${g.x.id}">Aprovar</button></div>`).join("");
-h+=`<div class="card d${d}"><div class="hd"><b class="t${d}">Motorista ${d+1} — Território ${d?"B":"A"}</b><span><button data-a="out" data-d="${d}">${S.out[d]?"🔒 Saiu":"Saiu para entregas"}</button> <button data-a="close" data-d="${d}">Fechar viagem e iniciar a próxima</button></span></div><div>Viagem ${Math.min(S.trip[d],4)} · <b>${its.length}</b> entregas · ${dn.length} feitas · ≈${s.k.toFixed(1)} km · ≈${s.min} min</div><div class="bar"><i style="width:${its.length?100*dn.length/its.length:0}%"></i></div>${w.map(x=>`<div class="warn">${x}</div>`).join("")}${sg?`<div class="warn"><b>Sugestão de transbordo:</b>${sg}</div>`:""}`
+h+=`<div class="card d${d}"><div class="hd"><b class="t${d}">Motorista ${d+1} — ${d?"Bairros":"Centro"}</b><span><button data-a="out" data-d="${d}">${S.out[d]?"🔒 Saiu":"Saiu para entregas"}</button> <button data-a="close" data-d="${d}">Fechar viagem e iniciar a próxima</button></span></div><div>Viagem ${Math.min(S.trip[d],4)} · <b>${its.length}</b> entregas · ${dn.length} feitas · ≈${s.k.toFixed(1)} km · ≈${s.min} min</div><div class="bar"><i style="width:${its.length?100*dn.length/its.length:0}%"></i></div>${w.map(x=>`<div class="warn">${x}</div>`).join("")}${sg?`<div class="warn"><b>Sugestão de transbordo:</b>${sg}</div>`:""}`
 +s.rt.map((i,k)=>row(i,k+1,d)).join("")+dn.map(i=>row(i,0,d)).join("")+its.filter(i=>!i.done&&!i.c).map(i=>row(i,0,d)).join("")+"</div>"});
 let un=S.items.filter(i=>i.drv==null);if(un.length)h+=`<div class="card" style="grid-column:1/-1"><b>Sem localização (${un.length})</b>`+un.map(i=>`<div class="it"><span class="t">${esc(i.raw)} ${q.includes(i)?"… localizando":""}${i.err?'<div style="font-size:11px;color:#f5d67a">'+esc(i.err)+"</div>":""}</span><button data-a="retry" data-id="${i.id}">Tentar de novo</button><button data-a="pin" data-id="${i.id}">📍 marcar no mapa</button><button data-a="set0" data-id="${i.id}">Mot. 1</button><button data-a="set1" data-id="${i.id}">Mot. 2</button><button data-a="del" data-id="${i.id}">✕</button></div>`).join("")+"</div>";
 $("#cols").innerHTML=h;
