@@ -51,13 +51,14 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").re
 const km=(a,b)=>Math.hypot((b[1]-a[1])*RD*Math.cos(a[0]*RD),(b[0]-a[0])*RD)*6371*1.3;
 const xy=(p,o)=>[(p[1]-o[1])*111320*Math.cos(o[0]*RD),(p[0]-o[0])*110540];
 const side=(p,a)=>{let v=xy(p,PIV());return Math.cos(a*RD)*v[1]-Math.sin(a*RD)*v[0]};
+const rdOf=i=>i.rd||S.trip[i.drv],cur=i=>rdOf(i)==S.trip[i.drv],lk=d=>S.out[d]||S.items.some(i=>i.drv==d&&i.done&&cur(i)),rdFor=d=>S.trip[d]+(lk(d)?1:0),splitNum=v=>{let m=v.trim().match(/^(.*?)[,\s]+(\d+[A-Za-z]?)$/);return m&&m[1].length>=4?[m[1].replace(/[,\s]+$/,""),m[2]]:null};
 const svc=i=>i.type=="c"?C().tc:C().tr,name=d=>"MOTORISTA "+(d+1);
 function opt(L,s,e){let r=[],p=s,m=L.slice();while(m.length){let b=0,bd=1e9;m.forEach((x,i)=>{let d=km(p,x.c);if(d<bd){bd=d;b=i}});p=m[b].c;r.push(m.splice(b,1)[0])}
 const T=a=>{let t=0,z=s;a.forEach(x=>{t+=km(z,x.c);z=x.c});return t+(e?km(z,e):0)};
 let im=1;while(im){im=0;for(let i=0;i<r.length-1;i++)for(let j=i+1;j<r.length;j++){let n=r.slice(0,i).concat(r.slice(i,j+1).reverse(),r.slice(j+1));if(T(n)<T(r)-1e-6){r=n;im=1}}}return r}
-function st(d,all){let pend=S.items.filter(i=>i.drv==d&&i.c&&(all||!i.done)),pr=opt(pend.filter(i=>i.pri),ORG(),null),last=pr.length?pr[pr.length-1].c:ORG(),rt=pr.concat(opt(pend.filter(i=>!i.pri),last,ORG())),k=0,z=ORG();
-rt.forEach(x=>{k+=km(z,x.c);z=x.c});k+=km(z,ORG());return{rt,k,min:Math.round(k/C().spd*60+pend.reduce((a,i)=>a+svc(i),0)),n:S.items.filter(i=>i.drv==d).length}}
-const load=d=>S.items.filter(i=>i.drv==d&&!i.done).reduce((a,i)=>a+svc(i)+4,0);
+function st(d,all){let pend=S.items.filter(i=>i.drv==d&&i.c&&cur(i)&&(all||!i.done)),pr=opt(pend.filter(i=>i.pri),ORG(),null),last=pr.length?pr[pr.length-1].c:ORG(),rt=pr.concat(opt(pend.filter(i=>!i.pri),last,ORG())),k=0,z=ORG();
+rt.forEach(x=>{k+=km(z,x.c);z=x.c});k+=km(z,ORG());return{rt,k,min:Math.round(k/C().spd*60+pend.reduce((a,i)=>a+svc(i),0)),n:S.items.filter(i=>i.drv==d&&cur(i)).length}}
+const load=d=>S.items.filter(i=>i.drv==d&&cur(i)&&!i.done).reduce((a,i)=>a+svc(i)+4,0);
 function inP(v,P){let c=0;for(let i=0,j=P.length-1;i<P.length;j=i++){let[a,b]=P[i],[x,y]=P[j];if((b>v[1])!=(y>v[1])&&v[0]<(x-a)*(v[1]-b)/(y-b)+a)c=!c}return c}
 function eD(v,P){let m=1e9;for(let i=0;i<P.length;i++){let a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((v[0]-a[0])*dx+(v[1]-a[1])*dy)/(dx*dx+dy*dy))),d=Math.hypot(v[0]-a[0]-t*dx,v[1]-a[1]-t*dy);if(d<m)m=d}return m}
 function cenR(){let a=S.log.concat(S.items).filter(i=>i.c).map(i=>[Math.hypot(...xy(i.c,ORG())),svc(i)+4]).sort((x,y)=>x[0]-y[0]);if(a.length<6)return 1800;let t=a.reduce((s,x)=>s+x[1],0),acc=0;for(let x of a){acc+=x[1];if(acc>=t/2)return Math.max(800,x[0])}return 1800}
@@ -70,8 +71,7 @@ function cst(L){let p=ORG(),r=L.slice(),k=0;while(r.length){let b=0,bd=1e9;r.for
 const tmn=L=>cst(L)/C().spd*60+L.reduce((a,i)=>a+svc(i),0),JJ=(a,b)=>{let x=tmn(a),y=tmn(b);return x+y+1.5*Math.abs(x-y)};
 function isCenter(i){let b=norm(i.bai||"");if(b)return/\bcentro\b/.test(b);return Math.hypot(...xy(i.c,ORG()))<=ZONE.cen}
 /* regra fixa: Motorista 1 = Centro; Motorista 2 = Bairros */
-function optAll(){const lk=d=>S.out[d]||S.items.some(i=>i.drv==d&&i.done);
-S.items.filter(i=>i.c&&!i.done&&!i.manual&&!(i.drv!=null&&lk(i.drv))).forEach(i=>{let ct=isCenter(i);i.drv=ct?0:1;i.why=ct?"Centro":"Bairro"})}
+function optAll(){S.items.filter(i=>i.c&&!i.done&&!i.manual&&i.drv==null).forEach(i=>{let ct=isCenter(i),d=ct?0:1;i.drv=d;i.why=ct?"Centro":"Bairro";i.rd=rdFor(d)})}
 function sug(d){let o=1-d,a=st(d),b=st(o);if(!(a.min>b.min+20||a.min>C().maxMin))return[];let rt=a.rt,ro=[ORG(),...b.rt.map(x=>x.c),ORG()],out=[];
 rt.forEach((x,i)=>{if(x.pri)return;let p=i?rt[i-1].c:ORG(),n=i<rt.length-1?rt[i+1].c:ORG(),rem=km(p,x.c)+km(x.c,n)-km(p,n),ins=1e9;
 for(let j=0;j<ro.length-1;j++)ins=Math.min(ins,km(ro[j],x.c)+km(x.c,ro[j+1])-km(ro[j],ro[j+1]));out.push({x,dl:(ins-rem)/C().spd*60})});
@@ -104,17 +104,17 @@ for(let[n,b] of [[1,1],[1,0],[0,1],[0,0]]){if(c)break;if(n&&!it.num||b&&!it.bai)
 if(c){it.c=c;it.err="";if(ap)it.appr=1;it.type=it.type||(isCenter(it)?"c":"r");optAll()}else it.err=GN&&GE>=GN?"sem acesso aos serviços de busca de endereço (internet ou bloqueio)":"endereço não encontrado em Araçatuba";
 save();await sl(500)}busy=0;$("#gs").textContent="";save()}
 function mk(rua,num,bai,cli,pri,type){let it={id:Date.now()+"_"+Math.random().toString(36).slice(2,6),rua,num,bai,cli,raw:[rua+(num?", "+num:""),bai].filter(Boolean).join(", "),key:norm(rua+" "+num),type,pri,done:0,c:null,drv:null};S.items.push(it);res.push(it.id);q.push(it)}
-$("#go").onclick=()=>{let rua=$("#rua").value.trim();if(!rua)return;res=[];mk(rua,$("#num").value.trim(),$("#bai").value.trim(),$("#cli").value.trim(),$("#pri").checked,null);["cli","rua","num","bai"].forEach(k=>$("#"+k).value="");$("#pri").checked=false;save();pump()};
+$("#go").onclick=()=>{let rua=$("#rua").value.trim(),num=$("#num").value.trim();if(!rua)return;if(!num){let m=splitNum(rua);if(m){rua=m[0];num=m[1]}}res=[];mk(rua,num,$("#bai").value.trim(),$("#cli").value.trim(),$("#pri").checked,null);["cli","rua","num","bai"].forEach(k=>$("#"+k).value="");$("#pri").checked=false;save();pump()};
 $("#gob").onclick=()=>{res=[];$("#inp").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,40).forEach(l=>{let ty=/#c\b/i.test(l)?"c":/#r\b/i.test(l)?"r":null,pri=/#p\b/i.test(l),t=l.replace(/#[pcr]\b/gi,"").split(/[,;]/).map(x=>x.trim()),m=t[0].match(/\d+/),num=m?m[0]:(t.slice(1).find(x=>/^\d+\w?$/.test(x))||"");
 mk(t[0].replace(/\s*\d+.*$/,""),num,t.slice(1).find(x=>x&&!/^\d/.test(x))||"","",pri,ty)});$("#inp").value="";save();pump()};
 function row(i,n,d){return`<div class="it ${i.done?"dn":""} d${i.drv}"><span class="n">${i.done?"✓":n||"–"}</span><span class="t"><b><span class="st ${i.pri?"on":""}" data-a="pri" data-id="${i.id}">★</span> ${esc(i.rua)}${i.num?", "+esc(i.num):""}${i.bai?" — "+esc(i.bai):""}</b><div>${esc(i.cli||"Sem nome")} · <span class="cr" data-a="typ" data-id="${i.id}">${i.type=="c"?"comercial":"residencial"}</span>${i.appr?" · localização aproximada":""}${i.why?" · "+esc(i.why):""}</div></span>${i.c?`<a class="wz" href="https://waze.com/ul?ll=${i.c[0]},${i.c[1]}&navigate=yes" target="_blank">Waze</a>`:""}<button data-a="done" data-id="${i.id}">✓</button><button data-a="swap" data-id="${i.id}">⇄ M${2-d}</button><button data-a="del" data-id="${i.id}">✕</button></div>`}
-function R(){let h="";[0,1].forEach(d=>{let s=st(d),its=S.items.filter(i=>i.drv==d),dn=its.filter(i=>i.done),w=[];if(s.min>C().maxMin)w.push(`⚠ tempo estimado acima de ${C().maxMin} min`);
+function R(){let h="";[0,1].forEach(d=>{let s=st(d),its=S.items.filter(i=>i.drv==d&&cur(i)),qq=S.items.filter(i=>i.drv==d&&!cur(i)),dn=its.filter(i=>i.done),w=[];if(s.min>C().maxMin)w.push(`⚠ tempo estimado acima de ${C().maxMin} min`);
 let sg=sug(d).map(g=>`<div>↪ ${esc(g.x.raw)} → ${name(1-d)} (${g.dl>=0?"+":""}${g.dl.toFixed(1)} min) <button data-a="move" data-id="${g.x.id}">Aprovar</button></div>`).join("");
 h+=`<div class="card d${d}"><div class="hd"><b class="t${d}">Motorista ${d+1} — ${d?"Bairros":"Centro"}</b><span><button data-a="out" data-d="${d}">${S.out[d]?"🔒 Saiu":"Saiu para entregas"}</button> <button data-a="close" data-d="${d}">Fechar viagem e iniciar a próxima</button></span></div><div>Viagem ${Math.min(S.trip[d],4)} · <b>${its.length}</b> entregas · ${dn.length} feitas · ≈${s.k.toFixed(1)} km · ≈${s.min} min</div><div class="bar"><i style="width:${its.length?100*dn.length/its.length:0}%"></i></div>${w.map(x=>`<div class="warn">${x}</div>`).join("")}${sg?`<div class="warn"><b>Sugestão de transbordo:</b>${sg}</div>`:""}`
-+s.rt.map((i,k)=>row(i,k+1,d)).join("")+dn.map(i=>row(i,0,d)).join("")+its.filter(i=>!i.done&&!i.c).map(i=>row(i,0,d)).join("")+"</div>"});
++s.rt.map((i,k)=>row(i,k+1,d)).join("")+dn.map(i=>row(i,0,d)).join("")+its.filter(i=>!i.done&&!i.c).map(i=>row(i,0,d)).join("")+(qq.length?`<div class="warn" style="background:#12304d;color:#9cc9ff">Próxima viagem (${qq.length}) — já pode lançar; entra quando fechar a viagem atual</div>`+qq.map((i,k)=>row(i,k+1,d)).join(""):"")+"</div>"});
 let un=S.items.filter(i=>i.drv==null);if(un.length)h+=`<div class="card" style="grid-column:1/-1"><b>Sem localização (${un.length})</b>`+un.map(i=>`<div class="it"><span class="t">${esc(i.raw)} ${q.includes(i)?"… localizando":""}${i.err?'<div style="font-size:11px;color:#f5d67a">'+esc(i.err)+"</div>":""}</span><button data-a="retry" data-id="${i.id}">Tentar de novo</button><button data-a="pin" data-id="${i.id}">📍 marcar no mapa</button><button data-a="set0" data-id="${i.id}">Mot. 1</button><button data-a="set1" data-id="${i.id}">Mot. 2</button><button data-a="del" data-id="${i.id}">✕</button></div>`).join("")+"</div>";
 $("#cols").innerHTML=h;
-$("#res").innerHTML=res.map(id=>S.items.find(i=>i.id==id)).filter(i=>i&&i.drv!=null).map(i=>`<div class="big d${i.drv}">${name(i.drv)}<small>${esc(i.raw)} — ${esc(i.why)}${i.appr?" (localização aproximada)":""}</small></div>`).join("");
+$("#res").innerHTML=res.map(id=>S.items.find(i=>i.id==id)).filter(i=>i&&i.drv!=null).map(i=>`<div class="big d${i.drv}">${name(i.drv)}<small>${esc(i.raw)} — ${esc(i.why)}${rdOf(i)>S.trip[i.drv]?" · PRÓXIMA VIAGEM":""}${i.appr?" (localização aproximada)":""}</small></div>`).join("");
 if(map)drawMap();dash()}
 function dash(){let all=S.log.concat(S.items),by=[0,1].map(d=>all.filter(i=>i.drv==d).length),H=S.hist,av=d=>{let t=H.filter(x=>x.drv==d);return t.length?(t.reduce((a,x)=>a+x.n,0)/t.length).toFixed(1):"—"};
 let sc={};all.forEach(i=>{let s=norm(i.rua||"");if(s)sc[s]=(sc[s]||0)+1});let top=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -123,17 +123,17 @@ $("#pai").innerHTML=`<p>Entregas (histórico + hoje): Motorista 1 <b>${by[0]}</b
 document.onclick=e=>{let b=e.target.closest("[data-a]");if(!b)return;let a=b.dataset.a,it=S.items.find(i=>i.id==b.dataset.id);
 if(a=="out")S.out[+b.dataset.d]=!S.out[+b.dataset.d];
 if(a=="done"){it.done=it.done?0:1;it.doneTs=it.done?Date.now():0;if(it.done&&it.drv!=null)S.regs[it.key]=it.drv}
-if(a=="swap"){it.drv=1-it.drv;it.manual=1;it.why="trocado manualmente";S.regs[it.key]=it.drv}
-if(a=="move"){it.drv=1-it.drv;it.manual=1;it.why="transbordo aprovado"}
+if(a=="swap"){let qd=rdOf(it)>S.trip[it.drv];it.drv=1-it.drv;it.rd=S.trip[it.drv]+(qd?1:0);it.manual=1;it.why="trocado manualmente";S.regs[it.key]=it.drv}
+if(a=="move"){let qd=rdOf(it)>S.trip[it.drv];it.drv=1-it.drv;it.rd=S.trip[it.drv]+(qd?1:0);it.manual=1;it.why="transbordo aprovado"}
 if(a=="pri")it.pri=!it.pri;if(a=="typ")it.type=it.type=="c"?"r":"c";
 if(a=="del")S.items=S.items.filter(i=>i!=it);
-if(a=="set0"||a=="set1"){it.drv=+a[3];it.manual=1;it.why="manual";it.type=it.type||"r"}
+if(a=="set0"||a=="set1"){it.drv=+a[3];it.rd=rdFor(it.drv);it.manual=1;it.why="manual";it.type=it.type||"r"}
 if(a=="retry"){it.err="";q.push(it);pump()}
 if(a=="pin"){placing=it.id;alert("Clique no mapa onde fica a entrega.");return}
 if(a=="ang"){C().ang=+b.dataset.v;$("#ang").value=C().ang;$("#va").textContent=C().ang}
-if(a=="close"){let d=+b.dataset.d,its=S.items.filter(i=>i.drv==d),dn=its.filter(i=>i.done);if(!its.length||!confirm(name(d)+": fechar viagem "+S.trip[d]+"? As pendentes viram prioridade da próxima."))return;
+if(a=="close"){let d=+b.dataset.d,its=S.items.filter(i=>i.drv==d&&cur(i)),dn=its.filter(i=>i.done);if(!its.length||!confirm(name(d)+": fechar viagem "+S.trip[d]+"? As pendentes viram prioridade da próxima."))return;
 let s=st(d,1),t0=Math.min(...dn.map(i=>i.doneTs||1e15));S.hist.push({day:S.day,drv:d,trip:S.trip[d],n:its.length,est:s.min,act:dn.length?Math.round((Date.now()-t0)/6e4):null});
-dn.forEach(i=>S.log.push({...i,trip:S.trip[d],day:S.day}));S.items=S.items.filter(i=>!(i.drv==d&&i.done));S.items.forEach(i=>{if(i.drv==d)i.pri=true});S.trip[d]++;S.out[d]=false}
+dn.forEach(i=>S.log.push({...i,trip:S.trip[d],day:S.day}));S.items=S.items.filter(i=>!(i.drv==d&&i.done));S.items.forEach(i=>{if(i.drv==d&&cur(i)){i.pri=true;i.rd=S.trip[d]+1}});S.trip[d]++;S.out[d]=false}
 save()};
 const off=(p,dx,dy)=>[p[0]+dy/110540,p[1]+dx/(111320*Math.cos(p[0]*RD))];
 function initMap(){map=L.map("map").setView(ORG(),13);const TP=[["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}","Esri"],["https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png","© OpenStreetMap © CARTO"],["https://tile.openstreetmap.org/{z}/{x}/{y}.png","© OpenStreetMap"]];let ti=0,te=0,tl;const useT=()=>{if(tl)map.removeLayer(tl);tl=L.tileLayer(TP[ti][0],{subdomains:"abcd",maxZoom:19,attribution:TP[ti][1]}).addTo(map);te=0;tl.on("tileerror",()=>{if(++te>=4&&ti<TP.length-1){ti++;useT()}})};useT();g=L.layerGroup().addTo(map);
@@ -148,7 +148,7 @@ s.rt.forEach((x,k)=>L.marker(x.c,{icon:L.divIcon({className:"",iconSize:[26,26],
 S.items.filter(i=>i.drv==d&&i.done&&i.c).forEach(x=>L.marker(x.c,{icon:L.divIcon({className:"",iconSize:[26,26],html:'<div class="mk dn">✓</div>'})}).bindTooltip(x.raw).addTo(g))});
 L.marker(ORG(),{zIndexOffset:900,icon:L.divIcon({html:'<div style="font-size:22px">🏪</div>',className:"",iconSize:[24,24]})}).addTo(g);
 let pts=S.items.filter(i=>i.c).map(i=>i.c);if(pts.length!=lastN){lastN=pts.length;if(pts.length)map.fitBounds(L.latLngBounds([ORG(),...pts]).pad(.15))}}
-const nx={cli:"rua",rua:"num",num:"bai"};["cli","rua","num","bai"].forEach(k=>$("#"+k).addEventListener("keydown",e=>{if(e.key!="Enter")return;e.preventDefault();if(nx[k])$("#"+nx[k]).focus();else{$("#go").click();$("#rua").focus()}}));$("#rua").focus();
+const nx={cli:"rua",rua:"num",num:"bai"};["cli","rua","num","bai"].forEach(k=>$("#"+k).addEventListener("keydown",e=>{if(e.key!="Enter")return;e.preventDefault();if(k=="rua"&&!$("#num").value&&splitNum($("#rua").value)){let m=splitNum($("#rua").value);$("#rua").value=m[0];$("#num").value=m[1];$("#bai").focus()}else if(nx[k])$("#"+nx[k]).focus();else{$("#go").click();$("#rua").focus()}}));$("#rua").focus();
 if(!S.orgOk)geo("Rua Prudente de Morais","128","").then(c=>{if(c){S.cfg.org=c;S.orgOk=1;save()}}).catch(()=>{});
 try{initMap()}catch(e){$("#map").innerHTML='<p style="padding:20px">Mapa indisponível: conecte à internet para carregar o mapa.</p>'}
 document.querySelectorAll("[data-k]").forEach(el=>{el.value=C()[el.dataset.k];el.onchange=()=>{C()[el.dataset.k]=+el.value;save()}});
