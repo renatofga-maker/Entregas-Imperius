@@ -51,7 +51,7 @@ const $=s=>document.querySelector(s),ME=Math.random().toString(36).slice(2),RD=M
 const DEF={cfg:{band:500,poly:[[-1300,300],[-900,1000],[0,1200],[900,1000],[1400,200],[1100,-700],[200,-1100],[-800,-900]],org:[-21.2085,-50.4325],tc:6,tr:3,spd:25,maxMin:150},day:new Date().toISOString().slice(0,10),trip:[1,1],out:[false,false],items:[],hist:[],log:[],regs:{},ts:0};
 let S=ld(),res=[],placing=null,q=[],busy=0,map,g,lastN=-1,on=DB_URL.startsWith("http");
 function ld(){try{let s=JSON.parse(localStorage.eV3);if(s)return Object.assign(structuredClone(DEF),s)}catch(e){}return structuredClone(DEF)}
-const ZONE={cen:1600,band:500,poly:[[-1300,300],[-900,1000],[0,1200],[900,1000],[1400,200],[1100,-700],[200,-1100],[-800,-900]],org:[-21.2085,-50.4325]},C=()=>Object.assign(S.cfg,{band:ZONE.band}),ORG=()=>C().org,PIV=()=>C().piv||C().org,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ZONE={cen:1200,band:500,poly:[[-1300,300],[-900,1000],[0,1200],[900,1000],[1400,200],[1100,-700],[200,-1100],[-800,-900]],org:[-21.2085,-50.4325]},C=()=>Object.assign(S.cfg,{band:ZONE.band}),ORG=()=>C().org,PIV=()=>C().piv||C().org,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim(),COL=["#1a6fd8","#e07a00"];
 const km=(a,b)=>Math.hypot((b[1]-a[1])*RD*Math.cos(a[0]*RD),(b[0]-a[0])*RD)*6371*1.3;
 const xy=(p,o)=>[(p[1]-o[1])*111320*Math.cos(o[0]*RD),(p[0]-o[0])*110540];
@@ -74,9 +74,16 @@ if(Math.abs(d-R)<c.band&&load(b)-load(ot)>=8)return[ot,"faixa flexível"];
 return[b,(pi?"zona central":"demais bairros")+" ("+Math.round(d)+" m do Impérios)"]}
 function cst(L){let p=ORG(),r=L.slice(),k=0;while(r.length){let b=0,bd=1e9;r.forEach((x,i)=>{let d=km(p,x.c);if(d<bd){bd=d;b=i}});k+=bd;p=r[b].c;r.splice(b,1)}return k+km(p,ORG())}
 const tmn=L=>cst(L)/C().spd*60+L.reduce((a,i)=>a+svc(i),0),JJ=(a,b)=>{let x=tmn(a),y=tmn(b);return x+y+1.5*Math.abs(x-y)};
-function isCenter(i){let b=norm(i.bai||"");if(b)return/\bcentro\b/.test(b);return Math.hypot(...xy(i.c,ORG()))<=ZONE.cen}
+function isCenter(i){return dist0(i)<=ZONE.cen}
+const dist0=i=>Math.hypot(...xy(i.c,ORG()));
 /* regra fixa: Motorista 1 = Centro; Motorista 2 = Bairros */
-function optAll(){S.items.filter(i=>i.c&&!i.done&&!i.manual&&i.drv==null).forEach(i=>{let ct=isCenter(i),d=ct?0:1;i.drv=d;i.why=ct?"Centro":"Bairro";i.rd=rdFor(d)})}
+/* equilíbrio: se o Motorista 2 ficar muito mais carregado, as entregas de bairro mais próximas do centro passam para o Motorista 1 */
+function bal(){if(lk(0)||lk(1))return;const fr=i=>i.c&&!i.done&&!i.manual&&cur(i)&&!i.pri;
+for(let n=0;n<60;n++){let a=st(0).min,b=st(1).min,df=b-a;
+if(df>15){let c=S.items.filter(i=>fr(i)&&i.drv==1).sort((x,y)=>dist0(x)-dist0(y))[0];if(!c)break;c.drv=0;let df2=st(1).min-st(0).min;if(Math.abs(df2)>=Math.abs(df)){c.drv=1;break}c.why="Bairro próximo (balanceado)"}
+else if(df<-15){let c=S.items.filter(i=>fr(i)&&i.drv==0&&i.why=="Bairro próximo (balanceado)").sort((x,y)=>dist0(y)-dist0(x))[0];if(!c)break;c.drv=1;let df2=st(1).min-st(0).min;if(Math.abs(df2)>=Math.abs(df)){c.drv=0;break}c.why="Bairro"}
+else break}}
+function optAll(){S.items.filter(i=>i.c&&!i.done&&!i.manual&&i.drv==null).forEach(i=>{let ct=isCenter(i),d=ct?0:1;i.drv=d;i.why=ct?"Centro":"Bairro";i.rd=rdFor(d)});bal()}
 function sug(d){let o=1-d,a=st(d),b=st(o);if(!(a.min>b.min+20||a.min>C().maxMin))return[];let rt=a.rt,ro=[ORG(),...b.rt.map(x=>x.c),ORG()],out=[];
 rt.forEach((x,i)=>{if(x.pri)return;let p=i?rt[i-1].c:ORG(),n=i<rt.length-1?rt[i+1].c:ORG(),rem=km(p,x.c)+km(x.c,n)-km(p,n),ins=1e9;
 for(let j=0;j<ro.length-1;j++)ins=Math.min(ins,km(ro[j],x.c)+km(x.c,ro[j+1])-km(ro[j],ro[j+1]));out.push({x,dl:(ins-rem)/C().spd*60})});
