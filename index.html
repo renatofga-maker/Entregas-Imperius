@@ -56,7 +56,8 @@ const TOMTOM_KEY="utxw3Yt2zCBbnUHFkqe7MWsGwp8jE53m"; // opcional: chave gratuita
 const FB_KEY="",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
 const $=s=>document.querySelector(s),ME=Math.random().toString(36).slice(2),RD=Math.PI/180;
 const DM=new URLSearchParams(location.search).get("m"),DMd=DM=="1"?0:DM=="2"?1:null;if(DMd!=null)document.body.classList.add("dm","dm"+DMd);
-try{let c=document.createElement("canvas");c.width=c.height=180;let x=c.getContext("2d");x.fillStyle="#1a6fd8";x.fillRect(0,0,180,180);x.font="110px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("📦",90,98);$("#ati").href=c.toDataURL("image/png")}catch(e){}
+try{let c=document.createElement("canvas");c.width=c.height=180;let x=c.getContext("2d");x.fillStyle=DMd==null?"#1f2937":DMd?"#e07a00":"#1a6fd8";x.fillRect(0,0,180,180);x.textAlign="center";x.textBaseline="middle";if(DMd==null){x.font="110px serif";x.fillText("📦",90,98)}else{x.fillStyle="#fff";x.font="bold 120px system-ui,sans-serif";x.fillText(""+(DMd+1),90,92);x.font="bold 26px system-ui,sans-serif";x.fillText(DMd?"BAIRROS":"CENTRO",90,152)}$("#ati").href=c.toDataURL("image/png")}catch(e){}
+if(DMd!=null){let t="Motorista "+(DMd+1);document.title=t;let m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content=t}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 const DEF={cfg:{band:500,poly:[[-1300,300],[-900,1000],[0,1200],[900,1000],[1400,200],[1100,-700],[200,-1100],[-800,-900]],org:[-21.2085,-50.4325],tc:6,tr:3,spd:25,maxMin:150},day:new Date().toISOString().slice(0,10),trip:[1,1],out:[false,false],ots:[0,0],items:[],hist:[],log:[],regs:{},ts:0};
 let S=ld(),res=[],placing=null,q=[],busy=0,map,g,lastN=-1,on=DB_URL.startsWith("http");
