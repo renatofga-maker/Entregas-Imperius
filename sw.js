@@ -1,4 +1,4 @@
-const V="2.0",C="entregas-v"+V,T="entregas-tiles",TH=["server.arcgisonline.com","basemaps.cartocdn.com","tile.openstreetmap.org"];let puts=0;
+const V="3.0",C="entregas-v"+V,T="entregas-tiles",TH=["server.arcgisonline.com","basemaps.cartocdn.com","tile.openstreetmap.org"];let puts=0;
 const isTile=u=>TH.some(h=>u.host==h||u.host.endsWith("."+h))||((u.host=="api.tomtom.com"||u.host.endsWith(".api.tomtom.com"))&&u.pathname.startsWith("/map/"));
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(["./","./index.html"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!=C&&n!=T).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
