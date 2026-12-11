@@ -372,9 +372,40 @@ button{background:#1d2a56;border:1.5px solid #3a4886}
 .mk.dn{position:relative;background:#7b8394!important;opacity:1;border-color:#d1d5db}
 .mk.dn i{position:absolute;right:-6px;top:-6px;width:15px;height:15px;border-radius:50%;background:#22c55e;color:#fff;font-style:normal;font-size:9px;display:grid;place-items:center;border:1.5px solid #fff}
 
+
+/* =================== v4.2 =================== */
+header.ab{height:auto;min-height:calc(60px + env(safe-area-inset-top));padding-bottom:8px;padding-top:calc(env(safe-area-inset-top) + 8px);align-items:center}
+.brand{font-size:clamp(14.5px,4.3vw,17px);line-height:1.2;white-space:normal}
+.brand span{color:var(--tx2);font-weight:600}
+.hsub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px}
+#sync{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+#ver{height:22px;padding:0 8px;font-size:11px}
+.gear{width:44px;height:44px;min-height:44px;padding:0;border-radius:14px;flex:none;color:#cfe0ff;background:rgba(79,140,255,.16)!important;border:1.5px solid rgba(79,140,255,.45)!important}
+.gear svg{width:22px;height:22px}
+.dm .gear{display:none!important}
+/* form tabs: the unselected one is clearly a button */
+.seg button:not(.on){background:linear-gradient(180deg,#a9c8ff,#86b0ff);border:1.5px solid #c7dbff;color:#0b1a3d;font-weight:750}
+/* fields stand out more */
+input,textarea,select{background-color:#17234a;border:1.5px solid #3f4f92}
+input::placeholder,textarea::placeholder{color:#7d89b4}
+.ckl{background:#17234a;border:1.5px solid #3f4f92}
+.fsc{background:#080d1d}
+.fld label,.fp>label{color:#eef2fb;font-size:13px}
+/* map: only the map, small status strip on top */
+.mbot{display:none}
+body[data-t=map] #v-map{display:flex;flex-direction:column;height:calc(100vh - var(--hh) - var(--th));height:calc(100dvh - var(--hh) - var(--th))}
+#v-map #map{flex:1;height:auto;min-height:0}
+.mtop{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px var(--pad);background:rgba(10,16,34,.95);border-bottom:1px solid var(--ln)}
+.mtop:has(#rstat:empty):has(#mv[style*="none"]){display:none}
+#rstat{display:flex;gap:8px;margin:0;overflow-x:auto;scrollbar-width:none}#rstat::-webkit-scrollbar{display:none}
+.rs{flex:1 0 150px;gap:8px;padding:6px 10px;border-radius:12px;background:#121b38;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.rsx{display:flex;flex-direction:column;min-width:0;line-height:1.25}.rsx b{font-size:13px}.rsx small{font-size:11.5px;color:var(--tx2);white-space:nowrap}
+.rs .rv{margin:0;text-align:left;font-weight:600;color:var(--mu)}
+#mv{padding:3px;background:#070b18;border:1px solid var(--ln2)}#mv button{min-height:32px}
+@media(min-width:900px){#map{height:auto}body[data-t=map] #v-map{height:calc(100vh - var(--hh))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header class="ab"><div class="hb"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><div class="hbt"><div class="brand">Imperius <span>Entregas</span></div><span id="sync" role="status"></span><h1>Roteador de Entregas</h1></div></div><div class="hr"><button id="inst" style="display:none" aria-label="Instalar app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar</button><span id="ver" data-a="diag" title="Diagnóstico" role="button"></span></div></header>
+<header class="ab"><div class="hb"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><div class="hbt"><div class="brand">Imperius <span>Roteador de Entregas</span></div><div class="hsub"><span id="sync" role="status"></span><span id="ver" data-a="diag" title="Diagnóstico" role="button"></span></div><h1>Roteador de Entregas</h1></div></div><div class="hr"><button id="inst" style="display:none" aria-label="Instalar app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar</button><button id="gear" class="gear" aria-label="Ajustes e backup" title="Ajustes e backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
 <div id="ibar"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span><b>Instale o app</b>Abre em tela cheia, sem a barra do navegador.</span><button class="b-pr" id="ibi">Instalar</button><button class="x" id="ibx" aria-label="Fechar">✕</button></div>
 <div id="daybar" class="warn" style="display:none"></div>
 
@@ -384,19 +415,18 @@ button{background:#1d2a56;border:1.5px solid #3a4886}
 
 <section class="view" id="v-rotas"><div class="wrap"><div class="card" id="nextc"></div><div id="cols"></div></div></section>
 
-<section class="view mapcard" id="v-map"><div id="map"></div>
-<div class="mbot"><div id="mv"><button data-mv="cur">Em andamento</button><button data-mv="nx" id="mvn">Próxima</button></div><div id="rstat"></div><div class="lg"><span id="lgd"></span><span class="pill">🏪 Partida</span><span class="pill">🚚 Ao vivo</span></div></div></section>
+<section class="view mapcard" id="v-map"><div class="mtop"><div id="rstat"></div><div id="mv"><button data-mv="cur">Em andamento</button><button data-mv="nx" id="mvn">Próxima</button></div><div class="lg"><span id="lgd"></span><span class="pill">🏪 Partida</span><span class="pill">🚚 Ao vivo</span></div></div><div id="map"></div></section>
 
 <section class="view" id="v-mais"><div class="wrap">
 <div class="hello"><small>Ferramentas</small><h2>Mais</h2></div>
 <div class="card pkcard" id="pkw"></div>
 <div class="grp">
-<button class="grow" id="rsm"><span class="gi g1">📊</span><span><b>Resumo do dia</b><small>Enviar pelo WhatsApp</small></span></button>
-<details class="gd"><summary><span class="gi g2">⚙️</span><span><b>Ajustes e backup</b><small>Tempos, motoristas, links, CSV, JSON</small></span></summary><div class="gdb">
+<details class="gd" id="ajb"><summary><span class="gi g2">⚙️</span><span><b>Ajustes e backup</b><small>Tempos, motoristas, links, CSV, JSON</small></span></summary><div class="gdb">
 <div class="r4"><div><label>Min comercial</label><input type="number" data-k="tc"></div><div><label>Min resid.</label><input type="number" data-k="tr"></div><div><label>km/h</label><input type="number" data-k="spd"></div><div><label>Máx min</label><input type="number" data-k="maxMin"></div><div><label>Dividir a cada N paradas (0 = nunca)</label><input type="number" data-k="cap"></div><div><label>Motoristas</label><select id="ndsel"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div></div>
 <div class="r4" style="margin-top:8px" id="phs"></div>
 <div class="sbtn" style="margin-top:12px"><button id="ecsv">📄 Planilha CSV</button><button id="ejson">💾 Backup JSON</button><button id="ijson">📥 Importar</button><button id="rbak">♻️ Restaurar backup</button><button id="lo" class="b-dng">🔑 Sair (trocar PIN)</button></div><div id="dlk" style="font-size:12px;margin-top:10px;word-break:break-all"></div>
 <small style="color:var(--mu);display:block;margin-top:8px">Sincronização: veja o guia de Firebase (DB_URL, FB_KEY e PIN no início do script).</small></div></details>
+<button class="grow" id="rsm"><span class="gi g1">📊</span><span><b>Resumo do dia</b><small>Enviar pelo WhatsApp</small></span></button>
 <button class="grow" data-a="diag"><span class="gi g3">🩺</span><span><b>Diagnóstico</b><small>Versão, sincronização, erros</small></span></button>
 <button class="grow dng" id="nd"><span class="gi g4">🧹</span><span><b>Novo dia</b><small>Arquiva e limpa tudo</small></span></button>
 </div></div></section>
@@ -405,8 +435,8 @@ button{background:#1d2a56;border:1.5px solid #3a4886}
 <nav id="tabs"></nav>
 
 <div id="fsheet" class="fs" aria-hidden="true"><div class="fsc formcard">
-<div class="fsh"><button id="fsx" class="fsx" aria-label="Fechar">✕</button><b>Nova entrega</b><span class="fsp"></span></div>
-<div class="seg" id="fmseg"><button data-fm="1" class="on">Uma entrega</button><button data-fm="2">Colar várias</button></div>
+<div class="fsh"><button id="fsx" class="fsx" aria-label="Fechar">✕</button><b>Registrar nova entrega</b><span class="fsp"></span></div>
+<div class="seg" id="fmseg"><button data-fm="1" class="on">Uma entrega</button><button data-fm="2">Várias entregas</button></div>
 <div class="fp" id="fp1">
 <div class="fld"><label for="cli">Cliente <span class="op">· opcional</span></label><input id="cli" autocomplete="off" placeholder="Nome do cliente"><datalist id="clis"></datalist><div id="cfill" class="chk"></div></div>
 <div class="r2"><div class="fld"><label for="rua">Rua / Avenida</label><input id="rua" autocomplete="off" placeholder="Ex.: Rua Floriano Peixoto"><datalist id="ruas"></datalist></div><div class="fld"><label for="num">Número</label><input id="num" placeholder="250"></div></div>
@@ -415,13 +445,13 @@ button{background:#1d2a56;border:1.5px solid #3a4886}
 <div class="r4"><div class="fld"><label for="lim">Até que horas <span class="op">· opc.</span></label><input id="lim" type="time"></div><div class="fld"><label for="ag">Quando</label><select id="ag"></select></div></div>
 <div class="fld"><label for="pg">Pagamento na entrega</label><select id="pg"><option value="ass" selected>✍️ Assinar</option><option value="">✅ Já pago</option><option value="din">💵 Dinheiro</option><option value="car">💳 Cartão (maquininha)</option><option value="pix">◆ Pix</option></select></div>
 <div class="r4" id="pgx" style="display:none"><div class="fld"><label for="vl">Valor (R$)</label><input id="vl" inputmode="decimal" placeholder="45,90"></div><div class="fld" id="trw"><label for="tr">Troco p/ (R$)</label><input id="tr" inputmode="decimal" placeholder="100"></div></div>
-<button class="p" id="go">Adicionar entrega</button><div id="res"></div><div id="gs"></div><div id="rec"></div>
+<button class="p" id="go">Registrar entrega</button><div id="res"></div><div id="gs"></div><div id="rec"></div>
 </div>
 <div class="fp" id="fp2" style="display:none">
 <label for="agb">Estes entram para</label><select id="agb"></select>
 <div id="vbox" style="display:none;margin:10px 0"><button id="vbtn" class="p v" style="margin:0">🎤 Falar endereços</button><div id="vlive" style="font-size:12px;color:var(--prt);margin-top:6px;min-height:16px"></div><div class="hint">Toque em Falar, diga os endereços e toque em Parar. Diga: rua, número, bairro (ou "sem bairro") e "cliente" + nome. Entre um e outro diga "próximo". Ex.: "Rua Tupi 627 cliente João próximo Rua Aguapeí 420 Centro cliente Maria".</div></div>
 <label for="inp">Endereços <span class="op">· um por linha, até 150</span></label><textarea id="inp" rows="9" placeholder="Rua, número, bairro, cliente Nome&#10;#p urgente · #c comercial · #r residencial · até 12h&#10;#amanha · #seg…#dom · #15/12 · #definir&#10;#assinar · #pago · #din 45,90 · #cartao 80 · #pix 30 · troco 100&#10;Cliente salvo: só 'cliente Nome'"></textarea>
-<button id="gob" class="p g">Adicionar todos</button>
+<button id="gob" class="p g">Registrar todas</button>
 </div>
 </div></div>
 
@@ -435,7 +465,7 @@ button{background:#1d2a56;border:1.5px solid #3a4886}
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="utxw3Yt2zCBbnUHFkqe7MWsGwp8jE53m"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="4.1";
+const VER="4.2";
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -698,7 +728,7 @@ function nudge(sel,m){let e=$(sel);if(!e)return;e.classList.remove("bad");void e
 function doDone(it,rcv){FL={id:it.id,t:Date.now(),n:0};if(!it.done&&it.drv!=null&&!S.items.some(x=>x.drv==it.drv&&cur(x)&&x.sq))freeze(it.drv);it.done=it.done?0:1;it.doneTs=it.done?Date.now():0;if(it.done){if(it.pg)it.rcv=rcv?1:0;lastChk(it.drv)}else delete it.rcv}
 function mk(rua,num,bai,cli,pri,type,lim,ex){let it={id:Date.now()+"_"+Math.random().toString(36).slice(2,6),rua,num,bai,cli,raw:[rua+(num?", "+num:""),bai].filter(Boolean).join(", "),key:norm(rua+" "+num),type,pri,done:0,c:null,drv:null};if(lim!=null)it.lim=lim;setEx(it,ex);S.items.push(it);res.push(it.id);q.push(it.id);cliPut(it)}
 $("#go").onclick=()=>{let rua=$("#rua").value.trim(),num=$("#num").value.trim(),lim=limOf($("#lim").value),af=AF,ex=exF();if(!rua){nudge("#rua","Digite a rua ou avenida primeiro.");return}if(!num){let m=splitNum(rua);if(m){rua=m[0];num=m[1]}}AF=0;$("#cfill").textContent="";
-if(editId){let it=S.items.find(x=>x.id==editId);editId=null;$("#go").textContent="➕ Adicionar entrega";if(it){Object.assign(it,{rua,num,bai:$("#bai").value.trim(),cli:$("#cli").value.trim(),pri:$("#pri").checked,raw:[rua+(num?", "+num:""),$("#bai").value.trim()].filter(Boolean).join(", "),key:norm(rua+" "+num),c:null,drv:null,why:"",err:"",appr:0,manual:0,type:null,done:0,doneTs:0,chk:"",src:"",nocache:1,lim:lim});setEx(it,ex);delete it.sq;res=[it.id];q.push(it.id);cliPut(it)}["cli","rua","num","bai","lim"].forEach(k=>$("#"+k).value="");$("#pri").checked=false;fm0();save();pump();return}
+if(editId){let it=S.items.find(x=>x.id==editId);editId=null;$("#go").textContent="Registrar entrega";if(it){Object.assign(it,{rua,num,bai:$("#bai").value.trim(),cli:$("#cli").value.trim(),pri:$("#pri").checked,raw:[rua+(num?", "+num:""),$("#bai").value.trim()].filter(Boolean).join(", "),key:norm(rua+" "+num),c:null,drv:null,why:"",err:"",appr:0,manual:0,type:null,done:0,doneTs:0,chk:"",src:"",nocache:1,lim:lim});setEx(it,ex);delete it.sq;res=[it.id];q.push(it.id);cliPut(it)}["cli","rua","num","bai","lim"].forEach(k=>$("#"+k).value="");$("#pri").checked=false;fm0();save();pump();return}
 res=[];mk(rua,num,$("#bai").value.trim(),$("#cli").value.trim(),$("#pri").checked,af&&af.ty||null,lim,ex);["cli","rua","num","bai","lim"].forEach(k=>$("#"+k).value="");$("#pri").checked=false;fm0();save();pump()};
 $("#gob").onclick=()=>{res=[];let miss=[];$("#inp").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,150).forEach(l=>{let ag=$("#agb").value||"",pg=null,vl=null,tr=null,dm=l.match(/#(amanh[ãa]|hoje|definir|seg|ter|qua|qui|sex|s[áa]b|dom|\d{1,2}\/\d{1,2})(?=[\s,;]|$)/i);if(dm){ag=agTag(dm[1]);l=l.replace(dm[0]," ")}
 let sm=l.match(/#(assinar|ass|pago)(?=[\s,;]|$)/i);if(sm){pg=/^pago/i.test(sm[1])?null:"ass";l=l.replace(sm[0]," ")}let pm=l.match(/#(din(?:heiro)?|cart[ãa]o|pix)(?:\s+(\d+(?:[.,]\d{1,2})?))?/i);if(pm){pg=/^din/i.test(pm[1])?"din":/^cart/i.test(pm[1])?"car":"pix";vl=parseMoney(pm[2]);l=l.replace(pm[0]," ")}let tm=l.match(/\btroco\s+(?:para\s+)?(\d+(?:[.,]\d{1,2})?)/i);if(tm){tr=parseMoney(tm[1]);l=l.replace(tm[0]," ")}
@@ -737,7 +767,7 @@ if($("#pkpi"))$("#pkpi").innerHTML=K(al.length,"hoje")+K(al.length-dn,"faltam")+
 let rc=S.items.filter(i=>!i.done).slice().sort((a,b)=>String(b.id).localeCompare(String(a.id))).slice(0,5);
 if($("#rec"))$("#rec").innerHTML=rc.length?`<div class="sec">Últimos lançados</div>`+rc.map(i=>`<div class="rci"><span class="rcd" style="background:${i.drv!=null?COL[i.drv]:"#4b5563"}">${i.drv!=null?i.drv+1:"?"}</span><span class="rct"><b>${esc(i.rua)}${i.num?", "+esc(i.num):""}</b><small>${esc(i.cli||"Sem nome")}${i.bai?" · "+esc(i.bai):""}${i.ag?" · "+agLabel(i.ag):""}</small></span>${i.pg?`<span class="rcp">${PGN[i.pg]}</span>`:""}</div>`).join(""):""}
 let rs=res.map(id=>S.items.find(i=>i.id==id)).filter(Boolean);$("#res").innerHTML=rs.length>3?`<div class="warn" style="background:#12304d;color:#9cc9ff">${rs.length} endereços: ${DRV().map(d=>`${rs.filter(i=>i.drv==d).length} ${dname(d)} (Motorista ${d+1})`).join(" · ")} · ${rs.filter(i=>i.drv==null&&!i.ag).length} aguardando localização${rs.some(i=>i.ag)?" · "+rs.filter(i=>i.ag).length+" agendada(s)":""}</div>`:rs.filter(i=>i.drv!=null||i.ag).map(i=>i.ag?`<div class="warn" style="background:#12304d;color:#9cc9ff">📅 ${esc(i.raw)} — agendada: ${agLabel(i.ag)}</div>`:`<div class="big d${i.drv}">${name(i.drv)}<small>${esc(i.raw)} — ${esc(i.why)}${rdOf(i)>S.trip[i.drv]?" · PRÓXIMA VIAGEM (motorista já saiu)":""}${i.appr?" (localização aproximada)":""}</small></div>`).join("");
-let nq=S.items.some(nxt);if(nq&&!hadQ){MV="nx";lastN=-1}if(!nq&&MV=="nx"){MV="cur";lastN=-1}hadQ=nq;document.querySelectorAll("[data-mv]").forEach(b=>{b.classList.toggle("on",b.dataset.mv==MV)});if($("#mvn"))$("#mvn").textContent="Próxima ("+S.items.filter(nxt).length+")";if(map&&$("#map").offsetParent!==null)drawMap();dash();sugg();dmx();tabsR();dayCheck()}
+let nq=S.items.some(nxt);if(nq&&!hadQ){MV="nx";lastN=-1}if(!nq&&MV=="nx"){MV="cur";lastN=-1}hadQ=nq;document.querySelectorAll("[data-mv]").forEach(b=>{b.classList.toggle("on",b.dataset.mv==MV)});if($("#mvn"))$("#mvn").textContent="Próxima ("+S.items.filter(nxt).length+")";if($("#mv"))$("#mv").style.display=nq?"flex":"none";if(map&&$("#map").offsetParent!==null)drawMap();dash();sugg();dmx();tabsR();dayCheck()}
 const SEED_R=["Rua Prudente de Morais","Rua Joaquim Nabuco","Rua Quinze de Novembro","Rua Oswaldo Cruz","Rua Olavo Bilac","Rua Tupi","Rua General Glicério","Rua Floriano Peixoto","Rua Marechal Deodoro","Rua Tiradentes","Rua Aguapeí","Rua Bandeirantes","Rua Marcílio Dias","Rua do Fico","Rua Afonso Pena","Rua Rio Branco","Rua Campos Sales","Rua Brasil","Avenida Joaquim Pompeu de Toledo","Rua Cristiano Olsen","Rua Euclides da Cunha","Rua Coelho Neto","Rua Cussy de Almeida Júnior","Rua Tibiriçá","Rua Pedro Janser","Rua Amador Bueno","Rua São Leopoldo","Avenida dos Estados","Rua Salgado Filho","Avenida Odorindo Perenha","Avenida Brasília","Rua Aviação","Avenida José Ferreira Batista","Rua Manoel Bento da Cruz","Rua Bolívia","Rua Emília Santos","Rua Humberto de Campos","Avenida Luiz Pereira Barreto","Rua Silva Jardim","Rua Princesa Isabel","Rua Anhanguera","Rua Saldanha Marinho","Avenida Prestes Maia","Avenida Waldemar Alves","Rua Santos Dumont","Rua dos Fundadores","Rua Baguaçu","Avenida Saudade"],SEED_B=["Centro","Vila Mendonça","Higienópolis","Jardim Sumaré","Concórdia","Saudade","Paraíso","São José","Vila São Paulo","Vila Aeronáutica","Jardim Brasília","Jardim Planalto","São Joaquim","Vila Estádio"];
 function sugg(){let all=S.log.concat(S.items),r=new Set(SEED_R),b=new Set(SEED_B),cs=new Set(Object.values(CL).map(c=>c.n).filter(Boolean));all.forEach(i=>{if(i.rua)r.add(i.rua);if(i.bai)b.add(i.bai)});let k=r.size+"|"+b.size+"|"+cs.size;if(k==SK)return;SK=k;const f=(id,a)=>{$(id).innerHTML=[...a].sort().map(x=>`<option value="${esc(x)}">`).join("")};f("#ruas",r);f("#bairros",b);f("#clis",cs)}
 const bellBtn=()=>`<button data-a="bell" class="${AL?"alon":"aloff"}">${AL?"🔔 Alertas ligados":"🔕 Alertas desligados"}</button>`;
@@ -774,8 +804,8 @@ by={};dl.forEach(i=>{if(i.day&&i.day!=td)by[i.day]=(by[i.day]||0)+1});by[td]=tdA
 tot=tdAll.length+pend.length,pt=payTot(tdAll),toRec=S.items.filter(i=>!i.done&&i.pg&&i.pg!="ass"&&i.vl&&!i.ag).reduce((a,i)=>a+i.vl,0),km=0,mm=0,
 dr=DRV().map(d=>{let s=st(d),n=tdAll.filter(i=>i.drv==d).length,p=pend.filter(i=>i.drv==d&&cur(i)).length;km+=s.k;mm=Math.max(mm,s.min);return{d,n,p,min:s.min}}),T=(b,s,c)=>`<div><b${c?` style="color:${c}"`:""}>${b}</b><small>${s}</small></div>`;
 $("#pai").innerHTML=`<div class="kp">${T(tdAll.length+"/"+tot,"entregas feitas hoje")}${T("≈"+km.toFixed(0)+" km","rota prevista (pendentes)")}${T(mm?mm+" min":"—","tempo restante (o maior)")}${T(LATE.size,"podem atrasar",LATE.size?"#ff9b9b":"")}${T(nef,"não entregues",nef?"#ff9b9b":"")}${T(pk,"agendadas")}${pt.din||pt.car||pt.pix||toRec||pt.nr?T(money(pt.din),"dinheiro recebido")+T(money(pt.car),"cartão recebido")+T(money(pt.pix),"Pix recebido")+T(money(toRec),"ainda a receber")+(pt.nr?T(money(pt.nr),"entregue e NÃO recebido","#ff9b9b"):""):""}</div>
-<div style="margin:10px 0 4px"><b style="font-size:13px">Por motorista</b></div>${dr.map(x=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span class="t${x.d}" style="min-width:74px">Mot. ${x.d+1}</span><div class="bar" style="flex:1;margin:0;--c:${COL[x.d]}"><i style="width:${x.n+x.p?100*x.n/(x.n+x.p):0}%"></i></div><span style="font-size:12px;min-width:110px;text-align:right">${x.n}/${x.n+x.p} · ≈${x.min} min</span></div>`).join("")}
-<div style="margin:12px 0 4px"><b style="font-size:13px">Entregas por dia</b>${pv.length?` <small style="color:#8b949e">hoje ${tdAll.length} · média dos últimos ${pv.length} dia(s): ${av.toFixed(0)}</small>`:""}</div><div style="display:flex;align-items:flex-end;gap:3px;height:84px">${ds.map(x=>`<div style="flex:1;text-align:center"><small style="font-size:10px">${by[x]}</small><div style="height:${Math.max(2,Math.round(60*by[x]/mx))}px;background:${x==td?"#1a6fd8":"#3b4a5e"};border-radius:3px 3px 0 0"></div><small style="font-size:9px;color:#8b949e">${x.slice(8)}/${x.slice(5,7)}</small></div>`).join("")}</div>
+<div style="margin:10px 0 4px"><b style="font-size:13px">Por motorista</b></div>${dr.map(x=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span class="t${x.d}" style="min-width:74px">Mot. ${x.d+1}</span><div class="rbar" style="flex:1;margin:0;--c:${COL[x.d]}"><i style="width:${x.n+x.p?100*x.n/(x.n+x.p):0}%"></i></div><span style="font-size:12px;min-width:110px;text-align:right">${x.n}/${x.n+x.p} · ≈${x.min} min</span></div>`).join("")}
+<div style="margin:12px 0 4px"><b style="font-size:13px">Entregas por dia</b>${pv.length?` <small style="color:#8b949e">hoje ${tdAll.length} · média dos últimos ${pv.length} dia(s): ${av.toFixed(0)}</small>`:""}</div><div style="display:flex;align-items:flex-end;gap:3px;height:84px">${ds.map(x=>`<div style="flex:1;text-align:center"><small style="font-size:10px">${by[x]}</small><div style="height:${Math.max(2,Math.round(60*by[x]/mx))}px;background:${x==td?"#3b82f6":"#f97316"};border-radius:3px 3px 0 0"></div><small style="font-size:9px;color:#8b949e">${x.slice(8)}/${x.slice(5,7)}</small></div>`).join("")}</div>
 <details><summary>Histórico de viagens e aprendizado</summary>${dashHist()}</details>`}
 function closeTrip(d,ask){let its=S.items.filter(i=>i.drv==d&&cur(i)),dn=its.filter(i=>i.done),neN=neThis(d).length;if((!its.length&&!neN)||(ask&&!confirm(name(d)+": fechar viagem "+S.trip[d]+"? As pendentes viram prioridade da próxima.")))return false;
 let snp=JSON.stringify(S),s=st(d,1),ak=S.day+"_"+d+"_"+S.trip[d]+"_"+Math.random().toString(36).slice(2,6),ds=dn.map(i=>i.doneTs||0).filter(Boolean),tl=ds.length?Math.max(...ds):0,t0=ds.length?Math.min(...ds):0,ot=S.ots&&S.ots[d],act=null;
@@ -825,7 +855,7 @@ try{for(let s=0;s<w.length-1;s+=99){let seg=w.slice(s,s+100);if(seg.length<2)bre
 catch(e){DG.rf++;dErr("linha da rota no mapa",e);RF[k]=1;if(map&&$("#map").offsetParent!==null)drawMap();return}
 RM[k]={km:kk,min:Math.round(sec/60)};let ks=Object.keys(RM);if(ks.length>12)ks.slice(0,ks.length-12).forEach(x=>{delete RM[x]});try{localStorage.eRM=JSON.stringify(RM)}catch(e){}
 rcPut(k,pts);if(lg.length==w.length-1)rlPut(k,lg);if(map&&$("#map").offsetParent!==null)drawMap()}
-function rstR(){let e=$("#rstat");if(!e)return;let nx=MV=="nx";e.innerHTML=(DMd!=null?[DMd]:DRV()).map(d=>{let s=st(d,0,nx),f=nx?s:st(d,1);if(!f.rt.length)return"";let k=lineKey([ORG(),...f.rt.map(x=>x.c),ORG()]),rp=RC[k],m=RM[k]||(rp?{km:pathKm(rp)}:null),h=m&&m.min?(m.min>=60?Math.floor(m.min/60)+"h"+String(m.min%60).padStart(2,"0"):m.min+" min"):"";return`<div class="rs"><span class="dot" style="background:${COL[d]}"></span><span><b>Motorista ${d+1}</b><br>${s.rt.length?s.rt.length+" faltam"+(f.rt.length>s.rt.length?" · "+(f.rt.length-s.rt.length)+" feitas":""):"✓ todas entregues"}</span><span class="rv">${m?`${m.km.toFixed(1)} km${h?`<br><span style="color:var(--mu);font-weight:500;font-size:12px">${h} dirigindo</span>`:""}`:RF[k]?"⚠ linha reta (sem rota)":"⏳ traçando…"}</span></div>`}).join("")}
+function rstR(){let e=$("#rstat");if(!e)return;let nx=MV=="nx";e.innerHTML=(DMd!=null?[DMd]:DRV()).map(d=>{let s=st(d,0,nx),f=nx?s:st(d,1);if(!f.rt.length)return"";let k=lineKey([ORG(),...f.rt.map(x=>x.c),ORG()]),rp=RC[k],m=RM[k]||(rp?{km:pathKm(rp)}:null),h=m&&m.min?(m.min>=60?Math.floor(m.min/60)+"h"+String(m.min%60).padStart(2,"0"):m.min+" min"):"";return`<div class="rs" style="--c:${COL[d]}"><span class="dot" style="background:${COL[d]}"></span><span class="rsx"><b>Motorista ${d+1}</b><small>${s.rt.length?s.rt.length+" faltam"+(f.rt.length>s.rt.length?" · "+(f.rt.length-s.rt.length)+" feitas":""):"✓ todas entregues"}</small><small class="rv">${m?`${m.km.toFixed(1)} km${h?" · "+h:""}`:RF[k]?"⚠ sem rota pela rua":"⏳ traçando…"}</small></span></div>`}).join("")}
 /* ordem das paradas pela distância real nas ruas (TomTom, computeBestOrder) */
 var RO=(()=>{try{return JSON.parse(localStorage.eRO||"{}")}catch(e){return{}}})(),ROW=new Set(),ROQ={},ROF=0,LATE=new Set();
 const roKey=(L,s)=>s.map(v=>(+v).toFixed(4)).join(",")+"|"+L.map(x=>x.id+"@"+x.c[0].toFixed(5)+","+x.c[1].toFixed(5)).sort().join(";");
@@ -888,7 +918,7 @@ if(ne.length){o.push("","*Não entregues ("+ne.length+"):*");ne.forEach(i=>o.pus
 if(n2)o.push(n2+" entregue(s) na segunda tentativa.");if(pd)o.push(pd+" entrega(s) ainda pendente(s).");return o.join("\n")}
 $("#rsm").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(resumo()),"_blank");
 addEventListener("resize",()=>{if(map)map.invalidateSize()});setInterval(()=>{if(map&&$("#map").offsetParent!==null)drawMap()},90000);
-$("#ver").textContent="v"+VER;$("#pg").onchange=pgUI;agBuild();
+$("#ver").textContent="v"+VER;$("#gear").onclick=()=>{setTab("mais");let a=$("#ajb");if(a){a.open=true;setTimeout(()=>scrollTo({top:a.getBoundingClientRect().top+scrollY-(document.querySelector("header.ab").offsetHeight+10),behavior:"smooth"}),80)}};{let hd=document.querySelector("header.ab"),fx=()=>document.documentElement.style.setProperty("--hh",hd.offsetHeight+"px");fx();try{new ResizeObserver(fx).observe(hd)}catch(_){addEventListener("resize",fx)}};$("#pg").onchange=pgUI;agBuild();
 const dl0=location.origin+location.pathname;$("#dlk").innerHTML=`<div style="margin-bottom:4px">Copiar o link do motorista:</div><div class="acts"><span id="cps"></span></div>`;
 if(DMd!=null&&POSON)posStart();setInterval(drawPos,30000);
 R();
