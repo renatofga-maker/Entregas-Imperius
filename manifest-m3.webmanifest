@@ -1,0 +1,37 @@
+{
+ "lang": "pt-BR",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#080b10",
+ "theme_color": "#080b10",
+ "scope": "./",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "./?m=3",
+ "start_url": "./?m=3",
+ "name": "Motorista 3 · Imperius",
+ "short_name": "Motorista 3",
+ "description": "Entregas do motorista"
+}
