@@ -6,8 +6,8 @@
   "minimal-ui"
  ],
  "orientation": "portrait",
- "background_color": "#080b10",
- "theme_color": "#080b10",
+ "background_color": "#070b18",
+ "theme_color": "#070b18",
  "scope": "./",
  "icons": [
   {
