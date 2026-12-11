@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Entregas"><meta name="theme-color" content="#070b18"><link rel="apple-touch-icon" id="ati" href="data:,"><link rel="manifest" id="mf" href="manifest.webmanifest"><script>(function(){var m=new URLSearchParams(location.search).get("m");if(/^[1-4]$/.test(m||""))document.getElementById("mf").href="manifest-m"+m+".webmanifest"})()</script><title>Imperius · Roteador de Entregas</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Entregas"><meta name="theme-color" content="#070b18"><link rel="apple-touch-icon" id="ati" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" id="mf" href="manifest.webmanifest"><script>(function(){var m=new URLSearchParams(location.search).get("m");if(/^[1-4]$/.test(m||""))document.getElementById("mf").href="manifest-m"+m+".webmanifest"})()</script><title>Imperius · Roteador de Entregas</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 
 <style>
@@ -417,6 +417,59 @@ button.p.mic{flex:1;width:auto;min-height:54px;background:linear-gradient(180deg
 .infc .ex{background:#121b38;border:1px solid var(--ln2);border-radius:12px;padding:10px 12px;color:var(--tx)}
 .infc table{width:100%;border-collapse:collapse;margin:6px 0;font-size:13.5px}.infc td{padding:7px 4px;border-top:1px solid var(--ln);vertical-align:top}.infc td:first-child{color:var(--mu);width:42%}
 .infc code{font:600 13px ui-monospace,Menlo,monospace;background:rgba(79,140,255,.16);color:#cfe0ff;padding:1px 6px;border-radius:6px;white-space:nowrap}
+
+/* =================== v4.4 · Liquid Glass =================== */
+:root{--gl:rgba(255,255,255,.075);--gl2:rgba(255,255,255,.11);--glb:rgba(255,255,255,.16);--glh:rgba(255,255,255,.34);
+--blur:saturate(180%) blur(22px);--gsh:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.05),0 12px 32px -14px rgba(0,0,0,.65)}
+body{background:#060a1a}
+body::before{background:
+ radial-gradient(60% 40% at 85% 4%,rgba(79,140,255,.42),transparent 70%),
+ radial-gradient(50% 35% at 5% 30%,rgba(56,189,248,.22),transparent 70%),
+ radial-gradient(55% 40% at 95% 62%,rgba(249,115,22,.16),transparent 70%),
+ radial-gradient(60% 45% at 10% 95%,rgba(167,139,250,.24),transparent 70%),
+ linear-gradient(180deg,#081028,#060a1a 60%)}
+/* glass surfaces */
+.card,.hdc,.hpy,.kp>div,.grp,.hat,.dsw button,.mtop,.rs,.blk>summary,details.blk,.hero{background:linear-gradient(160deg,var(--gl2),var(--gl) 45%,rgba(255,255,255,.04))!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glb)!important;box-shadow:var(--gsh)}
+.hero::after{background:radial-gradient(circle,rgba(120,170,255,.35),transparent 70%)}
+.hdx{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.dsw button.on{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 38%,transparent),rgba(255,255,255,.06))!important;border-color:color-mix(in srgb,var(--c) 70%,white 10%)!important}
+.it.open{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.2)}
+.it:not(.open):not(.dn){background:rgba(255,255,255,.035)}
+.warn,.hok{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+/* header & tab bar: floating glass */
+header.ab{background:rgba(10,16,40,.42);-webkit-backdrop-filter:saturate(180%) blur(26px);backdrop-filter:saturate(180%) blur(26px);border-bottom:1px solid rgba(255,255,255,.12);box-shadow:inset 0 -1px 0 rgba(255,255,255,.04)}
+#tabs{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));height:66px;padding:0 6px;border-radius:26px;background:rgba(18,26,56,.48);-webkit-backdrop-filter:saturate(180%) blur(26px);backdrop-filter:saturate(180%) blur(26px);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 18px 40px -12px rgba(0,0,0,.8);align-items:center}
+#tabs button{height:60px;border-radius:20px}
+#tabs button.on{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+#tabs .fab{height:60px}#tabs .fab span{margin-top:-26px;border:3px solid rgba(255,255,255,.22);background:linear-gradient(150deg,#7fb0ff,#3b78f5 55%,#2a55d8);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 30px -8px rgba(47,107,240,.95)}
+:root{--th:calc(84px + env(safe-area-inset-bottom))}
+/* buttons & controls */
+button{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.tb button,.acts>button:not(.b-ok):not(.b-bad):not(.b-pr),.fsx,#shB button{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06))!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+button.p{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,0,0,.15),0 12px 26px -12px rgba(47,107,240,.95)}
+button.p.mic{background:linear-gradient(180deg,rgba(120,170,255,.32),rgba(79,140,255,.16));border:1px solid rgba(165,200,255,.55);color:#fff}
+.b-ok{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 22px -12px rgba(22,163,74,.9)}
+a.wz{box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.gear,.ib{background:linear-gradient(180deg,rgba(150,190,255,.3),rgba(79,140,255,.14))!important;border:1px solid rgba(180,210,255,.5)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);color:#e6efff}
+#ver{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:var(--tx2)}
+.seg,#mv{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.seg button:not(.on){background:linear-gradient(180deg,rgba(190,215,255,.85),rgba(150,188,255,.75));border:1px solid rgba(255,255,255,.6);color:#0b1a3d;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.seg button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px -8px rgba(47,107,240,.9)}
+input,textarea,select,.ckl{background-color:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+input:focus,textarea:focus,select:focus{border-color:#7fb0ff!important;box-shadow:0 0 0 4px rgba(79,140,255,.22)}
+input[type=checkbox]{background-color:rgba(255,255,255,.16)!important}input[type=checkbox]:checked{background-color:var(--am)!important}
+select option{background:#111a33}
+/* sheets & popups */
+.fsc{background:rgba(12,18,42,.72)!important;-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.fsh{background:linear-gradient(rgba(12,18,42,.85) 70%,transparent)}
+#sheet>.card,#instH>.card,#infoB>.card,.ovl>.card{background:rgba(16,24,52,.78)!important;-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);border:1px solid rgba(255,255,255,.16)!important}
+#toast{background:rgba(32,43,80,.7);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border:1px solid rgba(255,255,255,.18)}
+.mtop{border-radius:0!important;border-width:0 0 1px!important;background:rgba(10,16,40,.45)!important}
+.rs{border-color:color-mix(in srgb,var(--c) 55%,rgba(255,255,255,.2))!important}
+.leaflet-bar a{background:rgba(17,26,51,.7)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.mk{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 10px rgba(0,0,0,.45)}
+@media(min-width:900px){#tabs{left:50%;right:auto;bottom:18px;height:auto}:root{--th:0px}}
+#nextc .hero{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header class="ab"><div class="hb"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><div class="hbt"><div class="brand">Imperius <span>Roteador de Entregas</span></div><div class="hsub"><span id="sync" role="status"></span><span id="ver" data-a="diag" title="Diagnóstico" role="button"></span></div><h1>Roteador de Entregas</h1></div></div><div class="hr"><button id="inst" style="display:none" aria-label="Instalar app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar</button><button id="gear" class="gear" aria-label="Ajustes e backup" title="Ajustes e backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
@@ -480,7 +533,7 @@ button.p.mic{flex:1;width:auto;min-height:54px;background:linear-gradient(180deg
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="utxw3Yt2zCBbnUHFkqe7MWsGwp8jE53m"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="4.3";
+const VER="4.4";
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -758,7 +811,7 @@ return`<div class="it${op?" open":""}${first&&!i.done?" nx":""}${i.done?" dn":""
 var DSEL=+(localStorage.eDsel||0)||0,XP=null,DNO=new Set();
 function homeR(){let e=$("#home");if(!e||DMd!=null)return;try{let dt=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});$("#hdate").textContent=dt.charAt(0).toUpperCase()+dt.slice(1)}catch(_){}
 let al=S.items.filter(i=>cur(i)&&!i.ag),dn=al.filter(i=>i.done).length,tot=al.length,pct=tot?dn/tot:0,km=0,mx=0,hm3=m=>m>=60?Math.floor(m/60)+"h"+String(m%60).padStart(2,"0"):m+"min",R2=2*Math.PI*44;
-let dc=DRV().map(d=>{let s=st(d),its=S.items.filter(i=>i.drv==d&&cur(i)),f=its.filter(i=>i.done).length,x=s.rt[0];km+=s.k;mx=Math.max(mx,s.min);return`<button class="hdc d${d}" data-a="dgo" data-d="${d}"><div class="hdt"><span class="dav">${d+1}</span><span class="hdn"><b>${dname(d)}</b><small>Motorista ${d+1} · ${S.out[d]?"na rua":"na loja"}</small></span><span class="hdp">${f}<i>/${its.length}</i></span></div><div class="rbar"><i style="width:${its.length?100*f/its.length:0}%"></i></div><div class="hdx">${x?`<span class="lb">Próxima</span><b>${esc(x.rua)}${x.num?", "+esc(x.num):""}</b><small>${s.rt.length} paradas · ${s.k.toFixed(1)} km · ${hm3(s.min)}</small>`:`<span class="lb">Livre</span><b>Sem entregas pendentes</b>`}</div></button>`}).join("");
+let dc=DRV().map(d=>{let s=st(d),its=S.items.filter(i=>i.drv==d&&cur(i)),f=its.filter(i=>i.done).length,x=s.rt[0];km+=s.k;mx=Math.max(mx,s.min);return`<button class="hdc d${d}" data-a="dgo" data-d="${d}"><div class="hdt"><span class="dav">${d+1}</span><span class="hdn"><b>${dname(d)}</b><small>Motorista ${d+1} · ${S.out[d]?"na rua":"na loja"}</small></span><span class="hdp">${f}<i>/${its.length}</i></span></div><div class="rbar"><i style="width:${its.length?100*f/its.length:0}%"></i></div><div class="hdx">${x?`<span class="lb">Próxima</span><b>${esc(x.rua)}${x.num?", "+esc(x.num):""}</b><small>${s.rt.length} parada${s.rt.length==1?"":"s"} · ${s.k.toFixed(1)} km · ${hm3(s.min)}</small>`:`<span class="lb">Livre</span><b>Sem entregas pendentes</b>`}</div></button>`}).join("");
 let sgn=DRV().reduce((a,d)=>a+sug(d).length,0),un=S.items.filter(i=>i.drv==null&&!i.ag).length,ne=S.items.filter(i=>i.ne&&!i.done&&cur(i)).length,pk=S.items.filter(i=>i.ag).length,
 A=(ic,c,t,sub,tab)=>`<button class="hat ${c}" data-tab="${tab}"><span class="hai">${ic}</span><span><b>${t}</b><small>${sub}</small></span></button>`,
 at=(un?A("📍","bad",un+" sem localização","Toque para resolver","rotas"):"")+(sgn?A("⇄","am",sgn+" sugest"+(sgn>1?"ões":"ão")+" de transbordo","Equilibrar os motoristas","rotas"):"")+(LATE.size?A("⏰","bad",LATE.size+" pode"+(LATE.size>1?"m":"")+" atrasar","Horário limite em risco","rotas"):"")+(ne?A("✗","bad",ne+" não entregue"+(ne>1?"s":""),"Precisam de nova tentativa","rotas"):"")+(pk?A("📅","inf",pk+" agendada"+(pk>1?"s":""),"Para outros dias","mais"):"");
@@ -870,7 +923,7 @@ try{for(let s=0;s<w.length-1;s+=99){let seg=w.slice(s,s+100);if(seg.length<2)bre
 catch(e){DG.rf++;dErr("linha da rota no mapa",e);RF[k]=1;if(map&&$("#map").offsetParent!==null)drawMap();return}
 RM[k]={km:kk,min:Math.round(sec/60)};let ks=Object.keys(RM);if(ks.length>12)ks.slice(0,ks.length-12).forEach(x=>{delete RM[x]});try{localStorage.eRM=JSON.stringify(RM)}catch(e){}
 rcPut(k,pts);if(lg.length==w.length-1)rlPut(k,lg);if(map&&$("#map").offsetParent!==null)drawMap()}
-function rstR(){let e=$("#rstat");if(!e)return;let nx=MV=="nx";e.innerHTML=(DMd!=null?[DMd]:DRV()).map(d=>{let s=st(d,0,nx),f=nx?s:st(d,1);if(!f.rt.length)return"";let k=lineKey([ORG(),...f.rt.map(x=>x.c),ORG()]),rp=RC[k],m=RM[k]||(rp?{km:pathKm(rp)}:null),h=m&&m.min?(m.min>=60?Math.floor(m.min/60)+"h"+String(m.min%60).padStart(2,"0"):m.min+" min"):"";return`<div class="rs" style="--c:${COL[d]}"><span class="dot" style="background:${COL[d]}"></span><span class="rsx"><b>Motorista ${d+1}</b><small>${s.rt.length?s.rt.length+" faltam"+(f.rt.length>s.rt.length?" · "+(f.rt.length-s.rt.length)+" feitas":""):"✓ todas entregues"}</small><small class="rv">${m?`${m.km.toFixed(1)} km${h?" · "+h:""}`:RF[k]?"⚠ sem rota pela rua":"⏳ traçando…"}</small></span></div>`}).join("")}
+function rstR(){let e=$("#rstat");if(!e)return;let nx=MV=="nx";e.innerHTML=(DMd!=null?[DMd]:DRV()).map(d=>{let s=st(d,0,nx),f=nx?s:st(d,1);if(!f.rt.length)return"";let k=lineKey([ORG(),...f.rt.map(x=>x.c),ORG()]),rp=RC[k],m=RM[k]||(rp?{km:pathKm(rp)}:null),h=m&&m.min?(m.min>=60?Math.floor(m.min/60)+"h"+String(m.min%60).padStart(2,"0"):m.min+" min"):"";return`<div class="rs" style="--c:${COL[d]}"><span class="dot" style="background:${COL[d]}"></span><span class="rsx"><b>Motorista ${d+1}</b><small>${s.rt.length?s.rt.length+(s.rt.length==1?" falta":" faltam")+(f.rt.length>s.rt.length?" · "+(f.rt.length-s.rt.length)+(f.rt.length-s.rt.length==1?" feita":" feitas"):""):"✓ todas entregues"}</small><small class="rv">${m?`${m.km.toFixed(1)} km${h?" · "+h:""}`:RF[k]?"⚠ sem rota pela rua":"⏳ traçando…"}</small></span></div>`}).join("")}
 /* ordem das paradas pela distância real nas ruas (TomTom, computeBestOrder) */
 var RO=(()=>{try{return JSON.parse(localStorage.eRO||"{}")}catch(e){return{}}})(),ROW=new Set(),ROQ={},ROF=0,LATE=new Set();
 const roKey=(L,s)=>s.map(v=>(+v).toFixed(4)).join(",")+"|"+L.map(x=>x.id+"@"+x.c[0].toFixed(5)+","+x.c[1].toFixed(5)).sort().join(";");
