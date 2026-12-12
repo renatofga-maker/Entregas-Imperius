@@ -725,6 +725,12 @@ body:not(.dm) #v-map .lgc{top:var(--mth,190px);bottom:auto!important}
 /* v7.4 modo teste */
 .tstc{display:grid;gap:8px;border-color:rgba(220,38,38,.35)!important}.tstc small{color:var(--mu)}.tdel{background:#b91c1c!important;color:#fff!important}.tdel:disabled{opacity:.45}
 .tsl{font-size:13px;color:var(--mu);display:flex;flex-wrap:wrap;align-items:center;gap:6px}.tsl b{color:var(--tx)}.tsl button{min-height:32px;padding:0 10px;border-radius:9px;font-size:12px}
+
+/* v7.5 pino arrastável */
+.pinm{font-size:44px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));cursor:grab}
+#pinbar{display:none;position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:1500;background:#11172c;border:1px solid #f59e0b;border-radius:18px;padding:12px;box-shadow:0 12px 30px -10px rgba(0,0,0,.8);gap:10px}
+#pinbar.on{display:grid}#pinbar small{display:block;color:var(--mu);margin-top:2px}.pbb{display:grid;grid-template-columns:2fr 1fr;gap:8px}.pbb button{min-height:48px}
+@media(min-width:1200px){#pinbar{left:calc(230px + 24px);right:24px;bottom:24px}}
 @media(prefers-reduced-motion:reduce){.mk.pr{animation:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -782,6 +788,7 @@ body:not(.dm) #v-map .lgc{top:var(--mth,190px);bottom:auto!important}
 <div id="toast"><span id="tic"></span><span id="tmsg" role="status"></span><button id="tund">↩ Desfazer</button><i id="tbar"></i></div>
 <div id="lg" style="display:none;position:fixed;inset:0;background:rgba(5,8,18,.95);z-index:5000;align-items:center;justify-content:center"><div class="card" style="width:min(340px,90vw)"><h3>Entrar</h3><label>PIN de acesso</label><input id="pin" type="password" autocomplete="current-password"><button class="p" id="pinb">Entrar</button><div id="pine" style="color:var(--amt);font-size:12px;margin-top:6px"></div></div></div>
 <div id="vrev" class="ovl"><div class="card vrc"><h3>Confira os endereços ditados</h3><p class="sub" id="vrsub"></p><div id="vrL"></div><div class="vrbt"><button id="vrok" class="p g">✓ Confirmar e registrar</button><button id="vrx">✕ Voltar e editar</button></div></div></div>
+<div id="pinbar"></div>
 <div id="sheet" class="ovl"><div class="card"><h3 id="shT"></h3><div id="shB"></div><button id="shX" style="display:flex;width:100%;margin-top:12px">✕ Cancelar</button></div></div>
 <div id="instH" class="ovl"><div class="card"><h3>Instalar no Android</h3><p class="sub">Assim o app abre em tela cheia, sem a barra de endereço.</p><ol class="steps"><li><span>Abra este link no <b>Google Chrome</b>.</span></li><li><span>Toque no menu <b>⋮</b> (três pontinhos, canto de cima).</span></li><li><span>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b> → <b>Instalar</b>.</span></li><li><span>Abra pelo ícone <b>Imperius</b> na tela inicial. Se já tinha um atalho antigo, apague o antigo.</span></li></ol><button id="ihX" style="display:flex;width:100%;margin-top:12px">Entendi</button></div></div>
 <div id="endB" class="ovl"><div class="card"><div class="lgh"><b id="endT">Encerrar o dia</b><button class="lgx" data-a="endx" aria-label="Fechar">✕</button></div><div id="endC"></div></div></div>
@@ -792,7 +799,7 @@ body:not(.dm) #v-map .lgc{top:var(--mth,190px);bottom:auto!important}
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="utxw3Yt2zCBbnUHFkqe7MWsGwp8jE53m"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="7.4";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="7.5";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1210,6 +1217,15 @@ var STL=(()=>{try{return JSON.parse(localStorage.eSTL||"[]")}catch(e){return[]}}
 /* v7.4: modo teste — apagar todas as entregas de hoje (com Desfazer) + situação da lista de ruas */
 function tstR(){let e=$("#tstc");if(!e)return;if(DMd!=null){e.style.display="none";return}let n=S.items.length,ts=+localStorage.eSTLts||0;
  e.innerHTML=`<b>🧪 Modo teste</b><small>Para testar endereços e rotas. Não mexe no histórico dos dias anteriores.</small><button class="p tdel" data-a="delall"${n?"":" disabled"}>🗑 Apagar todas as entregas de hoje (${n})</button><div class="tsl">🗺️ Lista de ruas de Araçatuba neste aparelho: <b>${STL.length?STL.length+" ruas":"ainda não baixada"}</b>${ts?" · baixada em "+new Date(ts).toLocaleDateString("pt-BR"):""}${STLB?" · baixando…":""}<button data-a="stlre">Baixar de novo</button></div>`}
+/* v7.5: pino arrastável — põe um pino no mapa, você arrasta (ou toca) até a porta e salva */
+var PMI=null,PMK=null,PMC=null;
+function pinMode(it){PMI=it.id;PMC=(it.c||ORG()).slice();delete it.cfm;setTab("map");setTimeout(()=>{try{if(!map)return;map.setView(PMC,it.c?17:15);if(PMK)map.removeLayer(PMK);
+ PMK=L.marker(PMC,{draggable:true,zIndexOffset:2000,icon:L.divIcon({className:"",iconSize:[44,56],iconAnchor:[22,54],html:'<div class="pinm">📍</div>'})}).addTo(map);
+ if(PMK.on)PMK.on("dragend",()=>{let l=PMK.getLatLng();PMC=[l.lat,l.lng]})}catch(e){dErr("pino",e)}},350);
+ let b=$("#pinbar");b.innerHTML=`<div><b>Arraste o pino 📍 até a porta</b><small>${esc(it.rua)}${it.num?", "+esc(it.num):""}${it.cli?" · "+esc(it.cli):""} — ou toque no mapa onde fica</small></div><div class="pbb"><button class="p g" data-a="pinok">✓ Salvar aqui</button><button data-a="pinx">Cancelar</button></div>`;b.classList.add("on")}
+function pinTo(c){PMC=c;try{PMK&&PMK.setLatLng&&PMK.setLatLng(c)}catch(_){}}
+function pinEnd(){PMI=null;try{if(PMK&&map)map.removeLayer(PMK)}catch(_){}PMK=null;$("#pinbar").classList.remove("on")}
+function pinSave(){let it=S.items.find(i=>i.id==PMI);if(it&&PMC){it.c=PMC.slice();it.appr=0;it.chk="";it.err="";it.src="pino manual";it.vf=1;delete it.cfm;delete it.sq;gcPut(GCK(it.rua,it.num,it.bai),it.c,0);it.type=it.type||"r";if(it.drv==null)assignNew();optAll();save();toast("Local salvo para "+it.rua+(it.num?", "+it.num:"")+". Rota refeita.")}pinEnd()}
 function delAll(){let n=S.items.length;if(!n)return;sheet("Apagar TODAS as "+n+" entregas de hoje?\nVale para os dois motoristas e para todas as viagens. Use só para testes.",[{l:"🗑 Sim, apagar todas",v:1,st:"border-color:#dc2626"},{l:"Cancelar",v:0}],v=>{if(!v)return;let snap=JSON.stringify({items:S.items,trip:S.trip,out:S.out,ots:S.ots,ret:S.ret});
  S.items=[];S.trip=S.trip.map(()=>1);S.out=S.out.map(()=>false);S.ots=S.ots.map(()=>0);S.ret=(S.ret||[]).map(()=>0);XP=null;save();toast(n+" entregas apagadas. Tudo zerado para testar.",()=>{let o=JSON.parse(snap);Object.assign(S,o);save()})})}
 function stlAll(){let m=new Map();STL.forEach(n=>{let k=phk(n);if(k&&!m.has(k))m.set(k,n)});S.log.concat(S.items).forEach(i=>{if(i.vf&&i.rua&&!/^🔎/.test(i.raw||"")){let k=phk(i.rua);if(k&&!m.has(k))m.set(k,i.rua)}});Object.values(PR||{}).forEach(v=>{[v.a,v.b].forEach(n=>{let k=phk(n);if(k&&!m.has(k))m.set(k,n)})});STK=[...m].map(([k,n])=>({k,n}));return STK}
@@ -1332,7 +1348,7 @@ if(a=="mlgo"){let d=+b.dataset.d;MF=d;try{localStorage.eMf=d}catch(_){}MV=S.item
 if(a=="done"){if(!it.done){let c=b.closest(".it");if(c)ANC=c.getBoundingClientRect().top}if(!it.done&&it.pg=="ass"){sheet("Entregue — o cliente assinou?",[{l:"✍️ Entregue e ASSINADO",v:1,st:"border-color:#8b5cf6"},{l:"Entregue, SEM assinatura",v:0,st:"border-color:#a33"}],v=>{doDone(it,v);save()});return}if(!it.done&&it.pg){sheet("Entregue. "+PGN[it.pg].replace(/^\S+ /,"")+(it.vl?" "+money(it.vl):"")+" — recebeu?",[{l:"✓ Entregue e RECEBIDO",v:1,st:"border-color:#2ea043"},{l:"Entregue, mas NÃO recebido",v:0,st:"border-color:#a33"}],v=>{doDone(it,v);save()});return}doDone(it,0)}
 if(a=="agtoday"){delete it.ag;if(it.c){optAll()}}
 if(a=="agset"){sheet("Entregar em qual dia?",agList(),v=>{if(v){it.ag=v;if(it.drv!=null){delete it.sq;it.drv=null;delete it.rd;delete it.manual;it.why=""}}else{delete it.ag;if(it.c)optAll()}save()});return}
-if(a=="more"){if(!it)return;let o=[{l:it.pri?"★ Tirar de urgente":"★ Marcar como urgente",v:"pri"},{l:"✏️ Editar endereço, dia ou pagamento",v:"edit"},...(NDV()>1?[{l:"⇄ Passar para outro motorista",v:"swap"}]:[]),{l:"📅 Entregar em outro dia",v:"agset"},{l:it.type=="c"?"É residencial (trocar)":"É comercial (trocar)",v:"typ"},{l:"🗑 Apagar entrega",v:"del",st:"border-color:#a33"}];sheet(it.rua+(it.num?", "+it.num:""),o,v=>{let f=document.createElement("button");f.dataset.a=v;f.dataset.id=it.id;document.body.appendChild(f);f.click();f.remove()});return}
+if(a=="more"){if(!it)return;let o=[{l:it.pri?"★ Tirar de urgente":"★ Marcar como urgente",v:"pri"},{l:"✏️ Editar endereço, dia ou pagamento",v:"edit"},{l:"📍 Ajustar no mapa (arrastar o pino)",v:"pin"},...(NDV()>1?[{l:"⇄ Passar para outro motorista",v:"swap"}]:[]),{l:"📅 Entregar em outro dia",v:"agset"},{l:it.type=="c"?"É residencial (trocar)":"É comercial (trocar)",v:"typ"},{l:"🗑 Apagar entrega",v:"del",st:"border-color:#a33"}];sheet(it.rua+(it.num?", "+it.num:""),o,v=>{let f=document.createElement("button");f.dataset.a=v;f.dataset.id=it.id;document.body.appendChild(f);f.click();f.remove()});return}
 if(a=="swap"&&NDV()>2){sheet("Passar para qual motorista?",DRV().filter(d=>d!=it.drv).map(d=>({l:"Motorista "+(d+1)+" — "+dname(d),v:d,st:"border-color:"+COL[d]})),v=>{delete it.sq;let qd=rdOf(it)>S.trip[it.drv];it.drv=v;it.rd=S.trip[v]+(qd?1:0);it.manual=1;it.why="trocado manualmente";save()});return}
 if(a=="swap"){delete it.sq;let qd=rdOf(it)>S.trip[it.drv];it.drv=1-it.drv;it.rd=S.trip[it.drv]+(qd?1:0);it.manual=1;it.why="trocado manualmente"}
 if(a=="move"){delete it.sq;let qd=rdOf(it)>S.trip[it.drv];it.drv=b.dataset.to!=null?+b.dataset.to:1-it.drv;it.rd=S.trip[it.drv]+(qd?1:0);it.manual=1;it.why="transbordo aprovado"}
@@ -1341,13 +1357,13 @@ if(a=="del"){let cp=JSON.parse(JSON.stringify(it));S.items=S.items.filter(i=>i!=
 if(/^set\d$/.test(a)){delete it.sq;it.drv=+a[3];it.rd=rdFor(it.drv);it.manual=1;it.why="manual";it.type=it.type||"r"}
 if(a=="retry"){it.err="";it.nocache=1;q.push(it.id);pump()}
 if(a=="retryall"){S.items.filter(i=>i.drv==null&&!q.includes(i.id)).forEach(i=>{i.err="";i.nocache=1;q.push(i.id)});pump()}
-if(a=="cfm"&&it&&it.cfm){cfmAsk(it);return}if(a=="pin"){placing=it.id;if(it)delete it.cfm;setTab("map");toast("Toque no mapa onde fica a entrega.");return}
+if(a=="cfm"&&it&&it.cfm){cfmAsk(it);return}if(a=="pin"){if(it)pinMode(it);return}if(a=="pinok"){pinSave();return}if(a=="pinx"){pinEnd();return}
 if(a=="close"){if(!closeTrip(+b.dataset.d,1))return}
 if(a=="alt"&&it&&it.alt){let x=it.alt[+b.dataset.k];if(x){Object.assign(it,{rua:x.rua,num:x.num,bai:x.bai,c:x.c,raw:[x.rua+(x.num?", "+x.num:""),x.bai].filter(Boolean).join(", "),drv:null,why:""});delete it.sq;assignNew();bal();toast("Endereço trocado: "+it.raw)}}
 if(a=="splitun"&&it){let P=splitAddr(it.raw);if(P.length>1){S.items=S.items.filter(x=>x.id!=it.id);openF();document.querySelector('[data-fm="2"]').click();let ta=$("#inp");ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+P.join("\n");toast("Separei em "+P.length+" endereços. Confira e toque Registrar todas.");save();return}}
 save()};
 function initMap(){map=L.map("map").setView(ORG(),13);const TP=[...(TOMTOM_KEY?[["https://{s}.api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key="+TOMTOM_KEY+"&tileSize=256&language=pt-BR","© TomTom"]]:[]),["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}","Esri"],["https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png","© OpenStreetMap © CARTO"],["https://tile.openstreetmap.org/{z}/{x}/{y}.png","© OpenStreetMap"]];let ti=0,te=0,tl;const useT=()=>{if(tl)map.removeLayer(tl);tl=L.tileLayer(TP[ti][0],{subdomains:"abcd",maxZoom:19,attribution:TP[ti][1]}).addTo(map);te=0;tl.on("tileerror",()=>{if(++te>=4&&ti<TP.length-1){ti++;useT()}})};useT();g=L.layerGroup().addTo(map);gp=L.layerGroup().addTo(map);
-map.on("click",e=>{if(!placing)return;let it=S.items.find(i=>i.id==placing);placing=null;if(it){it.c=[e.latlng.lat,e.latlng.lng];it.appr=0;it.chk="";it.src="pino manual";it.vf=1;delete it.cfm;gcPut(GCK(it.rua,it.num,it.bai),it.c,0);it.type=it.type||"r";optAll();save()}})}
+map.on("click",e=>{if(PMI){pinTo([e.latlng.lat,e.latlng.lng]);return}if(!placing)return;let it=S.items.find(i=>i.id==placing);placing=null;if(it){it.c=[e.latlng.lat,e.latlng.lng];it.appr=0;it.chk="";it.src="pino manual";it.vf=1;delete it.cfm;gcPut(GCK(it.rua,it.num,it.bai),it.c,0);it.type=it.type||"r";optAll();save()}})}
 let RC=(()=>{try{return JSON.parse(localStorage.eRC||"{}")}catch(e){return{}}})(),RQ={},CK=new Set(),MV="cur",hadQ=0;const F=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const ttPts=w=>w.map(p=>(+p[0]).toFixed(6)+","+(+p[1]).toFixed(6)).join(":"),lineKey=w=>w.map(p=>p.map(v=>(+v).toFixed(5)).join(",")).join(";");
 var RL=(()=>{try{return JSON.parse(localStorage.eRL||"{}")}catch(e){return{}}})();
