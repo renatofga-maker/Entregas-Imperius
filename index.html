@@ -804,7 +804,7 @@ body:not(.dm) #v-map .lgc{top:var(--mth,190px);bottom:auto!important}
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="utxw3Yt2zCBbnUHFkqe7MWsGwp8jE53m"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="7.6";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="7.7";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1043,14 +1043,14 @@ if(!localStorage.eCLseed){cliSeed();localStorage.eCLseed="1"}
 const limOf=v=>{let m=String(v||"").match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},hm2=m=>String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0"),LIMRX=/(?:^|[\s,;])(?:at[ée]\s*(?:[àa]s\s*)?|#)(\d{1,2})(?:[:h](\d{2}))?\s*h?(?=[\s,;]|$)/i;
 function gcGet(r,n,b){let v=GC[GCK(r,n,b)];if(v&&v[4])return{c:[v[0],v[1]],appr:v[2],src:"memória"};if(!n)return null;let kk=norm(r+" "+n),nb=norm(b||""),f=S.log.concat(S.items).reverse().find(x=>x.c&&x.vf&&!x.appr&&!x.cfm&&x.key==kk&&(!nb||norm(x.bai||"")==nb));return f?{c:f.c,appr:0,src:"histórico"}:null}
 /* v7.1: comparação rígida do nome da rua (para perguntar quando o mapa achou outra rua) */
-const ABR={dr:"doutor",prof:"professor",profa:"professora",cel:"coronel",gen:"general",pres:"presidente",sta:"santa",sto:"santo",eng:"engenheiro",cap:"capitao",ten:"tenente",mal:"marechal",cons:"conselheiro",dep:"deputado",ver:"vereador",pe:"padre",manoel:"manuel",luiz:"luis",souza:"sousa",jr:"junior"},
+const ABR={gal:"general",sen:"senador",com:"comendador",brig:"brigadeiro",alm:"almirante",maj:"major",sgt:"sargento",dr:"doutor",prof:"professor",profa:"professora",cel:"coronel",gen:"general",pres:"presidente",sta:"santa",sto:"santo",eng:"engenheiro",cap:"capitao",ten:"tenente",mal:"marechal",cons:"conselheiro",dep:"deputado",ver:"vereador",pe:"padre",manoel:"manuel",luiz:"luis",souza:"sousa",jr:"junior"},
 stT=x=>sk(x).split(" ").filter(w=>w&&!/^(de|da|do|dos|das|e)$/.test(w)).map(w=>{let n=Object.keys(NW).find(k=>norm(k)==w);return n!=null?String(NW[n]):(ABR[w]||w)}),
 lev=(a,b)=>{let d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){let t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]},
 tkEq=(a,b)=>a==b||(a.length>=5&&b.length>=5&&lev(a,b)<=1),inT=(A,B)=>A.length>0&&A.every(w=>B.some(v=>tkEq(w,v))),
 stEq=(a,b)=>{let x=stT(a),y=stT(b);if(!x.length||!y.length)return true;return inT(x,y)||inT(y,x)};
 var GALL=[];
 const pick=(L,rua,num,bai)=>{L=L.filter(x=>x.ok&&(!x.mun||norm(x.mun).includes("aracatuba")));L.forEach(x=>{x.s=sameSt(rua,x.st);x.good=x.s&&rk(x.type)>=2;x.sc=(x.s?4:0)+(num?rk(x.type):1)+(bai&&x.bai&&bEq(bai,x.bai)?1:0)});L.sort((a,b)=>b.sc-a.sc);GALL.push(...L);return L[0]||null};
-async function geo(rua,num,bai){GALL=[];let q=[rua+(num?" "+num:""),bai,"Araçatuba","SP","Brasil"].filter(Boolean).join(", "),o=ORG(),best=null;
+async function geo(rua,num,bai){GALL=[];try{await ibLoad();let ib=ibGeo(rua,num,bai);if(ib)return ib}catch(e){}let q=[rua+(num?" "+num:""),bai,"Araçatuba","SP","Brasil"].filter(Boolean).join(", "),o=ORG(),best=null;
 const take=(x,src)=>{if(!x)return 0;x.src=src;if(!best||x.sc>best.sc)best=x;return num?x.good:x.s},
 fin=()=>{if(!best)return null;let seen=new Set([stT(best.st).join(" ")]),alts=GALL.slice().sort((a,b)=>b.sc-a.sc).filter(x=>{let k=stT(x.st).join(" ");if(!x.st||seen.has(k))return false;seen.add(k);return true}).slice(0,3).map(x=>({st:x.st,bai:x.bai||"",c:x.c,src:x.src||""}));return{c:best.c,src:best.src,appr:num&&rk(best.type)<2?1:0,bai:best.bai,st:best.st,stOk:best.s,alts}};
 if(TOMTOM_KEY){try{let j=await J(`https://api.tomtom.com/search/2/geocode/${encodeURIComponent(q)}.json?key=${TOMTOM_KEY}&countrySet=BR&limit=5&lat=${o[0]}&lon=${o[1]}&radius=15000`);
@@ -1064,7 +1064,7 @@ const chkTxt=(it,r)=>{let w=[];if(r.stOk===false&&r.st)w.push("rua no mapa: "+r.
 var CFQ=[];
 function cfmNext(){if($("#sheet").classList.contains("on"))return;let id;while((id=CFQ.shift())){let it=S.items.find(x=>x.id==id);if(it&&it.cfm&&!it.done){cfmAsk(it);return}}}
 function cfmAsk(it){let f=it.cfm,n=it.num?", "+it.num:"",o=[{l:"✓ Sim, é "+f.st+n,v:"ok",st:"border-color:#22c55e"}].concat((f.alts||[]).map((a,k)=>({l:"É "+a.st+n+(a.bai?" — "+a.bai:""),v:"a"+k})),[{l:"📍 Marcar no mapa",v:"pin"},{l:"✏️ Escrever de novo",v:"edit"},{l:"🗑 Registrada por engano (apagar)",v:"del",st:"border-color:#a33"}]);
-sheet("Confira o endereço\nVocê registrou: "+it.rua+n+"\nO mapa achou: "+f.st+n+(f.bai?" — "+f.bai:"")+"\nÉ esse mesmo?",o,v=>{if(v==null){setTimeout(cfmNext,300);return}let k=GCK(it.rua,it.num,it.bai);
+sheet("Confira o endereço\nVocê registrou: "+it.rua+n+"\nO mapa achou: "+f.st+n+(f.bai?" — "+f.bai:"")+(IB&&!ibStreet(it.rua)?"\n⚠ O cadastro oficial do IBGE não tem nenhuma \u201c"+it.rua+"\u201d em Araçatuba.":"")+"\nÉ esse mesmo?",o,v=>{if(v==null){setTimeout(cfmNext,300);return}let k=GCK(it.rua,it.num,it.bai);
  if(v=="ok"){it.rua=f.st;delete it.cfm}else if(v[0]=="a"){let a=f.alts[+v.slice(1)];if(a){prPut(f.st,a.st);it.rua=a.st;it.c=a.c;it.bai=it.bai||a.bai;it.src=a.src;delete it.cfm;delete it.sq}}else{let b=document.createElement("button");b.dataset.a=v;b.dataset.id=it.id;document.body.appendChild(b);b.click();b.remove();setTimeout(cfmNext,400);return}
  it.vf=1;it.raw=[it.rua+n,it.bai].filter(Boolean).join(", ");it.key=norm(it.rua+" "+it.num);gcPut(k,it.c,it.appr);gcPut(GCK(it.rua,it.num,it.bai),it.c,it.appr);optAll();save();toast("Endereço confirmado. Rota refeita.");setTimeout(cfmNext,400)})}
 async function pump(){if(busy)return;busy=1;while(q.length){let id=q.shift(),it=S.items.find(x=>x.id==id);if(!it)continue;$("#gs").textContent="Localizando… "+(q.length+1);GE=0;GN=0;let r=null,fb=null,ch=it.nocache?null:gcGet(it.rua,it.num,it.bai);
@@ -1221,7 +1221,7 @@ function jw(a,b){if(a==b)return 1;let la=a.length,lb=b.length;if(!la||!lb)return
 var STL=(()=>{try{return JSON.parse(localStorage.eSTL||"[]")}catch(e){return[]}})(),STK=null,STLB=0;
 /* v7.4: modo teste — apagar todas as entregas de hoje (com Desfazer) + situação da lista de ruas */
 function tstR(){let e=$("#tstc");if(!e)return;if(DMd!=null){e.style.display="none";return}let n=S.items.length,ts=+localStorage.eSTLts||0;
- e.innerHTML=`<b>🧪 Modo teste</b><small>Para testar endereços e rotas. Não mexe no histórico dos dias anteriores.</small><button class="p tdel" data-a="delall"${n?"":" disabled"}>🗑 Apagar todas as entregas de hoje (${n})</button><div class="tsl">🗺️ Lista de ruas de Araçatuba neste aparelho: <b>${STL.length?STL.length+" ruas":"ainda não baixada"}</b>${ts?" · baixada em "+new Date(ts).toLocaleDateString("pt-BR"):""}${STLB?" · baixando…":""}<button data-a="stlre">Baixar de novo</button></div>`}
+ e.innerHTML=`<b>🧪 Modo teste</b><small>Para testar endereços e rotas. Não mexe no histórico dos dias anteriores.</small><button class="p tdel" data-a="delall"${n?"":" disabled"}>🗑 Apagar todas as entregas de hoje (${n})</button><div class="tsl">🏛️ Cadastro oficial IBGE: <b>${IB?IB.length.toLocaleString("pt-BR")+" ruas · "+IB.reduce((a,x)=>a+x.N.length,0).toLocaleString("pt-BR")+" endereços":"carregando…"}</b></div><div class="tsl">🗺️ Lista OpenStreetMap neste aparelho: <b>${STL.length?STL.length+" ruas":"ainda não baixada"}</b>${ts?" · baixada em "+new Date(ts).toLocaleDateString("pt-BR"):""}${STLB?" · baixando…":""}<button data-a="stlre">Baixar de novo</button></div>`}
 /* v7.5: pino arrastável — põe um pino no mapa, você arrasta (ou toca) até a porta e salva */
 var PMI=null,PMK=null,PMC=null;
 function pinMode(it){PMI=it.id;PMC=(it.c||ORG()).slice();delete it.cfm;setTab("map");setTimeout(()=>{try{if(!map)return;map.setView(PMC,it.c?17:15);if(PMK)map.removeLayer(PMK);
@@ -1242,9 +1242,23 @@ function iedMount(){document.querySelectorAll(".ied").forEach(x=>x.remove());if(
 function iedSave(){let it=S.items.find(i=>i.id==IED);if(!it){IED=null;R();return}let v={rua:IEV.rua.trim(),num:IEV.num.trim(),bai:IEV.bai.trim(),cli:IEV.cli.trim()};if(!v.rua){nudge("#ied_rua","Escreva a rua.");return}if(!v.num){let m=splitNum(v.rua);if(m){v.rua=m[0];v.num=m[1]}}
  let old=it.rua;Object.assign(it,v,{raw:[v.rua+(v.num?", "+v.num:""),v.bai].filter(Boolean).join(", "),key:norm(v.rua+" "+v.num),c:null,err:"",chk:"",appr:0,nocache:1,vf:0});delete it.cfm;delete it.sq;delete it.alt;
  if(old&&phk(old)!=phk(v.rua))prPut(old,v.rua);IED=null;IEV=null;res=[it.id];if(!q.includes(it.id))q.push(it.id);cliPut(it);save();pump();toast("Corrigido. Localizando só este endereço…")}
+/* v7.7: cadastro oficial do IBGE (CNEFE, Censo 2022) — 1.719 ruas e 74.997 endereços de Araçatuba com coordenadas.
+   É a 1ª fonte para localizar: número exato, ou estimado entre os vizinhos do mesmo lado da rua. TomTom só se não achar aqui. */
+var IB=null,IBP=null,IBB=[];
+function ibLoad(){if(IB)return Promise.resolve(IB);if(IBP)return IBP;IBP=fetch("ruas-aracatuba.json").then(r=>{if(!r.ok)throw r.status;return r.json()}).then(J=>{IBB=J.bairros||[];IB=J.s.map(([n,bs,dN,LA,LO])=>{let N=[],c=0;dN.forEach(d=>{c+=d;N.push(c)});return{n,k:phk(n),bai:bs.map(i=>IBB[i]),N,LA,LO,b:J.b}});STK=null;try{tstR()}catch(_){}return IB}).catch(e=>{IBP=null;dErr("cadastro IBGE",e);return null});return IBP}
+if(DMd==null)setTimeout(()=>ibLoad(),1500);
+function ibStreet(rua){if(!IB||!rua)return null;let k=phk(rua);if(!k)return null;let ex=IB.filter(x=>x.k==k);if(ex.length)return ex;let sc=IB.map(x=>({x,s:jw(k,x.k)})).sort((a,b)=>b.s-a.s);if(sc[0]&&sc[0].s>=.95&&(!sc[1]||sc[0].s-sc[1].s>=.03))return[sc[0].x];return null}
+function ibGeo(rua,num,bai){let L=ibStreet(rua);if(!L)return null;let n=parseInt(String(num||"").replace(/\D/g,""))||0,nb=bai?norm(bai):"";
+ if(L.length>1&&nb){let f=L.filter(x=>x.bai.some(b=>norm(b)==nb));if(f.length)L=f}
+ let best=null;for(const x of L){let pt=i=>[x.b[0]+x.LA[i]/1e5,x.b[1]+x.LO[i]/1e5];if(!n){if(x.N.length&&x.N[0]==0)best={c:pt(0),appr:1,x};continue}
+  let i=x.N.indexOf(n);if(i>=0){best={c:pt(i),appr:0,x};break}
+  let lo=-1,hi=-1;for(let j=0;j<x.N.length;j++){if(x.N[j]%2!=n%2)continue;if(x.N[j]<n)lo=j;else if(x.N[j]>n&&hi<0)hi=j}
+  if(lo>=0&&hi>=0&&x.N[hi]-x.N[lo]<=160){let t=(n-x.N[lo])/(x.N[hi]-x.N[lo]),a=pt(lo),b=pt(hi);best={c:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],appr:0,x,est:1};break}
+  let j=lo>=0&&n-x.N[lo]<=40?lo:hi>=0&&x.N[hi]-n<=40?hi:-1;if(j>=0&&!best)best={c:pt(j),appr:0,x,est:1}}
+ if(!best)return null;let x=best.x,bm=nb&&x.bai.find(b=>norm(b)==nb);if(x.nn==null){let a=STL.find(n=>phk(n)==x.k);if(a)x.nn=a}return{c:best.c,src:best.est?"IBGE (estimado entre vizinhos)":"IBGE",appr:best.appr,bai:bm||x.bai[0]||"",st:x.nn||x.n,stOk:true,alts:[]}}
 function delAll(){let n=S.items.length;if(!n)return;sheet("Apagar TODAS as "+n+" entregas de hoje?\nVale para os dois motoristas e para todas as viagens. Use só para testes.",[{l:"🗑 Sim, apagar todas",v:1,st:"border-color:#dc2626"},{l:"Cancelar",v:0}],v=>{if(!v)return;let snap=JSON.stringify({items:S.items,trip:S.trip,out:S.out,ots:S.ots,ret:S.ret});
  S.items=[];S.trip=S.trip.map(()=>1);S.out=S.out.map(()=>false);S.ots=S.ots.map(()=>0);S.ret=(S.ret||[]).map(()=>0);XP=null;save();toast(n+" entregas apagadas. Tudo zerado para testar.",()=>{let o=JSON.parse(snap);Object.assign(S,o);save()})})}
-function stlAll(){let m=new Map();STL.forEach(n=>{let k=phk(n);if(k&&!m.has(k))m.set(k,n)});S.log.concat(S.items).forEach(i=>{if(i.vf&&i.rua&&!/^🔎/.test(i.raw||"")){let k=phk(i.rua);if(k&&!m.has(k))m.set(k,i.rua)}});Object.values(PR||{}).forEach(v=>{[v.a,v.b].forEach(n=>{let k=phk(n);if(k&&!m.has(k))m.set(k,n)})});STK=[...m].map(([k,n])=>({k,n}));return STK}
+function stlAll(){let m=new Map();STL.forEach(n=>{let k=phk(n);if(k&&!m.has(k))m.set(k,n)});(IB||[]).forEach(x=>{if(x.k&&!m.has(x.k))m.set(x.k,x.n)});S.log.concat(S.items).forEach(i=>{if(i.vf&&i.rua&&!/^🔎/.test(i.raw||"")){let k=phk(i.rua);if(k&&!m.has(k))m.set(k,i.rua)}});Object.values(PR||{}).forEach(v=>{[v.a,v.b].forEach(n=>{let k=phk(n);if(k&&!m.has(k))m.set(k,n)})});STK=[...m].map(([k,n])=>({k,n}));return STK}
 async function stlLoad(force){if(DMd!=null||STLB)return;let ts=+localStorage.eSTLts||0;if(!force&&STL.length>200&&Date.now()-ts<30*864e5)return;STLB=1;
  const q='[out:csv("name";false)][timeout:40];way["highway"]["name"](-21.33,-50.56,-21.08,-50.31);out tags;';
  for(const h of["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){try{let r=await fetch(h+"?data="+encodeURIComponent(q));if(!r.ok)continue;let t=await r.text(),L=[...new Set(t.split("\n").map(x=>x.trim()).filter(x=>x&&x.length>3))];if(L.length>200){STL=L;localStorage.eSTL=JSON.stringify(L);localStorage.eSTLts=Date.now();STK=null;break}}catch(e){dErr("lista de ruas",e)}}STLB=0}
@@ -1265,7 +1279,7 @@ function stCand(rua,alts){let L=STK||stlAll(),vs=new Set([phk(rua)]),hw=phk(rua)
 function vClassify(l){let p=vParse(l);if(!p.rua||/^cliente\s/i.test(l)||bizQ(l))return{l,p,st:"ok",ch:p.rua,opts:[],note:""};
  let alts=VOI?VOI.alts:[],{top}=stCand(p.rua,alts),t0=top[0],t1=top[1],pairs=prFor(t0?t0.n:p.rua).concat(prFor(p.rua)),opts=[];
  const add=n=>{if(n&&!opts.some(o=>phk(o)==phk(n)))opts.push(n)};
- if(!STK||!STK.length||!t0||t0.s<.88){top.filter(x=>x.s>=.8).forEach(x=>add(x.n));pairs.forEach(add);return{l,p,st:"unk",ch:null,opts,note:STK&&STK.length?"Não achei esta rua na lista de Araçatuba.":"A lista de ruas ainda não foi baixada neste aparelho."}}
+ if(!STK||!STK.length||!t0||t0.s<.88){top.filter(x=>x.s>=.8).forEach(x=>add(x.n));pairs.forEach(add);return{l,p,st:"unk",ch:null,opts,note:STK&&STK.length?"Não achei esta rua na lista oficial de Araçatuba (IBGE).":"A lista de ruas ainda não foi baixada neste aparelho."}}
  add(t0.n);pairs.forEach(add);if(t1&&t1.s>=.85&&t1.s>=t0.s-.05)add(t1.n);if(top[2]&&top[2].s>=.9&&top[2].s>=t0.s-.04)add(top[2].n);
  if(opts.length>1)return{l,p,st:"amb",ch:null,opts:opts.slice(0,4),note:"Rua parecida"};return{l,p,st:"ok",ch:t0.n,opts:[],note:phk(t0.n)==phk(p.rua)?"":"Entendi “"+p.rua+"”"}}
 var VRV=[];
