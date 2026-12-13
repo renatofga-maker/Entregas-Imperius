@@ -827,7 +827,7 @@ body:not(.dm) #v-map .lgc{top:var(--mth,190px);bottom:auto!important}
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="utxw3Yt2zCBbnUHFkqe7MWsGwp8jE53m"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="7.13";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="7.14";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -867,7 +867,10 @@ brg=i=>{let v=xy(i.c,ORG());return(Math.atan2(v[0],v[1])*180/Math.PI+360)%360},s
 CMP=["Norte","Nordeste","Leste","Sudeste","Sul","Sudoeste","Oeste","Noroeste"],secName=d=>CMP[Math.round((d-.5)*(360/(NDV()-1))/45)%8],dname=d=>d==0?(NDV()==1?"Todas as entregas":"Centro"):NDV()>2?"Bairros "+secName(d):"Bairros",
 fixN=()=>{let n=Math.max(NDV(),DMd!=null?DMd+1:0);S.trip=S.trip||[];S.out=S.out||[];S.ots=S.ots||[];S.ret=S.ret||[];for(let d=0;d<n;d++){if(S.trip[d]==null)S.trip[d]=1;if(S.out[d]==null)S.out[d]=false;if(S.ots[d]==null)S.ots[d]=0;if(S.ret[d]==null)S.ret[d]=0}
 /* v7.0: entrega pendente presa numa viagem que já passou (ex.: lançada num aparelho que ainda não sabia que a viagem fechou) volta a aparecer */
-(S.items||[]).forEach(i=>{if(!i.done&&!i.ag&&i.drv!=null&&S.trip[i.drv]!=null&&i.rd&&i.rd<S.trip[i.drv]){i.rd=rdFor(i.drv);delete i.sq;i.why="Recuperada de viagem anterior"}})};
+(S.items||[]).forEach(i=>{if(!i.done&&!i.ag&&i.drv!=null&&S.trip[i.drv]!=null&&i.rd&&i.rd<S.trip[i.drv]){i.rd=rdFor(i.drv);delete i.sq;i.why="Recuperada de viagem anterior"}});
+/* v7.14: entrega marcada para uma viagem "do futuro" (mais de 1 à frente, ou à frente com o motorista parado na loja) volta para a viagem certa —
+   senão some do app do motorista */
+(S.items||[]).forEach(i=>{if(!i.done&&!i.ag&&i.drv!=null&&S.trip[i.drv]!=null&&i.rd&&i.rd>rdFor(i.drv)){i.rd=rdFor(i.drv);delete i.sq}})};
 function opt(L,s,e){let n=L.length;if(n<2)return L.slice();let P=[s].concat(L.map(x=>x.c)),m=n+1,D=[];for(let i=0;i<m;i++){D.push(new Float64Array(m));for(let j=0;j<m;j++)if(i!=j)D[i][j]=j<i?D[j][i]:km(P[i],P[j])}
 let E=e?P.map(p=>km(p,e)):null,rem=[],t=[0],c=0;for(let i=1;i<m;i++)rem.push(i);
 while(rem.length){let b=0,bd=1e9;for(let k=0;k<rem.length;k++){let d=D[c][rem[k]];if(d<bd){bd=d;b=k}}c=rem.splice(b,1)[0];t.push(c)}
@@ -918,7 +921,7 @@ let o=ORG(),ang=i=>{let v=xy(i.c,o);return Math.atan2(v[1],v[0])},sw=A=>{if(A.le
 seq=sw(L.filter(i=>i.pri)).concat(L.filter(i=>!i.pri&&i.lim!=null).sort((a,b)=>a.lim-b.lim),sw(L.filter(i=>!i.pri&&i.lim==null))),k=Math.ceil(seq.length/cap),sz=Math.ceil(seq.length/k);seq.forEach((i,x)=>{i.rd=base+Math.floor(x/sz)})})}
 /* regra fixa: Motorista 1 = Centro; Motorista 2 = Bairros */
 /* equilíbrio: se o Motorista 2 ficar muito mais carregado, as entregas de bairro mais próximas do centro passam para o Motorista 1 */
-function bal(){if(NDV()<2)return;QK=1;try{NDV()==2?bal2():bal0()}finally{QK=0}}
+function bal(){if(NDV()<2||DMd!=null)return;QK=1;try{NDV()==2?bal2():bal0()}finally{QK=0}}
 /* v7.10: DIVISÃO JUSTA entre os 2 motoristas. Uma regra só, para não brigar uma com a outra:
    nota = hora em que o ÚLTIMO motorista volta (o dia acaba quando os dois voltam) + 0,3 × tempo somado dos dois.
    Testa passar cada parada para o outro e trocar pares; fica com a mudança que mais baixa a nota, e repete até não melhorar.
@@ -973,7 +976,7 @@ rt.forEach((x,i)=>{if(x.pri)return;let p=i?rt[i-1].c:ORG(),n=i<rt.length-1?rt[i+
 for(let j=0;j<ro.length-1;j++)ins=Math.min(ins,km(ro[j],x.c)+km(x.c,ro[j+1])-km(ro[j],ro[j+1]));out.push({x,o,dl:(ins-rem)/C().spd*60})});
 return out.sort((u,v)=>u.dl-v.dl).slice(0,3)}
 let AL=localStorage.eAl=="1",snap=JSON.parse(localStorage.eV3snap||"{}"),msnap={},first=1,pt,pl,rt,es=[],TOK=null,AC=null,tt,tf=null,editId=null,SK="";try{TOK=JSON.parse(localStorage.eTok||"null")}catch(e){}
-const SYK={"🟢":"ok","🟠":"off","⏳":"wait","🔒":"lock","💾":"loc"},SYS={ok:"Sincronizado em tempo real",off:"Offline · salvo aqui",wait:"Conectando…",lock:"PIN necessário",loc:"Só neste aparelho"},sy=t=>{let e=$("#sync"),m=String(t).match(/^(\S+)\s+(.*)$/),k=m&&SYK[m[1]];e.className=k||"";e.dataset.f=k?m[2]:t;e.title=e.dataset.f;e.textContent=k?SYS[k]:t;return t},mflat=()=>{fixN();let o={day:S.day,nd:NDV()};S.trip.forEach((_,d)=>{o["trip"+d]=S.trip[d];o["out"+d]=!!S.out[d];o["ots"+d]=(S.ots||[])[d]||0;o["ret"+d]=(S.ret||[])[d]||0});return o},sig=()=>JSON.stringify([S.items,S.trip,S.out,S.ots,S.ret,S.day,S.hist.length,S.log.length]);
+const SYK={"🟢":"ok","🟠":"off","⏳":"wait","🔒":"lock","💾":"loc"},SYS={ok:"Sincronizado em tempo real",off:"Offline · salvo aqui",wait:"Conectando…",lock:"PIN necessário",loc:"Só neste aparelho"},sy=t=>{let e=$("#sync"),m=String(t).match(/^(\S+)\s+(.*)$/),k=m&&SYK[m[1]];e.className=k||"";e.dataset.f=k?m[2]:t;e.title=e.dataset.f;e.textContent=k?SYS[k]:t;return t},mflat=()=>{fixN();let o={day:S.day,nd:NDV(),tep:+S.tep||0};S.trip.forEach((_,d)=>{o["trip"+d]=S.trip[d];o["out"+d]=!!S.out[d];o["ots"+d]=(S.ots||[])[d]||0;o["ret"+d]=(S.ret||[])[d]||0});return o},sig=()=>JSON.stringify([S.items,S.trip,S.out,S.ots,S.ret,S.day,S.hist.length,S.log.length]);
 const TJ=o=>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});
 async function login(pin){let j=await(await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+FB_KEY,TJ({email:FB_EMAIL,password:pin,returnSecureToken:true}))).json();if(!j.idToken)throw new Error("pin");TOK={id:j.idToken,rf:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};localStorage.eTok=JSON.stringify(TOK)}
 async function tok(){if(!FB_KEY)return"";if(!TOK)throw new Error("login");if(Date.now()>TOK.exp){let j=await(await fetch("https://securetoken.googleapis.com/v1/token?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+TOK.rf})).json();if(!j.id_token){TOK=null;localStorage.removeItem("eTok");throw new Error("login")}TOK={id:j.id_token,rf:j.refresh_token,exp:Date.now()+(+j.expires_in-120)*1000};localStorage.eTok=JSON.stringify(TOK)}return TOK.id}
@@ -1026,8 +1029,9 @@ S.items.forEach(x=>{if(x.id in rem)return;if(!(x.id in snap)){out.push(x);return
 for(let id in snap)if(!(id in rem)&&!out.some(x=>x.id==id))delete snap[id];
 S.items=out;if(DMd!=null&&!f0){let nw=out.filter(x=>x.drv==DMd&&pm[x.id]!==DMd);if(nw.length)alertNew(nw)}
 if(leg){S.day=leg.day||S.day;S.trip=JSON.parse(leg.trip||"[1,1]");S.out=JSON.parse(leg.out||"[false,false]");S.ots=JSON.parse(leg.ots||"[0,0]");S.hist=JSON.parse(leg.hist||"[]");S.log=JSON.parse(leg.log||"[]");fixAk(S);S.hist.concat(S.log).forEach(x=>x.np=1);mig=1}
-else if(m){let mf=mflat(),ap=(k,f)=>{if(k in m&&(first||mf[k]===msnap[k])){f(m[k]);msnap[k]=m[k]}};S.trip=S.trip||[1,1];S.out=S.out||[false,false];S.ots=S.ots||[0,0];
-ap("day",v=>S.day=v);ap("nd",v=>{S.cfg.nd=+v||2});fixN();for(let d=0;d<4;d++){ap("trip"+d,v=>S.trip[d]=v);ap("out"+d,v=>S.out[d]=!!v);ap("ots"+d,v=>S.ots[d]=v);ap("ret"+d,v=>{S.ret=S.ret||[];S.ret[d]=+v||0})}fixN()}
+else if(m){let mf=mflat(),rE=+(m.tep||0),lE=+(S.tep||0),ep=rE>lE,ap=(k,f)=>{if(k in m&&(first||ep||mf[k]===msnap[k])){f(m[k]);msnap[k]=m[k]}};if(ep)S.tep=rE;if("tep" in m&&rE>=lE)msnap.tep=m.tep;S.trip=S.trip||[1,1];S.out=S.out||[false,false];S.ots=S.ots||[0,0];
+ap("day",v=>S.day=v);ap("nd",v=>{S.cfg.nd=+v||2});fixN();for(let d=0;d<4;d++){/* v7.14: número da viagem só aumenta no mesmo dia (o maior vence); zerar (novo dia / modo teste) usa a "época" tep */
+ {let k="trip"+d;if(k in m&&rE>=lE){S.trip[d]=(first||ep)?+m[k]||1:Math.max(+S.trip[d]||1,+m[k]||1);msnap[k]=m[k]}}ap("out"+d,v=>S.out[d]=!!v);ap("ots"+d,v=>S.ots[d]=v);ap("ret"+d,v=>{S.ret=S.ret||[];S.ret[d]=+v||0})}fixN()}
 let lk0=groups(),ct=cutoff(),need=Object.keys(ks).filter(k=>!(k in lk0)&&!GONE.has(k)&&!AP.has(k)&&k.slice(0,10)>=ct),mrg=0;
 for(let k of need){try{let a=await G("/estado/arch/"+k);if(a){Object.values(a.h||{}).forEach(x=>S.hist.push({...x,ak:k}));Object.values(a.l||{}).forEach(x=>S.log.push({...x,ak:k}));mrg=1}}catch(e){}}
 if(mrg)S.hist.sort((a,b)=>(a.ts||Date.parse(a.day)||0)-(b.ts||Date.parse(b.day)||0));
@@ -1326,7 +1330,7 @@ async function reopt(ds,pre){if(REOB)return;ds=(ds||DS()).filter(d=>S.items.some
   return "Motorista "+(d+1)+": "+(a==bef[d]?"a ordem já era a melhor":"ordem nova")+" · "+s.rt.length+" parada"+(s.rt.length==1?"":"s")+(r&&r.km?" ("+r.km.toFixed(1)+" km"+(r.min?" · "+hmT(r.min+s.rt.reduce((a,i)=>a+svc(i),0))+" com as paradas":"")+")":"")+(v&&v.wait?" — ainda verificando":"")}).join(" · ");
  toast((pre?pre+" ":"")+"✓ Rota atualizada e otimizada. "+m)}
 function delAll(){let n=S.items.length;if(!n)return;sheet("Apagar TODAS as "+n+" entregas de hoje?\nVale para os dois motoristas e para todas as viagens. Use só para testes.",[{l:"🗑 Sim, apagar todas",v:1,st:"border-color:#dc2626"},{l:"Cancelar",v:0}],v=>{if(!v)return;let snap=JSON.stringify({items:S.items,trip:S.trip,out:S.out,ots:S.ots,ret:S.ret});
- S.items=[];S.trip=S.trip.map(()=>1);S.out=S.out.map(()=>false);S.ots=S.ots.map(()=>0);S.ret=(S.ret||[]).map(()=>0);XP=null;save();toast(n+" entregas apagadas. Tudo zerado para testar.",()=>{let o=JSON.parse(snap);Object.assign(S,o);save()})})}
+ S.items=[];S.tep=Date.now();S.trip=S.trip.map(()=>1);S.out=S.out.map(()=>false);S.ots=S.ots.map(()=>0);S.ret=(S.ret||[]).map(()=>0);XP=null;save();toast(n+" entregas apagadas. Tudo zerado para testar.",()=>{let o=JSON.parse(snap);Object.assign(S,o);save()})})}
 function stlAll(){let m=new Map();STL.forEach(n=>{let k=phk(n);if(k&&!m.has(k))m.set(k,n)});(IB||[]).forEach(x=>{if(x.k&&!m.has(x.k))m.set(x.k,x.n)});S.log.concat(S.items).forEach(i=>{if(i.vf&&i.rua&&!/^🔎/.test(i.raw||"")){let k=phk(i.rua);if(k&&!m.has(k))m.set(k,i.rua)}});Object.values(PR||{}).forEach(v=>{[v.a,v.b].forEach(n=>{let k=phk(n);if(k&&!m.has(k))m.set(k,n)})});STK=[...m].map(([k,n])=>({k,n}));return STK}
 async function stlLoad(force){if(DMd!=null||STLB)return;let ts=+localStorage.eSTLts||0;if(!force&&STL.length>200&&Date.now()-ts<30*864e5)return;STLB=1;
  const q='[out:csv("name";false)][timeout:40];way["highway"]["name"](-21.33,-50.56,-21.08,-50.31);out tags;';
@@ -1577,7 +1581,7 @@ function endDay(){let D=S.day,dd=D.split("-"),L=S.log.filter(l=>l.day==D&&l.done
  <button class="p g endgo" data-a="endgo">${IC.okc}${D<today()?"Começar o dia de hoje":"Encerrar o dia e preparar amanhã"}</button><small class="enn">O dia vai para o histórico (Painel do dia). Você pode desfazer logo em seguida.</small>`;
  $("#endB").classList.add("on")}
 function newDay(ask){let nd=S.items.filter(i=>!i.done&&!i.ag).length;if(ask===1&&!confirm("Novo dia: arquiva as entregas feitas e zera as viagens."+(nd?"\n"+nd+" entrega(s) NÃO concluída(s) vão para Agendadas › A definir.":"")))return;let snp=JSON.stringify(S),ak=S.day+"_n_"+Math.random().toString(36).slice(2,6);localStorage.eV3bak=snp;localStorage.eV3bt=Date.now();
-S.items.filter(i=>i.done||i.ne).forEach(i=>S.log.push({...slim({...i,trip:S.trip[i.drv],day:S.day}),ak,np:1}));S.items.forEach(i=>{if(!i.done&&!i.ag){i.ag="tbd";delete i.sq;delete i.rd;delete i.manual;delete i.ne;i.drv=null;i.why=""}});S.items=S.items.filter(i=>i.ag);S.trip=[];S.out=[];S.ots=[];fixN();S.day=today();prune();if(ask)toast("Novo dia iniciado",()=>{setS(JSON.parse(snp));GONE.add(ak);delArch(ak);save()});save()}
+S.items.filter(i=>i.done||i.ne).forEach(i=>S.log.push({...slim({...i,trip:S.trip[i.drv],day:S.day}),ak,np:1}));S.items.forEach(i=>{if(!i.done&&!i.ag){i.ag="tbd";delete i.sq;delete i.rd;delete i.manual;delete i.ne;i.drv=null;i.why=""}});S.items=S.items.filter(i=>i.ag);S.trip=[];S.out=[];S.ots=[];S.tep=Date.now();fixN();S.day=today();prune();if(ask)toast("Novo dia iniciado",()=>{setS(JSON.parse(snp));GONE.add(ak);delArch(ak);save()});save()}
 function dayCheck(){if(DMd!=null||(on&&first))return;let b=$("#daybar");if(S.day>=today()){b.style.display="none";unparkDue();return}if(!S.items.some(i=>!i.done&&!i.ag)&&!S.out.some(Boolean)){newDay(0);return}let p=S.day.split("-");b.innerHTML=`Os dados são de ${p[2]}/${p[1]}. Termine as pendentes e toque em <button data-a="nd2">Novo dia</button>`;b.style.display="block"}
 setInterval(dayCheck,60000);setInterval(()=>{try{tabsR()}catch(_){}},60000);
 var DUK="";function drvUI(){let n=NDV();if($("#ndsel"))$("#ndsel").value=n;if(DUK==n+"|"+!!$("#cps"))return;DUK=n+"|"+!!$("#cps");
