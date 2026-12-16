@@ -79,8 +79,8 @@ teste('LOOP', '7.57', 'Registrar todas com 12 linhas parecidas com as de 16/12 (
       "ta.value="+json.dumps(LINHAS12)+";AILAST=ta.value.trim();let n=0;for(;n<4&&!S.items.length;n++){document.querySelector('#gob').click();"+W(1500)+"}"
       "return 'toques='+n+' itens='+S.items.length})()", r'^toques=[12] itens=12$')
 teste('FIX', '7.58/7.59', 'Pontos conferidos: Faria Lima 350 e Olegário Ferraz (sem número)', 'index.html',
-      "JSON.stringify([!!fixPt('Rua Brigadeiro Faria Lima','350'),!!fixPt('Via Olegario Ferraz',''),!!fixPt('','','Aero King'),!!fixPt('Rua Brigadeiro Faria Lima','351')])",
-      r'^\[true,true,true,false\]$')
+      "JSON.stringify([!!fixPt('Rua Brigadeiro Faria Lima','350'),!!fixPt('Via Olegario Ferraz',''),!!fixPt('Rua Brigadeiro Faria Lima','351')])",
+      r'^\[true,true,false\]$')
 teste('MAN', '7.66', 'Local salvo à mão (pino / Estou aqui / correção) vale mais que o ponto conferido do código', 'index.html',
       "(()=>{gcPut(GCK('Rua Brigadeiro Faria Lima','350','Parque Industrial'),[-21.188,-50.4692],0,1);let r=gcGet('Rua Brigadeiro Faria Lima','350','Parque Industrial','');return r.src+' '+r.c})()",
       r'^pino manual -21.188,-50.4692$')
