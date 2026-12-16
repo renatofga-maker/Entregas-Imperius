@@ -919,7 +919,7 @@ details.sgbox small.sgn{display:block;color:var(--mu);font-size:12px;margin:2px 
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="FzseR18MGIONvf4gvAp0BN1Wlh1TPDDT"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="AIzaSyAuGoIbJRJYMDq3KN93dKUbVQjWvGM8aZE",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="7.39";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="7.40";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1426,7 +1426,9 @@ function cleanLine(l){let x=String(l).replace(/\s+/g," ").trim(),o;
  if(x&&/^\p{Ll}/u.test(x))x=x[0].toUpperCase()+x.slice(1);return x}
 /* frase de empresa: "me ajuda a achar o endereço do Banco Itaú em Araçatuba" -> "Banco Itaú" */
 function bizQ(l){let x=String(l).replace(/^(?:(?:por\s+favor|ok|olha|então|e)\s+)*(?:(?:voc[êe]\s+)?(?:pode\s+)?(?:me\s+)?ajud[ae](?:r)?(?:-me)?\s+(?:a\s+)?|(?:pode\s+)?(?:me\s+)?(?:diz(?:er)?|fala(?:r)?|mostra(?:r)?)\s+|preciso\s+(?:do|da|de)?\s*|quero\s+)?(?:achar|encontrar|procurar|buscar|localizar|ver|saber)?\s*(?:pra\s+mim\s+)?(?:onde\s+fica\s+|qual\s+(?:[ée]\s+)?)?(?:o\s+|a\s+)?(?:endere[çc]o|localiza[çc][ãa]o|local)?\s*(?:d[oa]s?\s+|de\s+)?/i,"").replace(/[,\s]+(?:aqui\s+)?(?:na\s+cidade\s+de\s+|em\s+|de\s+|no\s+)?ara[çc]atuba(?:\s*[-,/]?\s*(?:sp|s[ãa]o\s+paulo))?\s*[?.!]*\s*$/i,"").replace(/[,\s]+(?:por\s+favor|pra\s+mim)\s*[?.!]*$/i,"").replace(/[?.!]+$/,"").trim();
- if(x.length<3||/\d/.test(x)||/^cliente\s/i.test(x)||STT.test(x.split(/[\s,]/)[0]))return null;if(CL[norm(x)])return null;return x}
+ if(x.length<3||/\d/.test(x)||/^cliente\s/i.test(x)||STT.test(x.split(/[\s,]/)[0]))return null;if(CL[norm(x)])return null;if(isStreet(x))return null;return x}
+/* v7.40: nome de rua sem "Rua" e sem número ("Belarmino Pires") é RUA, não empresa */
+function isStreet(x){try{let k=phk(x);if(!k)return false;if(IB&&(IB.some(y=>y.k==phk("rua "+x)||y.k==phk("avenida "+x)||y.k2==phk("rua "+x))||ibStreet("Rua "+x)))return true;let L=STK||stlAll();return L.some(y=>y.k==phk("rua "+x)||y.k==phk("avenida "+x))}catch(_){return false}}
 async function poiFind(qy){if(!TOMTOM_KEY)return null;let o=ORG();try{let j=await J(`https://api.tomtom.com/search/2/poiSearch/${encodeURIComponent(qy)}.json?key=${TOMTOM_KEY}&countrySet=BR&language=pt-BR&limit=8&lat=${o[0]}&lon=${o[1]}&radius=15000`);
  let R=(j.results||[]).map(p=>{let a=p.address||{},c=[p.position.lat,p.position.lon];return{c,name:(p.poi&&p.poi.name)||qy,rua:a.streetName||"",num:a.streetNumber||"",bai:a.neighbourhood||a.municipalitySubdivision||"",mun:a.municipality||""}}).filter(x=>okc(x.c)&&(!x.mun||/ara[çc]atuba/i.test(x.mun))&&x.rua);
  let seen=new Set();R=R.filter(x=>{let k=norm(x.rua+" "+x.num);if(seen.has(k))return false;seen.add(k);return true});return R.length?R:null}catch(e){return null}}
