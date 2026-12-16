@@ -143,6 +143,16 @@ teste('PINMIG', '7.73', 'Pinos de hoje (entregas com "pino manual") ganham a mar
       "(()=>{"+MK+"S.items=[mk('A',1,{src:'pino manual'})];let i=S.items[0],k=GCK(i.rua,i.num,i.bai);GC[k]=[i.c[0],i.c[1],0,1,1];pinMig();return ''+GC[k][5]})()",
       r'^1$')
 
+teste('VOLTANDO', '7.74', '"Voltando" some depois de 60 min e no novo dia (não fica preso na tela de Rotas)', 'index.html',
+      "(async()=>{"+MK+"S.items=[];S.trip=[8,1];S.out=[false,false];S.ret=[Date.now()-2*36e5,0];save();setTab('rotas');R();"+W(400)+"let a=/Voltando/.test(document.body.innerText);S.ret=[Date.now()-6e5,0];R();"+W(300)+"let b=/Voltando/.test(document.body.innerText);newDay(0);R();"+W(300)+"return 'velho='+a+' recente='+b+' novo_dia='+/Voltando/.test(document.body.innerText)})()",
+      r'^velho=false recente=true novo_dia=false$')
+teste('KMDIA', '7.74', 'Km rodados hoje: viagens fechadas + entregas feitas da viagem atual; aparece no painel', 'index.html',
+      "(async()=>{"+MK+"S.items=[mk('A',1,{done:1,doneTs:Date.now(),rd:2})];S.trip=[2,1];S.out=[true,false];S.hist=[{day:S.day,drv:0,trip:1,n:3,km:12.5,ak:'x',ts:Date.now()}];save();setTab('hoje');let p=document.querySelector('#pai');p.closest('details').open=true;R();"+W(400)+"let k=kmDia();return (k>12.5&&k<15?'ok':'k='+k)+' '+/rodados hoje/.test(p.innerText)})()",
+      r'^ok true$')
+teste('RESUMO', '7.74', 'Resumo do dia abre em tela (como o Caixa) com Enviar como imagem e como texto; a imagem é gerada', 'index.html',
+      "(async()=>{"+MK+"S.items=[mk('A',1,{done:1,doneTs:Date.now(),pg:'car',vl:50,rcv:1})];S.trip=[1,1];save();document.querySelector('#rsm').click();"+W(300)+"let t=document.querySelector('#rpp').innerText,c=rsCanvas();return /Km rodados/.test(t)+' '+!!document.querySelector('[data-a=rsimg]')+' '+!!document.querySelector('[data-a=rstxt]')+' '+(c.width==1080&&c.height>500)})()",
+      r'^true true true true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
