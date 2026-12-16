@@ -132,6 +132,10 @@ teste('DRVTXT', '7.70', 'Texto do motorista: "Quando voltar à loja" (não o tex
       "let t=document.body.innerText;return 'motorista='+/Quando voltar à loja/.test(t)+' loja='+/Quando ele chegar/.test(t)+' ibge='+/fora do cadastro/.test(t)})()",
       r'^motorista=true loja=false ibge=false$')
 
+teste('PINOVELHO', '7.72', 'Pino salvo antes da v7.66 (sem marca de manual) perto do ponto conferido continua valendo; posição errada antiga, longe, não', 'index.html',
+      "(()=>{let k=GCK('Via de Acesso Olegário Ferraz','','Aeroporto');GC[k]=[-21.1390,-50.4275,0,Date.now(),1];let a=gcGet('Via de Acesso Olegário Ferraz','','Aeroporto');GC[k]=[-21.2073,-50.4389,0,Date.now(),1];let b=gcGet('Via de Acesso Olegário Ferraz','','Aeroporto');return a.c+' '+a.src+' | '+b.src})()",
+      r'^-21.139,-50.4275 memória \| ponto conferido$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
