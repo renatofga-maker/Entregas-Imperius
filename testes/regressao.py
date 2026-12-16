@@ -136,6 +136,13 @@ teste('PINOVELHO', '7.72', 'Pino salvo antes da v7.66 (sem marca de manual) pert
       "(()=>{let k=GCK('Via de Acesso Olegário Ferraz','','Aeroporto');GC[k]=[-21.1390,-50.4275,0,Date.now(),1];let a=gcGet('Via de Acesso Olegário Ferraz','','Aeroporto');GC[k]=[-21.2073,-50.4389,0,Date.now(),1];let b=gcGet('Via de Acesso Olegário Ferraz','','Aeroporto');return a.c+' '+a.src+' | '+b.src})()",
       r'^-21.139,-50.4275 memória \| ponto conferido$')
 
+teste('PROTEGE', '7.73', 'Local salvo à mão não é trocado por resultado do mapa ("Tentar de novo") nem apagado quando a memória enche', 'index.html',
+      "(()=>{let k=GCK('Rua Teste Prot','10','');gcPut(k,[-21.2,-50.44],0,1);gcPut(k,[-21.25,-50.49],0);let a=GC[k][0];for(let i=0;i<1600;i++)GC['auto '+i]=[-21.2,-50.44,0,Date.now()+i,1];gcPut('outra 1',[-21.2,-50.44],0);return a+' '+(GC[k]&&GC[k][5])})()",
+      r'^-21.2 1$')
+teste('PINMIG', '7.73', 'Pinos de hoje (entregas com "pino manual") ganham a marca de salvo à mão na memória de todos', 'index.html',
+      "(()=>{"+MK+"S.items=[mk('A',1,{src:'pino manual'})];let i=S.items[0],k=GCK(i.rua,i.num,i.bai);GC[k]=[i.c[0],i.c[1],0,1,1];pinMig();return ''+GC[k][5]})()",
+      r'^1$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
