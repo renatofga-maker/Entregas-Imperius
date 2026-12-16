@@ -1,0 +1,128 @@
+"""Testes de regressão do Roteador de Entregas Imperius.
+
+Cada teste protege uma correção já feita. Rodar ANTES de publicar qualquer versão:
+    python3 testes/regressao.py
+Se algum der FALHOU, não publicar: a mudança nova quebrou algo que já funcionava.
+Precisa: Python 3, Playwright e Google Chrome (/usr/bin/google-chrome).
+"""
+import asyncio, re, sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import harness
+
+T = []
+def teste(cod, versao, oque, url, js, espera, nada_de_erro=True):
+    T.append(dict(cod=cod, v=versao, oque=oque, url=url, js=js, espera=espera, ne=nada_de_erro))
+
+W = lambda ms: f"await new Promise(r=>setTimeout(r,{ms}));"
+# entregas de teste perto da loja
+MK = ("let o=ORG(),mk=(id,k,x)=>Object.assign({id,rua:'Rua '+id,num:'1'+k,cli:'Cli '+id,"
+      "c:[o[0]+.004*k,o[1]+.003*(k%3)],drv:0,rd:1,type:'r',done:0,vf:1},x||{});")
+LINHAS12 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'linhas12.txt')).read()
+
+# ---------- versão e atualização ----------
+teste('VER', '7.52', 'VER do app = V do sw.js (senão o aviso de atualização não funciona)', 'index.html',
+      "(async()=>{let t=await (await fetch('sw.js')).text();let m=t.match(/V=\"([\\d.]+)\"/);return VER+'='+(m&&m[1])})()",
+      r'^([\d.]+)=\1$')
+teste('UPD', '7.54', 'Aviso de nova versão existe (upChk) e aparece em qualquer tela', 'index.html',
+      "typeof upChk=='function'&&typeof upGo=='function'?'ok':'faltando'", r'^ok$')
+
+# ---------- rota e viagens ----------
+teste('ORD', '7.47', 'Depois de entregas feitas, a ordem do que falta = ordem da rota inteira (parada não some)', 'index.html?m=1',
+      "(()=>{"+MK+"S.items=[1,2,3,4,5,6].map(k=>mk('P'+k,k));S.trip=[1,1];S.out=[true,false];save();let all=st(0,1).rt.map(i=>i.id);"
+      "let a=S.items.find(i=>i.id==all[0]),b=S.items.find(i=>i.id==all[1]);a.done=1;a.doneTs=Date.now()-9e4;b.done=1;b.doneTs=Date.now();"
+      "let pend=st(0).rt.map(i=>i.id);return JSON.stringify(all.slice(2))==JSON.stringify(pend)?'ok':'all='+all+' pend='+pend})()", r'^ok$')
+teste('NE1', '7.55', 'Não entregue na ÚLTIMA parada: viagem fecha e a parada vai para a próxima como prioridade', 'index.html?m=1',
+      "(async()=>{"+MK+"window.sheet=(m,L,cb)=>cb('Fechado');S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[true,false];S.day=today();"
+      "S.items[0].done=1;S.items[0].doneTs=Date.now();save();notDel(S.items[1]);"+W(900)+"let b=S.items.find(i=>i.id=='B');"
+      "return 'trip='+S.trip[0]+' out='+S.out[0]+' rd='+b.rd+' pri='+b.pri})()", r'^trip=2 out=false rd=2 pri=true$')
+teste('NE2', '7.55', 'Não entregue no meio: vai para a próxima viagem como prioridade, a viagem continua', 'index.html?m=1',
+      "(async()=>{"+MK+"window.sheet=(m,L,cb)=>cb('Fechado');S.items=[mk('A',1),mk('B',2),mk('C',3)];S.trip=[1,1];S.out=[true,false];save();"
+      "notDel(S.items[1]);"+W(900)+"let b=S.items.find(i=>i.id=='B');return 'trip='+S.trip[0]+' rd='+b.rd+' pri='+b.pri+' atual='+st(0).rt.map(i=>i.id)})()",
+      r'^trip=1 rd=2 pri=true atual=(A,C|C,A)$')
+teste('PROM', '7.67', 'Viagem atual vazia + entregas na próxima: elas viram a viagem atual (cartão mostra a próxima parada)', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[1,2,3].map(k=>mk('P'+k,k,{rd:2}));S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(900)+
+      "return st(0).rt.length+' '+!!document.querySelector('#nextc [data-a=done]')})()", r'^3 true$')
+teste('URG', '7.68', 'Motorista marca urgente no ⋯ e ela vira a próxima parada', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[1,2,3,4,5].map(k=>mk('P'+k,k));S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(600)+
+      "let last=st(0).rt.slice(-1)[0];window.sheet=(t,o,cb)=>cb('pri');let b=document.createElement('button');b.dataset.a='more';b.dataset.id=last.id;"
+      "document.body.appendChild(b);b.click();b.remove();"+W(2500)+"return st(0).rt[0].id==last.id?'ok':'primeira='+st(0).rt[0].id})()", r'^ok$')
+LOC = ("let mk2=(id,la,lo,p)=>({id,rua:'Rua '+id,num:'1',c:[la,lo],drv:0,rd:1,type:'r',done:0,vf:1,pri:!!p});"
+       "S.items=[mk2('S4',-21.1377,-50.4260,1),mk2('S5',-21.168,-50.468),mk2('S6',-21.183,-50.455),mk2('S7',-21.197,-50.443)];"
+       "S.trip=[1,1];S.out=[true,false];S.from=[{la:-21.195,lo:-50.440,ts:Date.now(),t:1,day:S.day}];save();")
+teste('PERTO', '7.69', 'Refazer rota de onde o motorista está: a parada do lado vem primeiro (caso de 16/12)', 'index.html?m=1',
+      "(()=>{"+LOC+"return st(0).rt.map(i=>i.id).join(',')})()", r'^S7,S6,S5,S4$')
+teste('PERTO2', '7.69', 'Urgente marcado à mão continua passando na frente', 'index.html?m=1',
+      "(()=>{"+LOC+"S.items[0].priM=1;save();return st(0).rt[0].id})()", r'^S4$')
+
+# ---------- motorista ----------
+teste('GATE', '7.63', 'Motorista não abre o Waze antes de tocar Saiu para entrega (aviso piscando)', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[false,false];save();setTab('rotas');R();"+W(500)+
+      "window.__op=[];window.open=u=>__op.push(u);let top=!!document.querySelector('#nextc .outtop');document.querySelector('#nextc a.wz').click();"+W(300)+
+      "let g=document.querySelector('#outg').classList.contains('on');document.querySelector('#outgo').click();"+W(500)+
+      "return 'botao='+top+' aviso='+g+' saiu='+S.out[0]+' waze='+__op.length})()", r'^botao=true aviso=true saiu=true waze=1$')
+teste('TOPO', '7.65', 'Depois de Entregue, a tela volta para a próxima parada no topo', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[1,2,3,4,5,6,7,8].map(k=>mk('P'+k,k));S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();window.sheet=(m,L,cb)=>cb(1);"+W(500)+
+      "scrollTo(0,900);"+W(200)+"document.querySelector('#nextc [data-a=done]').click();"+W(900)+"return 'y='+scrollY})()", r'^y=([0-9]|[1-5][0-9])$')
+teste('AQUI', '7.66', '📍 Estou aqui salva o GPS do cliente (memória de todos + agenda) e recusa GPS impreciso', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1,{cli:'Cliente Teste'}),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(400)+
+      "navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-21.19,longitude:-50.46,accuracy:300}});MYP=null;hereSave(S.items[0]);"+W(200)+
+      "let ruim=JSON.stringify(S.items[0].c);navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-21.188,longitude:-50.4692,accuracy:12}});hereSave(S.items[0]);"+W(300)+
+      "let i=S.items[0],g=GC[GCK(i.rua,i.num,i.bai)];return 'impreciso_nao_mudou='+(ruim!='[-21.19,-50.46]')+' c='+i.c+' manual='+(g&&g[5])+' agenda='+!!CL[norm('Cliente Teste')]})()",
+      r'^impreciso_nao_mudou=true c=-21.188,-50.4692 manual=1 agenda=true$')
+
+# ---------- endereços ----------
+teste('SPLIT', '7.57', 'Jd Brasil + número no nome do cliente não partem a linha; duas ruas de verdade ainda partem', 'index.html',
+      "splitAddr('Avenida Waldemar Alves, 1646, Jd Brasil, cliente Companhia Filial 45').length+' '+splitAddr('Rua Tiradentes 100 Rua Bandeirantes 200').length",
+      r'^1 2$')
+teste('LOOP', '7.57', 'Registrar todas com 12 linhas parecidas com as de 16/12 (nomes trocados) registra tudo (sem ciclo IA ↔ leitor)', 'index.html',
+      "(async()=>{TOK='t';S.items=[];save();openF();document.querySelector('[data-fm=\"2\"]').click();let ta=document.querySelector('#inp');"
+      "ta.value="+json.dumps(LINHAS12)+";AILAST=ta.value.trim();let n=0;for(;n<4&&!S.items.length;n++){document.querySelector('#gob').click();"+W(1500)+"}"
+      "return 'toques='+n+' itens='+S.items.length})()", r'^toques=[12] itens=12$')
+teste('FIX', '7.58/7.59', 'Pontos conferidos: Faria Lima 350 e Olegário Ferraz (sem número)', 'index.html',
+      "JSON.stringify([!!fixPt('Rua Brigadeiro Faria Lima','350'),!!fixPt('Via Olegario Ferraz',''),!!fixPt('','','Aero King'),!!fixPt('Rua Brigadeiro Faria Lima','351')])",
+      r'^\[true,true,true,false\]$')
+teste('MAN', '7.66', 'Local salvo à mão (pino / Estou aqui / correção) vale mais que o ponto conferido do código', 'index.html',
+      "(()=>{gcPut(GCK('Rua Brigadeiro Faria Lima','350','Parque Industrial'),[-21.188,-50.4692],0,1);let r=gcGet('Rua Brigadeiro Faria Lima','350','Parque Industrial','');return r.src+' '+r.c})()",
+      r'^pino manual -21.188,-50.4692$')
+teste('AVISO', '7.60', 'Paradas com ponto conferido ou pino manual não aparecem no aviso "não achou exato"', 'index.html',
+      "(()=>{"+MK+"S.items=[mk('A',1,{src:'pino manual',chk:'bairro no mapa: X'}),mk('B',2,{src:'ponto conferido',appr:1})];S.trip=[1,1];save();let v=vInfo(0);return v?v.pts.length:'sem'})()",
+      r'^0$')
+teste('COORD', '7.61', 'Lê coordenadas: número colado, link do Google com @, ordem trocada; texto comum não', 'index.html',
+      "JSON.stringify([lfCoord('-21.137714, -50.425957'),lfCoord('https://www.google.com/maps/place/X/@-21.1377,-50.4259,17z'),lfCoord('21.1377 50.4259'),lfCoord('rua 350, numero 12')])",
+      r'^\[\[-21.137714,-50.425957\],\[-21.1377,-50.4259\],\[-21.1377,-50.4259\],null\]$')
+teste('IACORR', '7.62', 'Caixa da IA: "corrige o endereço da <cliente>" + coordenadas corrige sozinho; linha de entrega normal continua sendo entrega', 'index.html',
+      "(async()=>{TOK='t';"+MK+"S.items=[mk('N',1,{cli:'Caminhoes Teste'}),mk('W',2,{cli:'Cliente B'})];save();R();openF();document.querySelector('[data-fm=\"2\"]').click();"
+      "let ta=document.querySelector('#inp');ta.value='corrige o endereço da Caminhoes Teste -21.2019, -50.47195';document.querySelector('#gob').click();"+W(1500)+
+      "return S.items[0].c+' '+S.items[0].src+' '+lfIntent('Rua Paraguai, 306, Jardim Brasilia, cliente Adriana #cartão 50')})()",
+      r'^-21.2019,-50.47195 pino manual false$')
+
+# ---------- fotos ----------
+teste('FOTOS', '7.56/7.57', 'Fotos em lote: botão + fica à esquerda, várias fotos e Ler todas juntas', 'index.html',
+      "(async()=>{TOK='t';openF();document.querySelector('[data-fm=\"2\"]').click();document.querySelector('#inp').value='';let mkf=n=>new Promise(r=>{let cv=document.createElement('canvas');cv.width=300;cv.height=400;let g=cv.getContext('2d');g.fillStyle='#fe9';g.fillRect(0,0,300,400);g.fillStyle='#000';g.font='30px sans-serif';g.fillText('Recibo '+n,20,200);"
+      "cv.toBlob(b=>r(new File([b],'r'+n+'.jpg',{type:'image/jpeg'})),'image/jpeg',.9)});for(let i=1;i<=3;i++)phAdd([await mkf(i)]);"
+      "let first=document.querySelector('.phth').firstElementChild.classList.contains('phadd');document.querySelector('[data-phgo]').click();"+W(2500)+
+      "return 'mais_a_esquerda='+first+' fila='+PHQ.length+' linhas='+document.querySelector('#inp').value.split('\\n').filter(Boolean).length})()",
+      r'^mais_a_esquerda=true fila=0 linhas=3$')
+
+# ---------- painel ----------
+teste('PAINEL', '7.64', 'Painel mostra Viagens de hoje com as entregas da viagem atual', 'index.html',
+      "(async()=>{"+MK+"S.items=[mk('A',1,{cli:'Cliente A',done:1,doneTs:Date.now()}),mk('B',2)];S.trip=[1,1];S.out=[true,false];S.hist=[];save();setTab('hoje');let p=document.querySelector('#pai');p.closest('details').open=true;p.closest('details').dispatchEvent(new Event('toggle'));R();"+W(500)+
+      "let t=document.querySelector('#pai').innerText;return /Viagens de hoje/.test(t)&&/Cliente A/.test(t)?'ok':'faltando'})()", r'^ok$')
+
+async def main():
+    so = sys.argv[1:]
+    falhou = 0
+    for t in T:
+        if so and t['cod'] not in so: continue
+        try:
+            out, errs = await harness.run(t['url'], [('r', t['js'], 200)])
+            r = out[0].split(': ', 1)[1] if out else '(nada)'
+        except Exception as e:
+            r, errs = 'EXC ' + str(e)[:200], []
+        ok = re.search(t['espera'], r) is not None and (not t['ne'] or not errs)
+        falhou += 0 if ok else 1
+        print(('ok     ' if ok else 'FALHOU ') + f"{t['cod']:7} v{t['v']:9} {t['oque']}" + ('' if ok else f"\n        recebido: {r}\n        erros: {errs[:3]}"))
+    print(f"\n{len([t for t in T if not so or t['cod'] in so])-falhou} ok, {falhou} falharam")
+    sys.exit(1 if falhou else 0)
+
+asyncio.run(main())

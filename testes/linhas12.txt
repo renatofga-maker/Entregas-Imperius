@@ -1,0 +1,12 @@
+Avenida Prestes Maia, 2300, Ipanema, cliente Empresa Teste Um Ltda
+Avenida Governador Mario Covas, 3900, Vila Carvalho, cliente Locadora Teste De Andaimes E Equip Ltda-me #cartão 335
+Avenida Waldemar Alves, 1600, Jd Brasil, cliente Companhia Teste De Dist Filial 45 #assinar
+Rua Mario Covas, 3500, cliente Cliente A #pix
+Rua Aviacao, 700, Aviacao, cliente Cliente B #cartão
+Via Olegario Ferraz, cliente Hangar Teste Ltda #assinar
+Rua Saldanha Marinho, 1100, Paraíso, cliente Cliente C
+Rua Pedro Flores, 100, Atlantico, cliente Cliente D #pix 36 até 15:20
+Rua Paraguai, 300, Jardim Brasilia, cliente Cliente E #cartão 50
+Avenida Do Fico, 900, Santana, cliente Mercado Teste Eireli #assinar
+Rua Brigadeiro Faria Lima, 300, Parque Industrial, cliente Caminhoes Teste Ltda #assinar
+Rua Bellarmino Pires, 500, Sylvio Venturolli, cliente Cliente F #cartão 65,5
