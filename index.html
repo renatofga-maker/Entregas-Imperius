@@ -845,6 +845,11 @@ details.sgbox small.sgn{display:block;color:var(--mu);font-size:12px;margin:2px 
 .dm #fsheet .fsh b::after{content:" (vão para a sua rota)";font-weight:600;font-size:12px;color:var(--mu)}
 
 #tmsg{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}#toast{cursor:pointer}
+
+.ndc button{min-width:44px!important;min-height:44px!important}
+.trb{position:absolute;left:12px;bottom:12px;z-index:900;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:750;color:#fff;background:rgba(10,15,34,.9)!important;border:1px solid rgba(255,255,255,.22)!important}
+.trb.on{background:#b45309!important}
+#pinbar .pinr{display:block;margin-top:4px;color:#bfdbfe;font-size:12.5px}
 </style></head><body>
 <header class="ab"><div class="hb"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><div class="hbt"><div class="brand">Imperius <span>Roteador de Entregas</span></div><div class="hsub"><span id="sync" role="status"></span><span id="ver" data-a="diag" title="Diagnóstico" role="button"></span></div><h1>Roteador de Entregas</h1></div></div><div class="hr"><button id="inst" style="display:none" aria-label="Instalar app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar</button><button id="gear" class="gear" aria-label="Ajustes e backup" title="Ajustes e backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
 <div id="ibar"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span><b>Instale o app</b>Abre em tela cheia, sem a barra do navegador.</span><button class="b-pr" id="ibi">Instalar</button><button class="x" id="ibx" aria-label="Fechar">✕</button></div>
@@ -856,7 +861,7 @@ details.sgbox small.sgn{display:block;color:var(--mu);font-size:12px;margin:2px 
 
 <section class="view" id="v-rotas"><div class="wrap"><div class="card" id="nextc"></div><div id="cols"></div></div></section>
 
-<section class="view mapcard" id="v-map"><div class="mtop"><div id="mfl" role="tablist" aria-label="Qual motorista mostrar"></div><div id="mv" role="tablist" aria-label="Qual rota mostrar"><button data-mv="cur" id="mvc" role="tab"></button><button data-mv="nx" id="mvn" role="tab"></button></div><div id="rstat"></div><button id="reob" class="reob" data-a="reopt" type="button"><span class="reoi">↻</span><span class="reol">Atualizar e otimizar a rota</span></button><div class="lg"><span id="lgd"></span><span class="pill">🏪 Partida</span><span class="pill">🚚 Ao vivo</span></div></div><div id="mapclip"><div id="map"></div></div><button id="lgb" class="lgb" aria-expanded="false" aria-controls="lgc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Legenda</button><div id="lgc" class="lgc" role="dialog" aria-label="Legenda do mapa"></div><div id="mlist" class="wrap"></div></section>
+<section class="view mapcard" id="v-map"><div class="mtop"><div id="mfl" role="tablist" aria-label="Qual motorista mostrar"></div><div id="mv" role="tablist" aria-label="Qual rota mostrar"><button data-mv="cur" id="mvc" role="tab"></button><button data-mv="nx" id="mvn" role="tab"></button></div><div id="rstat"></div><button id="reob" class="reob" data-a="reopt" type="button"><span class="reoi">↻</span><span class="reol">Atualizar e otimizar a rota</span></button><div class="lg"><span id="lgd"></span><span class="pill">🏪 Partida</span><span class="pill">🚚 Ao vivo</span></div></div><div id="mapclip"><div id="map"></div></div><button id="trb" class="trb" type="button" aria-pressed="false">🚦 Trânsito</button><button id="lgb" class="lgb" aria-expanded="false" aria-controls="lgc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Legenda</button><div id="lgc" class="lgc" role="dialog" aria-label="Legenda do mapa"></div><div id="mlist" class="wrap"></div></section>
 
 <section class="view" id="v-mais"><div class="wrap">
 <div class="hello"><small>Ferramentas</small><h2>Mais</h2></div> <div class="card tstc" id="tstc"></div>
@@ -914,7 +919,7 @@ details.sgbox small.sgn{display:block;color:var(--mu);font-size:12px;margin:2px 
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="FzseR18MGIONvf4gvAp0BN1Wlh1TPDDT"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="AIzaSyAuGoIbJRJYMDq3KN93dKUbVQjWvGM8aZE",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="7.38";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="7.39";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1134,8 +1139,8 @@ for(let r=0;r<3;r++){let moved=0;t.filter(v=>pf[v]).forEach(v=>{let base=t.filte
 let res=t.map(i=>L[i-1]);TC.set(key,res.map(x=>x.id));if(TC.size>80)TC.delete(TC.keys().next().value);return res}
 function st(d,all,nx){let pend=S.items.filter(i=>i.drv==d&&i.c&&!i.ag&&(nx?nxt(i):cur(i))&&(all||!i.done)),F=fromPt(d,nx),fz=pend.some(i=>i.sq),rt=F?ordFrom(pend,F):fz?ordLk(pend):ordR(pend),k=0,z=F||ORG();
 if(!F&&!fz&&pend.some(i=>i.lim!=null)){let lt=etaOf(rt,d,nx).late;if(lt.length){let mx=Math.max(...lt.map(i=>i.lim)),L1=pend.filter(i=>i.lim!=null&&i.lim<=mx).sort((a,b)=>a.lim-b.lim),o2=pend.filter(i=>!L1.includes(i));rt=L1.concat(o2.length?opt(o2,L1[L1.length-1].c,ORG()):[])}}
-rt.forEach(x=>{k+=km(z,x.c);z=x.c});k+=km(z,ORG());
-return{rt,k,min:Math.round((k/C().spd*60+pend.reduce((a,i)=>a+svc(i),0))*LF()),n:S.items.filter(i=>i.drv==d&&cur(i)).length,road:false}}
+let lm=0;rt.forEach(x=>{k+=legKm(z,x.c);lm+=legMin(z,x.c);z=x.c});k+=legKm(z,ORG());lm+=legMin(z,ORG());
+return{rt,k,min:Math.round((lm+pend.reduce((a,i)=>a+svc(i),0))*LF()),n:S.items.filter(i=>i.drv==d&&cur(i)).length,road:false}}
 function isCenter(i){return dist0(i)<=ZONE.cen}
 const dist0=i=>Math.hypot(...xy(i.c,ORG())),CAP=()=>C().capV===3?(+C().cap||0):0,nxt=i=>i.drv!=null&&rdOf(i)==S.trip[i.drv]+1;
 function splitAll(){let cap=CAP();if(!(cap>=4))return;DRV().forEach(d=>{let base=rdFor(d),L=S.items.filter(i=>i.drv==d&&i.c&&!i.done&&!i.manual&&rdOf(i)>=base),cnt={};L.forEach(i=>{cnt[rdOf(i)]=(cnt[rdOf(i)]||0)+1});if(!Object.values(cnt).some(n=>n>cap+2))return;
@@ -1194,7 +1199,7 @@ function balDayN(){let D=DRV(),fr=d=>S.items.filter(i=>i.drv==d&&i.c&&!i.done&&!
 for(let n=0;n<80;n++){let m=D.map(d=>[d,dayMin(d)]).sort((a,b)=>b[1]-a[1]),hi=m[0][0],lo=m[m.length-1][0],df=m[0][1]-m[m.length-1][1];if(df<=20)break;let z=cen(lo),c=fr(hi).sort((x,y)=>km(x.c,z)-km(y.c,z))[0];if(!c)break;
 let o={drv:c.drv,rd:c.rd,why:c.why};c.drv=lo;c.rd=rdFor(lo);if(spread(D.map(dayMin))>=df){Object.assign(c,o);break}c.why=lo==0?"Bairro próximo (balanceado)":"balanceado"}splitAll()}
 function assignNew(){S.items.filter(i=>i.c&&!i.done&&!i.manual&&i.drv==null&&!i.ag).forEach(i=>{let ct=isCenter(i)||NDV()==1,d=ct?0:NDV()>2?1+sec(i):1;i.drv=d;i.why=ct?"Centro":"Bairro";i.rd=rdFor(d)})}
-function optAll(){if(DMd==null){if(S.cfg&&+S.cfg.nd>2)S.cfg.nd=2;S.items.forEach(i=>{if(!i.done&&i.drv!=null&&i.drv>=NDV()){i.drv=null;delete i.rd;delete i.sq;delete i.manual}})}assignNew();bal();splitAll();balDay()}
+function optAll(){try{mxTick()}catch(_){}if(DMd==null){if(S.cfg&&+S.cfg.nd>2)S.cfg.nd=2;S.items.forEach(i=>{if(!i.done&&i.drv!=null&&i.drv>=NDV()){i.drv=null;delete i.rd;delete i.sq;delete i.manual}})}assignNew();bal();splitAll();balDay()}
 function sug(d){if(NDV()<2)return[];let a=st(d),o=NDV()>2?DRV().filter(x=>x!=d&&!lk(x)).sort((x,y)=>st(x).min-st(y).min)[0]:1-d;if(o==null)return[];let b=st(o);if(!(a.min>b.min+20||a.min>C().maxMin))return[];let rt=a.rt,ro=[ORG(),...b.rt.map(x=>x.c),ORG()],out=[];
 rt.forEach((x,i)=>{if(x.pri)return;let p=i?rt[i-1].c:ORG(),n=i<rt.length-1?rt[i+1].c:ORG(),rem=km(p,x.c)+km(x.c,n)-km(p,n),ins=1e9;
 for(let j=0;j<ro.length-1;j++)ins=Math.min(ins,km(ro[j],x.c)+km(x.c,ro[j+1])-km(ro[j],ro[j+1]));out.push({x,o,dl:(ins-rem)/C().spd*60})});
@@ -1230,7 +1235,7 @@ function save(nr){S.ts=Date.now();localStorage.eV3=JSON.stringify(S);if(Date.now
 function push(){if(!on)return;clearTimeout(pt);pt=setTimeout(async()=>{try{let ops=[],ids=new Set(S.items.map(i=>i.id));
 S.items.forEach(i=>{let j=JSON.stringify(i);if(snap[i.id]===j)return;let b=null;try{b=snap[i.id]?JSON.parse(snap[i.id]):null}catch(e){}let mt="PUT",body=j;if(b){let d=idiff(b,i);if(!Object.keys(d).length){snap[i.id]=j;return}mt="PATCH";body=JSON.stringify(d)}
 ops.push(U("/estado/items/"+i.id).then(u=>fetch(u,{method:mt,body})).then(r=>{if(r.ok)snap[i.id]=j;return r}))});
-if(typeof GCS!="undefined")[GCS,CLS,PRS,RUS].forEach(o=>{let p=o.ops();if(p)ops.push(p)});
+if(typeof GCS!="undefined")[GCS,CLS,PRS,RUS,MXS].forEach(o=>{let p=o.ops();if(p)ops.push(p)});
 for(let id in snap)if(!ids.has(id))ops.push(U("/estado/items/"+id).then(u=>fetch(u,{method:"DELETE"})).then(r=>{if(r.ok)delete snap[id];return r}));
 let mc=mflat();for(let k in mc)if(msnap[k]!==mc[k]){let v=mc[k];ops.push(U("/estado/m/"+k).then(u=>fetch(u,{method:"PUT",body:JSON.stringify(v)})).then(r=>{if(r.ok)msnap[k]=v;return r}))}
 let nk=new Set();S.hist.concat(S.log).forEach(x=>{if(x.np)nk.add(x.ak)});let gs=groups();
@@ -1273,7 +1278,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&POSON&&PO
 const posBtn=()=>`<button data-a="pos" class="tgl${POSON?" on":""}" aria-pressed="${!!POSON}" aria-label="Enviar minha posição: ${POSON?"ligado":"desligado"}">${ICO("pin")}Posição<i class="sw"></i></button>`;
 /* ---------- Diagnóstico ---------- */
 function diagRows(){let t=x=>x?new Date(x).toLocaleTimeString("pt-BR"):"—",lsz=0;try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);lsz+=(localStorage.getItem(k)||"").length}}catch(e){}
-return[["Versão do app",VER],["Versão guardada offline",SWV?SWV+(SWV!=VER?" ⚠ diferente: feche e abra o app":""):"—"],["Este aparelho",DMd==null?"Principal (pedidos)":"Motorista "+(DMd+1)],["Internet",navigator.onLine?"online":"offline"],["Sincronização",$("#sync").dataset.f||$("#sync").textContent],["Último envio OK",t(DG.push)],["Última leitura OK",t(DG.pull)],["Envios com falha",DG.pf],["Alterações esperando envio",pendN()],["Buscas de endereço",DG.gq+" feitas · "+DG.gf+" falharam"],["Rotas no mapa (TomTom)",DG.rq+" feitas · "+DG.rf+" falharam"],["Ordem pela rua (TomTom)",DG.oq+" feitas · "+DG.of+" falharam"],["GPS",DG.gps+(DG.gpsErr?" ("+DG.gpsErr+")":"")+(DG.gpsTs?" · última posição "+t(DG.gpsTs)+" · precisão "+DG.gpsAcc+" m":"")],["Entregas na lista",S.items.length],["Endereços na memória",typeof GC=="object"?Object.keys(GC).length:0],["Clientes salvos",typeof CL=="object"?Object.keys(CL).length:0],["Dados no aparelho",Math.round(lsz/1024)+" KB"]]}
+return[["Versão do app",VER],["Versão guardada offline",SWV?SWV+(SWV!=VER?" ⚠ diferente: feche e abra o app":""):"—"],["Este aparelho",DMd==null?"Principal (pedidos)":"Motorista "+(DMd+1)],["TomTom hoje (este aparelho)",(TTB.d==today()?TTB.n:0)+" de "+TTCAP()+" pedidos grátis"+(TTB.mx?" · "+TTB.mx+" de tempo real":"")],["Internet",navigator.onLine?"online":"offline"],["Sincronização",$("#sync").dataset.f||$("#sync").textContent],["Último envio OK",t(DG.push)],["Última leitura OK",t(DG.pull)],["Envios com falha",DG.pf],["Alterações esperando envio",pendN()],["Buscas de endereço",DG.gq+" feitas · "+DG.gf+" falharam"],["Rotas no mapa (TomTom)",DG.rq+" feitas · "+DG.rf+" falharam"],["Ordem pela rua (TomTom)",DG.oq+" feitas · "+DG.of+" falharam"],["GPS",DG.gps+(DG.gpsErr?" ("+DG.gpsErr+")":"")+(DG.gpsTs?" · última posição "+t(DG.gpsTs)+" · precisão "+DG.gpsAcc+" m":"")],["Entregas na lista",S.items.length],["Endereços na memória",typeof GC=="object"?Object.keys(GC).length:0],["Clientes salvos",typeof CL=="object"?Object.keys(CL).length:0],["Dados no aparelho",Math.round(lsz/1024)+" KB"]]}
 function diagR(){let t=x=>new Date(x).toLocaleString("pt-BR");$("#dgB").innerHTML="<table>"+diagRows().map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")+"</table><h3 style='margin:12px 0 4px'>Erros recentes</h3>"+(DG.err.length?DG.err.slice().reverse().map(e=>`<div style="border-top:1px solid #262d36;padding:5px 0">${esc(t(e.t))} · <b>${esc(e.w)}</b> · ${esc(e.m)}</div>`).join(""):"<div style='color:#8b949e'>Nenhum erro registrado.</div>")}
 function diagTxt(){return"Diagnóstico · Roteador de Entregas\n"+diagRows().map(r=>r[0]+": "+r[1]).join("\n")+"\n\nErros recentes:\n"+(DG.err.length?DG.err.slice(-15).map(e=>new Date(e.t).toLocaleString("pt-BR")+" · "+e.w+" · "+e.m).join("\n"):"nenhum")}
 function diagOpen(){diagR();$("#diag").classList.add("on")}
@@ -1310,7 +1315,7 @@ async function J(u){GN++;DG.gq++;try{let r=await ttFetch(u);if(!r.ok)throw r.sta
 const SW=/\b(rua|r|avenida|av|alameda|al|travessa|tv|praca|pca|rodovia|estrada)\b/g,sk=s=>norm(s||"").replace(SW," ").replace(/\s+/g," ").trim(),
 sameSt=(a,b)=>{if(stEq(a,b))return 1;a=sk(a);b=sk(b);if(!a||!b)return 1;if(a==b||a.startsWith(b)||b.startsWith(a))return 1;let x=new Set(a.split(" ")),y=b.split(" ");return y.filter(w=>x.has(w)).length/Math.max(x.size,y.length)>=.6},
 bEq=(a,b)=>{a=norm(a);b=norm(b);return a==b||a.includes(b)||b.includes(a)},rk=t=>/Point Address/i.test(t)?3:/Address Range/i.test(t)?2:/Street/i.test(t)?1:0,
-GCK=(r,n,b)=>norm(r+" "+n+" "+(b||"")),GCS=mkStore("/estado/gc","eGC","eGCq"),GC=GCS.d,CLS=mkStore("/estado/cli","eCL","eCLq"),CL=CLS.d,PRS=mkStore("/estado/pares","ePR","ePRq"),PR=PRS.d,RUS=mkStore("/estado/ruas","eRU","eRUq"),RU=RUS.d;
+GCK=(r,n,b)=>norm(r+" "+n+" "+(b||"")),GCS=mkStore("/estado/gc","eGC","eGCq"),GC=GCS.d,CLS=mkStore("/estado/cli","eCL","eCLq"),CL=CLS.d,PRS=mkStore("/estado/pares","ePR","ePRq"),PR=PRS.d,RUS=mkStore("/estado/ruas","eRU","eRUq"),RU=RUS.d,MXS=mkStore("/estado/mx","eMX","eMXq"),MX=MXS.d;
 function gcPut(k,c,ap){if(!k)return;delete GC[k];GC[k]=[c[0],c[1],ap?1:0,Date.now(),1];let ks=Object.keys(GC);if(ks.length>1500)ks.slice(0,300).forEach(x=>{delete GC[x]});GCS.q.add(k);GCS.save()}
 /* memória compartilhada no Firebase: endereços (/estado/gc) e clientes (/estado/cli) */
 function mkStore(path,lsk,qk){let o={path,d:{},q:new Set(),at:0};try{o.d=JSON.parse(localStorage[lsk]||"{}")||{}}catch(e){}try{o.q=new Set(JSON.parse(localStorage[qk]||"[]"))}catch(e){}
@@ -1319,7 +1324,7 @@ o.put=(k,v)=>{if(!k)return;o.d[k]=v;o.q.add(k);o.save()};
 o.ops=()=>{if(!on||!o.q.size)return null;let b={},sent=[...o.q].slice(0,400);sent.forEach(k=>{b[k.replace(/ /g,"_")]=o.d[k]===undefined?null:o.d[k]});return U(path).then(u=>fetch(u,{method:"PATCH",body:JSON.stringify(b)})).then(r=>{if(r.ok){sent.forEach(k=>{o.q.delete(k)});o.save()}return r})};
 o.load=async()=>{let j=await G(path),ts=v=>Array.isArray(v)?v[3]||0:(v&&v.ts)||0;if(j&&typeof j=="object")for(let fk in j){let k=fk.replace(/_/g," "),v=j[fk],l=o.d[k];if(v&&(!l||ts(l)<ts(v)))o.d[k]=v}o.at=Date.now();o.save()};
 return o}
-async function kvLoad(){if(DMd!=null)return;for(let o of[GCS,CLS,PRS,RUS])if(Date.now()-o.at>18e5){try{await o.load()}catch(e){dErr("memória compartilhada",e||"sem resposta")}}try{ruMerge()}catch(_){}
+async function kvLoad(){if(DMd!=null)return;for(let o of[GCS,CLS,PRS,RUS,MXS])if(Date.now()-o.at>18e5){try{await o.load()}catch(e){dErr("memória compartilhada",e||"sem resposta")}}try{ruMerge()}catch(_){}
 if(!localStorage.eKVup){Object.keys(GC).forEach(k=>GCS.q.add(k));Object.keys(CL).forEach(k=>CLS.q.add(k));GCS.save();CLS.save();localStorage.eKVup="1"}}
 function cliSeed(){S.log.concat(S.items).filter(i=>i.cli&&i.rua).sort((a,b)=>(a.doneTs||0)-(b.doneTs||0)).forEach(i=>{let k=norm(i.cli),o=CL[k];if(k)CL[k]={n:i.cli,rua:i.rua,num:i.num||"",bai:i.bai||"",ty:i.type||"",ts:i.doneTs||0,k:((o&&o.k)||0)+1}});CLS.save()}
 function cliPut(i){if(!i.cli||!i.rua)return;let k=norm(i.cli);if(!k)return;let o=CL[k];let v={n:i.cli,rua:i.rua,num:i.num||"",bai:i.bai||"",ty:i.type||(o&&o.ty)||"",ts:Date.now(),k:((o&&o.k)||0)+1};if(o&&o.pg)v.pg=o.pg;CLS.put(k,v)}
@@ -1519,11 +1524,16 @@ function tstR(){let e=$("#tstc");if(!e)return;if(DMd!=null){e.style.display="non
 var PMI=null,PMK=null,PMC=null;
 function pinMode(it){PMI=it.id;PMC=(it.c||ORG()).slice();delete it.cfm;setTab("map");setTimeout(()=>{try{if(!map)return;map.setView(PMC,it.c?17:15);if(PMK)map.removeLayer(PMK);
  PMK=L.marker(PMC,{draggable:true,zIndexOffset:2000,icon:L.divIcon({className:"",iconSize:[44,56],iconAnchor:[22,54],html:'<div class="pinm">📍</div>'})}).addTo(map);
- if(PMK.on)PMK.on("dragend",()=>{let l=PMK.getLatLng();PMC=[l.lat,l.lng]})}catch(e){dErr("pino",e)}},350);
+ if(PMK.on)PMK.on("dragend",()=>{let l=PMK.getLatLng();PMC=[l.lat,l.lng];pinRev()});pinRev()}catch(e){dErr("pino",e)}},350);
  let b=$("#pinbar");b.innerHTML=`<div><b>Arraste o pino 📍 até a porta</b><small>${esc(it.rua)}${it.num?", "+esc(it.num):""}${it.cli?" · "+esc(it.cli):""} — ou toque no mapa onde fica</small></div><div class="pbb"><button class="p g" data-a="pinok">✓ Salvar aqui</button><button data-a="pinx">Cancelar</button></div>`;b.classList.add("on")}
-function pinTo(c){PMC=c;try{PMK&&PMK.setLatLng&&PMK.setLatLng(c)}catch(_){}}
+function pinTo(c){PMC=c;try{PMK&&PMK.setLatLng&&PMK.setLatLng(c)}catch(_){}pinRev()}
+/* v7.39: endereço do pino — primeiro o cadastro do IBGE (número mais perto, até 60 m), senão o TomTom */
+var PRV=0,PRA=null;function ibNear(c){if(!IB)return null;let b=null;for(const x of IB){for(let i=0;i<x.N.length;i++){let p=[x.b[0]+x.LA[i]/1e5,x.b[1]+x.LO[i]/1e5],d=km(p,c);if(!b||d<b.d)b={d,x,n:x.N[i]}}}return b&&b.d<.06?{rua:(STL.find(n=>phk(n)==b.x.k)||b.x.n),num:b.n,bai:b.x.bai[0]||"",src:"IBGE"}:null}
+function pinRev(){clearTimeout(PRV);PRV=setTimeout(async()=>{let c=PMC;if(!c)return;let o=null;try{o=ibNear(c)}catch(_){}
+ if(!o&&TOMTOM_KEY){try{let j=await F(`https://api.tomtom.com/search/2/reverseGeocode/${(+c[0]).toFixed(6)},${(+c[1]).toFixed(6)}.json?key=${TOMTOM_KEY}&language=pt-BR`),a=j.addresses&&j.addresses[0]&&j.addresses[0].address;if(a)o={rua:a.streetName||"",num:a.streetNumber||"",bai:a.municipalitySubdivision||"",src:"TomTom"}}catch(_){}}
+ if(PMC!==c)return;PRA=o;let e=$("#pinbar .pinr");if(!e){let d=$("#pinbar>div");if(!d)return;e=document.createElement("span");e.className="pinr";d.appendChild(e)}e.textContent=o?"📍 Aqui: "+[o.rua+(o.num?", "+(o.src=="IBGE"?"perto do nº "+o.num:o.num):""),o.bai].filter(Boolean).join(" — "):"📍 Aqui: rua sem nome no mapa (loteamento novo?)"},600)}
 function pinEnd(){PMI=null;try{if(PMK&&map)map.removeLayer(PMK)}catch(_){}PMK=null;$("#pinbar").classList.remove("on")}
-function pinSave(){let it=S.items.find(i=>i.id==PMI);if(it&&PMC){it.c=PMC.slice();it.appr=0;it.chk="";it.err="";it.src="pino manual";it.vf=1;delete it.cfm;delete it.sq;gcPut(GCK(it.rua,it.num,it.bai),it.c,0);ruPut(it);it.type=it.type||"r";if(it.drv==null)assignNew();optAll();save();var rd_=it.drv}pinEnd();if(rd_!=null)reopt(null,"Local salvo.")}
+function pinSave(){let it=S.items.find(i=>i.id==PMI);if(it&&PMC){if(!it.bai&&PRA&&PRA.bai)it.bai=PRA.bai;it.c=PMC.slice();it.appr=0;it.chk="";it.err="";it.src="pino manual";it.vf=1;delete it.cfm;delete it.sq;gcPut(GCK(it.rua,it.num,it.bai),it.c,0);ruPut(it);it.type=it.type||"r";if(it.drv==null)assignNew();optAll();save();var rd_=it.drv}pinEnd();if(rd_!=null)reopt(null,"Local salvo.")}
 /* v7.6: corrigir UM endereço ali mesmo, na linha (sem voltar para a lista de vários endereços) */
 var IED=null,IEV=null;
 function iedOpen(it){IED=it.id;IEV={rua:it.rua||"",num:it.num||"",bai:it.bai||"",cli:it.cli||""};if($("#fsheet")&&$("#fsheet").classList.contains("on"))closeF();R();setTimeout(()=>{let e=$("#ied_rua");if(e){e.focus();e.scrollIntoView({block:"center"})}},60)}
@@ -1565,6 +1575,20 @@ function ruPut(it){try{if(!IB||!it||!it.rua||!it.c)return;let L=ibStreet(it.rua)
  let nm=(L&&L[0].n)||String(it.rua).trim().replace(/\s+/g," ").replace(/(^|\s)(\S)/g,(m,a,c)=>a+c.toUpperCase()).replace(/\s(De|Da|Do|Das|Dos|E)\s/g,m=>m.toLowerCase());
  let k=phk(nm).replace(/[.#$\[\]\/]/g,"");if(!k)return;let o=RU[k]||{n:nm,bai:it.bai||"",p:[]},n=parseInt(String(it.num||"").replace(/\D/g,""))||0;
  o=Object.assign({},o,{p:(o.p||[]).filter(p=>p[0]!=n).concat([[n,+it.c[0].toFixed(6),+it.c[1].toFixed(6)]]).slice(-60),ts:Date.now()});if(!o.bai&&it.bai)o.bai=it.bai;RUS.put(k,o);ruAdd(o)}catch(e){dErr("rua nova",e)}}
+
+/* v7.39: TEMPO REAL DE CARRO ENTRE AS PARADAS (TomTom Matrix). Para cada entrega nova, 1 pedido com ela + a loja + as 8 paradas
+   mais perto (10×10). O resultado fica guardado para todos (/estado/mx) e é reaproveitado nos outros dias (endereços repetem).
+   A divisão entre motoristas e os horários previstos usam esse tempo; sem ele, a estimativa antiga (distância). Máx. 70 pedidos/dia. */
+const mxp=c=>Math.round(c[0]*1e4)+"x"+Math.round(c[1]*1e4),mxk=(a,b)=>mxp(a)+"~"+mxp(b);
+function tmLeg(a,b){if(!a||!b)return null;if(Math.abs(a[0]-b[0])<2e-4&&Math.abs(a[1]-b[1])<2e-4)return{min:0,km:0};let v=MX[mxk(a,b)];return v?{min:v[0]/60,km:v[1]/1000}:null}
+const legMin=(a,b)=>{let t=tmLeg(a,b);return t?t.min:km(a,b)/C().spd*60},legKm=(a,b)=>{let t=tmLeg(a,b);return t?t.km:km(a,b)};
+var MXB=0,MXT=0;function mxTick(){clearTimeout(MXT);MXT=setTimeout(mxRun,4000)}
+async function mxRun(){if(MXB||DMd!=null||!TOMTOM_KEY||!on&&!/app\.test/.test(location.host))return;if(TTB.d==today()&&TTB.mx>=70)return;
+ let P=S.items.filter(i=>!i.done&&i.c&&!i.ag).map(i=>i.c);if(!P.length)return;let O=ORG(),best=null;
+ for(const c of P){let nb=P.filter(x=>x!==c).sort((a,b)=>km(c,a)-km(c,b)).slice(0,8),set=[c,O,...nb],miss=0;set.forEach(a=>set.forEach(b=>{if(a!==b&&!MX[mxk(a,b)])miss++}));if(miss>(best?best.miss:12))best={set,miss}}
+ if(!best)return;MXB=1;try{let pts=best.set.map(c=>({point:{latitude:+c[0],longitude:+c[1]}})),r=await ttFetch(`https://api.tomtom.com/routing/matrix/2?key=${TOMTOM_KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({origins:pts,destinations:pts,options:{departAt:"any",traffic:"historical",travelMode:"car",routeType:"fastest"}})});
+  if(!r.ok)throw r.status;let j=await r.json(),n=0;(j.data||[]).forEach(x=>{let rs=x.routeSummary;if(!rs||x.originIndex==x.destinationIndex)return;let a=best.set[x.originIndex],b=best.set[x.destinationIndex];MX[mxk(a,b)]=[rs.travelTimeInSeconds,rs.lengthInMeters,Date.now()];MXS.q.add(mxk(a,b));n++});
+  let ks=Object.keys(MX);if(ks.length>4000)ks.sort((a,b)=>(MX[a][2]||0)-(MX[b][2]||0)).slice(0,800).forEach(k=>{delete MX[k]});MXS.save();if(n){try{R()}catch(_){}mxTick()}}catch(e){dErr("tempo real (matriz)",e)}finally{MXB=0}}
 function fixIBX(){try{let ch=0;S.items.forEach(i=>{if(i.done||!i.rua)return;let L=ibStreet(i.rua);if(!L||!L.some(x=>x.nova)||/^rua nova/.test(i.src||""))return;let g=ibGeo(i.rua,i.num,i.bai);if(!g)return;
  i.c=g.c;i.src=g.src;i.appr=g.appr?1:0;i.rua=g.st;i.bai=i.bai||g.bai;delete i.cfm;delete i.lugT;i.chk="";i.err="";i.vf=1;i.key=norm(i.rua+" "+i.num);try{let k=CFQ.indexOf(i.id);if(k>=0)CFQ.splice(k,1)}catch(_){}ch++});
  if(ch){if(DMd==null){try{optAll()}catch(_){}}save();try{R()}catch(_){}}}catch(e){}}
@@ -1636,11 +1660,15 @@ function selDel(){if(!SEL||!SEL.size)return;let L=S.items.filter(i=>SEL.has(i.id
 /* v7.22: MOTORISTA VÊ A PRÓPRIA POSIÇÃO no mapa (ponto azul que se move), a linha pelas ruas até a próxima parada
    e quanto falta. "Me seguir" mantém o mapa acompanhando. A linha vem do TomTom (no máximo 1 vez a cada 45 s / 150 m). */
 var gme=null,MYP=null,MEW=null,MEF=0,MEL=null,MELB=0,MEC=(()=>{try{let o=JSON.parse(localStorage.eMEC||"{}");return o.d==today()?o:{d:today(),n:0}}catch(_){return{d:today(),n:0}}})();
+/* v7.39: CHEGADA — perto da próxima parada (até 60 m, devagar) pergunta "Entregue?"; de volta na loja pergunta "Voltou à loja?". Só sugere, nunca marca sozinho. */
+var ARRI=null,ARRR=0;function arrChk(){if(DMd==null||!MYP||(MYP.ac||0)>80)return;let me=[MYP.la,MYP.lo],x=meNext(),slow=MYP.sp==null||MYP.sp<3;
+ if(x&&x.c&&slow&&ARRI!=x.id&&km(me,x.c)/1.3<.06){ARRI=x.id;try{AL&&beep()}catch(_){}toast("📍 Você chegou: "+x.rua+(x.num?", "+x.num:"")+(x.cli?" · "+x.cli:"")+". Já entregou?",()=>{let b=document.createElement("button");b.dataset.a="done";b.dataset.id=x.id;document.body.appendChild(b);b.click();b.remove()},"✓ Entregue")}
+ let ot=(S.ots||[])[DMd]||0;if(S.out[DMd]&&ot&&Date.now()-ot>6e5&&ARRR!=ot&&km(me,ORG())/1.3<.08){ARRR=ot;toast("🏪 Você está na loja. Marcar que voltou?",()=>{let b=document.createElement("button");b.dataset.a="out";b.dataset.d=DMd;document.body.appendChild(b);b.click();b.remove()},"Voltou à loja")}}
 function meSet(p){let la=p.coords.latitude,lo=p.coords.longitude,hd=p.coords.heading,sp=p.coords.speed;
  /* direção: a do GPS quando anda; senão calculada pelo deslocamento (>12 m); parado, mantém a última */
  if(!(hd!=null&&!isNaN(hd)&&(sp||0)>1.5)){hd=null;if(MYP&&MYP.pv&&km([MYP.pv[0],MYP.pv[1]],[la,lo])/1.3>.012){let a=MYP.pv,y=Math.sin((lo-a[1])*RD)*Math.cos(la*RD),x=Math.cos(a[0]*RD)*Math.sin(la*RD)-Math.sin(a[0]*RD)*Math.cos(la*RD)*Math.cos((lo-a[1])*RD);hd=(Math.atan2(y,x)/RD+360)%360}}
  let pv=MYP&&MYP.pv&&km([MYP.pv[0],MYP.pv[1]],[la,lo])/1.3<=.012?MYP.pv:[la,lo];
- MYP={la,lo,ac:p.coords.accuracy||0,hd:hd!=null?hd:(MYP?MYP.hd:null),sp,ts:Date.now(),pv};if(DMd!=null){drawMe();if(MEF&&map&&TAB=="map"){if(!NAVON)navOn();else navTick()}}}
+ MYP={la,lo,ac:p.coords.accuracy||0,hd:hd!=null?hd:(MYP?MYP.hd:null),sp,ts:Date.now(),pv};try{arrChk()}catch(_){}if(DMd!=null){drawMe();if(MEF&&map&&TAB=="map"){if(!NAVON)navOn();else navTick()}}}
 /* v7.23: MODO NAVEGAÇÃO tipo Waze — com "Me seguir", o mapa gira para a frente do motorista ficar para cima,
    o motorista fica no terço de baixo da tela e o zoom acompanha a velocidade. Tocar em "Seguindo" sai. */
 var NAVA=0,NAVON=0,NAVP=0;
@@ -1661,7 +1689,7 @@ function meWatch(onMap){if(DMd==null)return;if(!onMap&&NAVON){navOff();MEF=0}if(
 function meNext(){let r=st(DMd).rt;if(!r.length)r=st(DMd,0,1).rt;return r[0]||null}
 async function meRoute(x,force){if(!TOMTOM_KEY||!MYP||!x||MELB)return;let me=[MYP.la,MYP.lo];
  /* fora do modo navegação: no máximo 1 vez a cada 45 s / 150 m; navegando: só recalcula quando muda a parada ou o motorista sai da rota */
- if(!force&&MEL&&MEL.id==x.id&&(NAVON&&MEL.ins||km(me,MEL.from)<.15&&Date.now()-MEL.ts<45e3))return;if(force&&MEL&&Date.now()-MEL.ts<8e3)return;if(MEC.n>=800)return;
+ if(!force&&MEL&&MEL.id==x.id&&(NAVON&&MEL.ins||km(me,MEL.from)<.3&&Date.now()-MEL.ts<180e3))return;if(force&&MEL&&Date.now()-MEL.ts<20e3)return;if(MEC.n>=800)return;
  MELB=1;try{MEC.n++;localStorage.eMEC=JSON.stringify(MEC);let j=await F(`https://api.tomtom.com/routing/1/calculateRoute/${ttPts([me,x.c])}/json?key=${TOMTOM_KEY}&travelMode=car&traffic=true&instructionsType=text&language=pt-BR`+(MYP.hd!=null&&(MYP.sp||0)>2?`&vehicleHeading=${Math.round(MYP.hd)}`:"")),r=j.routes[0];
   let ins=((r.guidance&&r.guidance.instructions)||[]).filter(i=>i.maneuver!="DEPART").map(i=>({o:i.routeOffsetInMeters||0,m:i.maneuver||"",t:i.message||"",st:i.street||"",ex:i.roundaboutExitNumber}));
   let re=MEL&&MEL.id==x.id;MEL={id:x.id,from:me,ts:Date.now(),pts:r.legs[0].points.map(p=>[p.latitude,p.longitude]),km:r.summary.lengthInMeters/1000,min:Math.max(1,Math.round(r.summary.travelTimeInSeconds/60)),ins,said:{}};NOFF=0;if(re&&force&&NAVON)navSay("Recalculando a rota.")}catch(e){dErr("rota até a próxima",e)}MELB=0;drawMe()}
@@ -1832,12 +1860,18 @@ if(a=="close"){if(!closeTrip(+b.dataset.d,1))return}
 if(a=="alt"&&it&&it.alt){let x=it.alt[+b.dataset.k];if(x){Object.assign(it,{rua:x.rua,num:x.num,bai:x.bai,c:x.c,raw:[x.rua+(x.num?", "+x.num:""),x.bai].filter(Boolean).join(", "),drv:null,why:""});delete it.sq;assignNew();bal();toast("Endereço trocado: "+it.raw)}}
 if(a=="splitun"&&it){let P=splitAddr(it.raw);if(P.length>1){S.items=S.items.filter(x=>x.id!=it.id);openF();document.querySelector('[data-fm="2"]').click();let ta=$("#inp");ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+P.join("\n");toast("Separei em "+P.length+" endereços. Confira e toque Registrar todas.");save();return}}
 save()};
+var TRL=null;function trSet(on){try{localStorage.eTR=on?"1":"0";let b=$("#trb");if(b){b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}if(!map||!TOMTOM_KEY)return;if(on&&!TRL){TRL=L.tileLayer("https://{s}.api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key="+TOMTOM_KEY,{subdomains:"abcd",maxZoom:19,opacity:.75,zIndex:450}).addTo(map)}else if(!on&&TRL){map.removeLayer(TRL);TRL=null}}catch(e){dErr("trânsito",e)}}
+setTimeout(()=>{try{$("#trb").onclick=()=>trSet(!TRL);if(localStorage.eTR=="1")setTimeout(()=>trSet(1),1500)}catch(_){}},0);
 function initMap(){map=L.map("map",{zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:120}).setView(ORG(),13);const TP=[...(TOMTOM_KEY?[["https://{s}.api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key="+TOMTOM_KEY+"&tileSize=256&language=pt-BR","© TomTom"]]:[]),["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}","Esri"],["https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png","© OpenStreetMap © CARTO"],["https://tile.openstreetmap.org/{z}/{x}/{y}.png","© OpenStreetMap"]];let ti=0,te=0,tl;const useT=()=>{if(tl)map.removeLayer(tl);tl=L.tileLayer(TP[ti][0],{subdomains:"abcd",maxZoom:19,attribution:TP[ti][1]}).addTo(map);te=0;tl.on("tileerror",()=>{if(++te>=4&&ti<TP.length-1){ti++;useT()}})};useT();g=L.layerGroup().addTo(map);gp=L.layerGroup().addTo(map);gme=L.layerGroup().addTo(map);map.on("dragstart",()=>{if(MEF&&!NAVON){MEF=0;meUI()}});
 map.on("click",e=>{if(PMI){pinTo([e.latlng.lat,e.latlng.lng]);return}if(!placing)return;let it=S.items.find(i=>i.id==placing);placing=null;if(it){it.c=[e.latlng.lat,e.latlng.lng];it.appr=0;it.chk="";it.src="pino manual";it.vf=1;delete it.cfm;gcPut(GCK(it.rua,it.num,it.bai),it.c,0);ruPut(it);it.type=it.type||"r";optAll();save()}})}
 let RC=(()=>{try{return JSON.parse(localStorage.eRC||"{}")}catch(e){return{}}})(),RQ={},CK=new Set(),MV="cur",hadQ=0;/* v7.38: a chave grátis do TomTom aceita no máximo 5 pedidos por segundo. Todos os pedidos ao TomTom passam por esta fila
    (no máximo 4 por segundo) e, se o TomTom responder "muitos pedidos" (429), o app espera um pouco e tenta de novo (até 3 vezes). */
-var TTQ=[],TTS=[];function ttFetch(u){if(!/api\.tomtom\.com/.test(u))return fetch(u);return new Promise((ok,no)=>{TTQ.push({u,ok,no,n:0});ttPump()})}
-function ttPump(){let now=Date.now();TTS=TTS.filter(t=>now-t<1000);while(TTQ.length&&TTS.length<4){let q=TTQ.shift();TTS.push(Date.now());fetch(q.u).then(r=>{if(r.status==429&&q.n<3){q.n++;setTimeout(()=>{TTQ.unshift(q);ttPump()},700*q.n+Math.random()*400)}else q.ok(r)},q.no)}if(TTQ.length)setTimeout(ttPump,Math.max(60,1000-(Date.now()-TTS[0])))}
+/* v7.39: LIMITE GRÁTIS DO TOMTOM — 2.500 buscas/rotas por dia para a conta inteira (todos os celulares juntos).
+   Cada aparelho tem a sua parte do dia: loja 1.300, cada motorista 550 (= 2.400). Mapa e trânsito (imagens) não contam. */
+const TTCAP=()=>DMd==null?1300:550;var TTB=(()=>{try{let o=JSON.parse(localStorage.eTTB||"{}");return o.d==today()?o:{d:today(),n:0,mx:0}}catch(_){return{d:today(),n:0,mx:0}}})(),TTW=0;
+function ttCount(u){if(/\/tile\//.test(u))return true;if(TTB.d!=today())TTB={d:today(),n:0,mx:0};if(TTB.n>=TTCAP()){if(!TTW){TTW=1;toast("⚠ Limite grátis do TomTom deste aparelho por hoje atingido. O app segue com as estimativas próprias (cadastro IBGE e distâncias) até amanhã.")}return false}TTB.n++;if(/\/matrix\//.test(u))TTB.mx++;try{localStorage.eTTB=JSON.stringify(TTB)}catch(_){}return true}
+var TTQ=[],TTS=[];function ttFetch(u,o){if(!/api\.tomtom\.com/.test(u))return fetch(u,o);if(!ttCount(u))return Promise.reject(new Error("limite TomTom do dia"));return new Promise((ok,no)=>{TTQ.push({u,o,ok,no,n:0});ttPump()})}
+function ttPump(){let now=Date.now();TTS=TTS.filter(t=>now-t<1000);while(TTQ.length&&TTS.length<4){let q=TTQ.shift();TTS.push(Date.now());fetch(q.u,q.o).then(r=>{if(r.status==403&&!TTW){TTW=1;toast("⚠ O TomTom recusou o pedido (limite do dia ou da conta). O app segue com as estimativas próprias.")}if(r.status==429&&q.n<3){q.n++;setTimeout(()=>{TTQ.unshift(q);ttPump()},700*q.n+Math.random()*400)}else q.ok(r)},q.no)}if(TTQ.length)setTimeout(ttPump,Math.max(60,1000-(Date.now()-TTS[0])))}
 const F=u=>ttFetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const ttPts=w=>w.map(p=>(+p[0]).toFixed(6)+","+(+p[1]).toFixed(6)).join(":"),lineKey=w=>w.map(p=>p.map(v=>(+v).toFixed(5)).join(",")).join(";");
 var RL=(()=>{try{return JSON.parse(localStorage.eRL||"{}")}catch(e){return{}}})();
@@ -1911,7 +1945,7 @@ function vLine(d,nx){if(!TOMTOM_KEY||QK)return"";let v;try{v=vInfo(d,nx)}catch(e
  let w=[];if(v.bad)w.push("sem acesso ao TomTom para cronometrar nas ruas — ordem pela estimativa");if(v.X)w.push("o caminho cruza a si mesmo "+v.X+"× (era a opção mais rápida nas ruas)");if(!v.ok3)w.push("a conferência da lista falhou");
  return dis?"":`<div class="vl vwn vhas">${vx}⚠ ${w.join("; ")}${tail}</div>`}
 /* horário previsto de chegada em cada parada (minutos do dia) */
-function etaOf(rt,d,nx){let f=LF(),t=Date.now()+(nx?st(d).min*6e4:0),z=ORG(),m={},late=[];rt.forEach(x=>{t+=km(z,x.c)/C().spd*36e5*f;z=x.c;let mm=Math.floor((t-new Date().setHours(0,0,0,0))/6e4);m[x.id]=mm;if(x.lim!=null&&mm>x.lim)late.push(x);t+=svc(x)*6e4*f});return{m,late}}
+function etaOf(rt,d,nx){let f=LF(),t=Date.now()+(nx?st(d).min*6e4:0),z=ORG(),m={},late=[];rt.forEach(x=>{t+=legMin(z,x.c)*6e4*f;z=x.c;let mm=Math.floor((t-new Date().setHours(0,0,0,0))/6e4);m[x.id]=mm;if(x.lim!=null&&mm>x.lim)late.push(x);t+=svc(x)*6e4*f});return{m,late}}
 /* links do Google Maps com até 9 paradas cada */
 const gpt=i=>i.appr?encodeURIComponent([i.rua+(i.num?" "+i.num:""),i.bai,"Araçatuba SP"].filter(Boolean).join(", ")):i.c[0].toFixed(6)+","+i.c[1].toFixed(6);
 function gmL(rt,me){let L=rt.filter(i=>i.c),o=[],f=p=>(+p[0]).toFixed(6)+","+(+p[1]).toFixed(6);for(let s=0;s<L.length;s+=9){let ch=L.slice(s,s+9),last=s+9>=L.length,dst=last?f(ORG()):f(ch[ch.length-1].c),wp=(last?ch:ch.slice(0,-1)).map(x=>f(x.c)),og=s>0?f(L[s-1].c):me?"":f(ORG());
