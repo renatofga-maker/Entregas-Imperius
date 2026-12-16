@@ -967,7 +967,7 @@ body.pinfs #mapclip .ovb{display:none!important}
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="FzseR18MGIONvf4gvAp0BN1Wlh1TPDDT"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="AIzaSyAuGoIbJRJYMDq3KN93dKUbVQjWvGM8aZE",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="7.64";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="7.65";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1468,7 +1468,9 @@ function fm0(){["ag","pg","vl","tr"].forEach(k=>{$("#"+k).value=""});$("#pg").va
 var FL=null;const flc=i=>FL&&FL.id==i.id&&Date.now()-FL.t<1600?(FL.n?" flashn":" flash"):"";
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 function nudge(sel,m){let e=$(sel);if(!e)return;e.classList.remove("bad");void e.offsetWidth;e.classList.add("bad");try{e.focus()}catch(_){}toast(m);setTimeout(()=>e.classList.remove("bad"),1600)}
-function doDone(it,rcv){FL={id:it.id,t:Date.now(),n:0};XP=null;if(!it.done&&it.drv!=null&&!S.items.some(x=>x.drv==it.drv&&cur(x)&&x.sq))freeze(it.drv);it.done=it.done?0:1;it.doneTs=it.done?Date.now():0;if(it.done){if(it.pg)it.rcv=rcv?1:0;lastChk(it.drv)}else delete it.rcv}
+function doDone(it,rcv){FL={id:it.id,t:Date.now(),n:0};XP=null;if(!it.done&&it.drv!=null&&!S.items.some(x=>x.drv==it.drv&&cur(x)&&x.sq))freeze(it.drv);it.done=it.done?0:1;it.doneTs=it.done?Date.now():0;if(it.done){if(it.pg)it.rcv=rcv?1:0;lastChk(it.drv);if(DMd!=null){ANC=null;nxTop()}}else delete it.rcv}
+/* v7.65: app do motorista — depois de "Entregue", volta sozinho para a próxima parada no topo (cartão grande com Waze) */
+function nxTop(){[120,450].forEach(t=>setTimeout(()=>{try{if(DMd==null||TAB=="map")return;let n=$("#nextc");if(!n||!n.offsetParent)return;let hd=document.querySelector("header,.top,.hdr"),off=hd?hd.getBoundingClientRect().height:0,y=n.getBoundingClientRect().top+scrollY-off-8;scrollTo({top:Math.max(0,y),behavior:t>200?"smooth":"auto"});let sc=n.closest(".view");if(sc&&sc.scrollHeight>sc.clientHeight+5)sc.scrollTop=Math.max(0,n.offsetTop-8)}catch(_){}},t))}
 /* ---------- v5.9: caixa "Várias entregas" mais esperta ---------- */
 const STT=/^(rua|r\.?|av\.?|avenida|travessa|trav\.?|tv\.?|alameda|al\.?|pra[çc]a|estrada|rodovia|viela|largo)$/i,
 BWD=/^(centro|jardim|jd\.?|vila|vl\.?|parque|pq\.?|conjunto|residencial|res\.?|bairro|ch[áa]cara|condom[íi]nio|n[úu]cleo|distrito|sem|nenhum)$/i,
