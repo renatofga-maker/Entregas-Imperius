@@ -1,8 +1,8 @@
-const V="7.51",C="entregas-v"+V,T="entregas-tiles",TH=["server.arcgisonline.com","basemaps.cartocdn.com","tile.openstreetmap.org"];let puts=0;
+const V="7.52",C="entregas-v"+V,T="entregas-tiles",TH=["server.arcgisonline.com","basemaps.cartocdn.com","tile.openstreetmap.org"];let puts=0;
 const isTile=u=>TH.some(h=>u.host==h||u.host.endsWith("."+h))||((u.host=="api.tomtom.com"||u.host.endsWith(".api.tomtom.com"))&&u.pathname.startsWith("/map/"));
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(["./","./index.html"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!=C&&n!=T).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
-self.addEventListener("message",e=>{if(e.data=="ver"&&e.source)e.source.postMessage({ver:V})});
+self.addEventListener("message",e=>{if(e.data=="ver"&&e.source)e.source.postMessage({ver:V});if(e.data=="skip")self.skipWaiting()});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!="GET")return;const u=new URL(r.url);
 if(u.origin==location.origin){e.respondWith(fetch(r).then(x=>{const y=x.clone();caches.open(C).then(c=>c.put(r,y));return x}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match("./index.html"))))}
 else if(u.host=="cdnjs.cloudflare.com"){e.respondWith(caches.match(r).then(m=>m||fetch(r).then(x=>{const y=x.clone();caches.open(C).then(c=>c.put(r,y));return x})))}
