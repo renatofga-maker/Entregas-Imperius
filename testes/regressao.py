@@ -109,6 +109,29 @@ teste('PAINEL', '7.64', 'Painel mostra Viagens de hoje com as entregas da viagem
       "(async()=>{"+MK+"S.items=[mk('A',1,{cli:'Cliente A',done:1,doneTs:Date.now()}),mk('B',2)];S.trip=[1,1];S.out=[true,false];S.hist=[];save();setTab('hoje');let p=document.querySelector('#pai');p.closest('details').open=true;p.closest('details').dispatchEvent(new Event('toggle'));R();"+W(500)+
       "let t=document.querySelector('#pai').innerText;return /Viagens de hoje/.test(t)&&/Cliente A/.test(t)?'ok':'faltando'})()", r'^ok$')
 
+# ---------- v7.70 ----------
+teste('PAINEL2', '7.70', 'Linha de cada viagem no painel é texto corrido (não quebra em colunas)', 'index.html',
+      "(async()=>{"+MK+"S.items=[mk('A',1,{cli:'Cliente A',done:1,doneTs:Date.now()}),mk('B',2)];S.trip=[1,1];S.out=[true,false];S.hist=[];save();setTab('hoje');let p=document.querySelector('#pai');p.closest('details').open=true;R();"+W(500)+
+      "let sm=p.querySelector('details summary');return sm&&getComputedStyle(sm).display=='block'&&/Mot\. 1 · Viagem 1/.test(sm.textContent)?'ok':'ruim'})()", r'^ok$')
+teste('SAIUAUTO', '7.70', 'Saiu sozinho: esteve na loja e agora está a 600 m andando, com entregas', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[false,false];save();let g=ORG();LASTIN=0;MYP={la:g[0],lo:g[1],ac:10,sp:0,ts:Date.now()};arrChk();"
+      "MYP={la:g[0]+.006,lo:g[1],ac:10,sp:6,ts:Date.now()};arrChk();"+W(300)+"return 'out='+S.out[0]})()", r'^out=true$')
+teste('SAIUCASA', '7.70', 'Não marca Saiu sozinho se o motorista não passou pela loja (ex.: abriu o app em casa)', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1)];S.trip=[1,1];S.out=[false,false];save();let g=ORG();LASTIN=0;MYP={la:g[0]+.03,lo:g[1],ac:10,sp:8,ts:Date.now()};arrChk();"+W(200)+"return 'out='+S.out[0]})()", r'^out=false$')
+teste('VOLTOU', '7.70', 'De volta na loja: aviso piscando "Voltou?"; Sim fecha a viagem sem segunda pergunta', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1,{done:1,doneTs:Date.now()}),mk('B',2)];S.trip=[1,1];S.out=[true,false];S.ots=[Date.now()-12e5,0];save();ARRR=0;let g=ORG();MYP={la:g[0],lo:g[1],ac:10,sp:0,ts:Date.now()};arrChk();"+W(200)+
+      "let on=document.querySelector('#outg').classList.contains('on')&&/Você está na loja/.test(document.querySelector('#outg').textContent);document.querySelector('#outgo').click();"+W(400)+"return 'aviso='+on+' out='+S.out[0]+' trip='+S.trip[0]})()",
+      r'^aviso=true out=false trip=2$')
+teste('ENTLOC', '7.70', 'Entregue → opção "Assinado + confirmar o local" marca entregue e salva o GPS do cliente', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1,{pg:'ass',cli:'Cliente A'}),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(400)+
+      "navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-21.2001,longitude:-50.4401,accuracy:10}});MYP=null;let ops='';window.sheet=(t,o,cb)=>{ops=o.map(x=>x.l).join('|');cb(2)};"
+      "let a=S.items[0];let b=document.createElement('button');b.dataset.a='done';b.dataset.id=a.id;document.body.appendChild(b);b.click();b.remove();"+W(500)+
+      "return 'opcao='+/confirmar o local/.test(ops)+' feito='+a.done+' local='+a.c+' '+a.src})()", r'^opcao=true feito=1 local=-21.2001,-50.4401 pino manual$')
+teste('DRVTXT', '7.70', 'Texto do motorista: "Quando voltar à loja" (não o texto da loja) e sem aviso técnico do IBGE', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[true,false];S.ots=[Date.now(),0];save();setTab('rotas');R();"+W(500)+
+      "let t=document.body.innerText;return 'motorista='+/Quando voltar à loja/.test(t)+' loja='+/Quando ele chegar/.test(t)+' ibge='+/fora do cadastro/.test(t)})()",
+      r'^motorista=true loja=false ibge=false$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
