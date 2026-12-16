@@ -153,6 +153,10 @@ teste('RESUMO', '7.74', 'Resumo do dia abre em tela (como o Caixa) com Enviar co
       "(async()=>{"+MK+"S.items=[mk('A',1,{done:1,doneTs:Date.now(),pg:'car',vl:50,rcv:1})];S.trip=[1,1];save();document.querySelector('#rsm').click();"+W(300)+"let t=document.querySelector('#rpp').innerText,c=rsCanvas();return /Km rodados/.test(t)+' '+!!document.querySelector('[data-a=rsimg]')+' '+!!document.querySelector('[data-a=rstxt]')+' '+(c.width==1080&&c.height>500)})()",
       r'^true true true true$')
 
+teste('VOZBAR', '7.75', 'Várias entregas: barra com 📷 🖼 e 🎤; ao falar o 🎤 vira ■ vermelho com ondas; volta ao normal no fim', 'index.html',
+      "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();let b=document.querySelector('#vbtn');vbS('rec');let r=b.dataset.st+' '+document.querySelector('#vwave').classList.contains('on')+' '+!!b.querySelector('.sq');vbS('idle');return r+' | '+b.dataset.st+' '+document.querySelector('#vwave').classList.contains('on')+' '+!!document.querySelector('.cbar label[for=phc]')+' '+!!document.querySelector('.cbar label[for=phf]')})()",
+      r'^rec true true \| idle false true true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
