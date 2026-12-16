@@ -914,7 +914,7 @@ details.sgbox small.sgn{display:block;color:var(--mu);font-size:12px;margin:2px 
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="FzseR18MGIONvf4gvAp0BN1Wlh1TPDDT"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="AIzaSyAuGoIbJRJYMDq3KN93dKUbVQjWvGM8aZE",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="7.37";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="7.38";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1306,7 +1306,7 @@ $("#pin").addEventListener("keydown",e=>{if(e.key=="Enter")$("#pinb").click()});
 $("#lo").onclick=()=>{localStorage.removeItem("eTok");TOK=null;es.forEach(e=>e.close());es=[];needLogin()};
 if(on){goSync();setInterval(pull,180000);setInterval(()=>{if(on&&(!FB_KEY||TOK))startES()},40*60000);addEventListener("online",pull);addEventListener("focus",()=>{if(Date.now()-lastPull>20000)pull()})}else sy("💾 Somente neste aparelho (configure o Firebase para vários aparelhos)");
 let GE=0,GN=0,nOpt=0,rq,POS={},gp,POSW=null,POSL=0,WL=null,POSON=localStorage.ePos=="1";const sl=ms=>new Promise(r=>setTimeout(r,ms)),okc=c=>c&&Math.hypot(...xy(c,ORG()))<12000;
-async function J(u){GN++;DG.gq++;try{let r=await fetch(u);if(!r.ok)throw r.status;return await r.json()}catch(e){GE++;DG.gf++;dErr("busca de endereço ("+new URL(u).host+")",e);throw e}}
+async function J(u){GN++;DG.gq++;try{let r=await ttFetch(u);if(!r.ok)throw r.status;return await r.json()}catch(e){GE++;DG.gf++;dErr("busca de endereço ("+new URL(u).host+")",e);throw e}}
 const SW=/\b(rua|r|avenida|av|alameda|al|travessa|tv|praca|pca|rodovia|estrada)\b/g,sk=s=>norm(s||"").replace(SW," ").replace(/\s+/g," ").trim(),
 sameSt=(a,b)=>{if(stEq(a,b))return 1;a=sk(a);b=sk(b);if(!a||!b)return 1;if(a==b||a.startsWith(b)||b.startsWith(a))return 1;let x=new Set(a.split(" ")),y=b.split(" ");return y.filter(w=>x.has(w)).length/Math.max(x.size,y.length)>=.6},
 bEq=(a,b)=>{a=norm(a);b=norm(b);return a==b||a.includes(b)||b.includes(a)},rk=t=>/Point Address/i.test(t)?3:/Address Range/i.test(t)?2:/Street/i.test(t)?1:0,
@@ -1834,7 +1834,11 @@ if(a=="splitun"&&it){let P=splitAddr(it.raw);if(P.length>1){S.items=S.items.filt
 save()};
 function initMap(){map=L.map("map",{zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:120}).setView(ORG(),13);const TP=[...(TOMTOM_KEY?[["https://{s}.api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key="+TOMTOM_KEY+"&tileSize=256&language=pt-BR","© TomTom"]]:[]),["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}","Esri"],["https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png","© OpenStreetMap © CARTO"],["https://tile.openstreetmap.org/{z}/{x}/{y}.png","© OpenStreetMap"]];let ti=0,te=0,tl;const useT=()=>{if(tl)map.removeLayer(tl);tl=L.tileLayer(TP[ti][0],{subdomains:"abcd",maxZoom:19,attribution:TP[ti][1]}).addTo(map);te=0;tl.on("tileerror",()=>{if(++te>=4&&ti<TP.length-1){ti++;useT()}})};useT();g=L.layerGroup().addTo(map);gp=L.layerGroup().addTo(map);gme=L.layerGroup().addTo(map);map.on("dragstart",()=>{if(MEF&&!NAVON){MEF=0;meUI()}});
 map.on("click",e=>{if(PMI){pinTo([e.latlng.lat,e.latlng.lng]);return}if(!placing)return;let it=S.items.find(i=>i.id==placing);placing=null;if(it){it.c=[e.latlng.lat,e.latlng.lng];it.appr=0;it.chk="";it.src="pino manual";it.vf=1;delete it.cfm;gcPut(GCK(it.rua,it.num,it.bai),it.c,0);ruPut(it);it.type=it.type||"r";optAll();save()}})}
-let RC=(()=>{try{return JSON.parse(localStorage.eRC||"{}")}catch(e){return{}}})(),RQ={},CK=new Set(),MV="cur",hadQ=0;const F=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
+let RC=(()=>{try{return JSON.parse(localStorage.eRC||"{}")}catch(e){return{}}})(),RQ={},CK=new Set(),MV="cur",hadQ=0;/* v7.38: a chave grátis do TomTom aceita no máximo 5 pedidos por segundo. Todos os pedidos ao TomTom passam por esta fila
+   (no máximo 4 por segundo) e, se o TomTom responder "muitos pedidos" (429), o app espera um pouco e tenta de novo (até 3 vezes). */
+var TTQ=[],TTS=[];function ttFetch(u){if(!/api\.tomtom\.com/.test(u))return fetch(u);return new Promise((ok,no)=>{TTQ.push({u,ok,no,n:0});ttPump()})}
+function ttPump(){let now=Date.now();TTS=TTS.filter(t=>now-t<1000);while(TTQ.length&&TTS.length<4){let q=TTQ.shift();TTS.push(Date.now());fetch(q.u).then(r=>{if(r.status==429&&q.n<3){q.n++;setTimeout(()=>{TTQ.unshift(q);ttPump()},700*q.n+Math.random()*400)}else q.ok(r)},q.no)}if(TTQ.length)setTimeout(ttPump,Math.max(60,1000-(Date.now()-TTS[0])))}
+const F=u=>ttFetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const ttPts=w=>w.map(p=>(+p[0]).toFixed(6)+","+(+p[1]).toFixed(6)).join(":"),lineKey=w=>w.map(p=>p.map(v=>(+v).toFixed(5)).join(",")).join(";");
 var RL=(()=>{try{return JSON.parse(localStorage.eRL||"{}")}catch(e){return{}}})();
 const r5=a=>a.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);
