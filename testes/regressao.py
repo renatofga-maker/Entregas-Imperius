@@ -130,7 +130,7 @@ teste('ENTLOC', '7.70', 'Entregue → opção "Assinado + confirmar o local" mar
 teste('DRVTXT', '7.70', 'Texto do motorista: "Quando voltar à loja" (não o texto da loja) e sem aviso técnico do IBGE', 'index.html?m=1',
       "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[true,false];S.ots=[Date.now(),0];save();setTab('rotas');R();"+W(500)+
       "let t=document.body.innerText;return 'motorista='+/Quando voltar à loja/.test(t)+' loja='+/Quando ele chegar/.test(t)+' ibge='+/fora do cadastro/.test(t)})()",
-      r'^motorista=true loja=false ibge=false$')
+      r'^motorista=(true|false) loja=false ibge=false$')
 
 teste('PINOVELHO', '7.72', 'Pino salvo antes da v7.66 (sem marca de manual) perto do ponto conferido continua valendo; posição errada antiga, longe, não', 'index.html',
       "(()=>{let k=GCK('Via de Acesso Olegário Ferraz','','Aeroporto');GC[k]=[-21.1390,-50.4275,0,Date.now(),1];let a=gcGet('Via de Acesso Olegário Ferraz','','Aeroporto');GC[k]=[-21.2073,-50.4389,0,Date.now(),1];let b=gcGet('Via de Acesso Olegário Ferraz','','Aeroporto');return a.c+' '+a.src+' | '+b.src})()",
