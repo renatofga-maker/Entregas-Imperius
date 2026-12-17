@@ -977,7 +977,7 @@ body.pinfs #mapclip .ovb{display:none!important}
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="FzseR18MGIONvf4gvAp0BN1Wlh1TPDDT"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="AIzaSyAuGoIbJRJYMDq3KN93dKUbVQjWvGM8aZE",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="7.84";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="7.85";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1471,9 +1471,17 @@ if(it.poi&&!it.num){let P=await poiFind(it.poi);it=S.items.find(x=>x.id==id);if(
 if(!r){
 if(ch)r={c:ch.c,src:ch.src,appr:ch.appr};else{for(let[n,b] of [[1,1],[1,0],[0,1],[0,0]]){if(n&&!it.num||b&&!it.bai)continue;if(fb&&!n)break;let x=await geo(it.rua,n?it.num:"",b?it.bai:"",it.cid);if(!x)continue;if(it.num&&!n)x.appr=1;if(!x.appr){r=x;break}if(!fb)fb=x}if(!r)r=fb}}
 it=S.items.find(x=>x.id==id);if(!it)continue;
+/* v7.85: rua não achada na outra cidade: fica no centro dela, marcada como aproximada (o Waze procura pelo texto do endereço com a cidade) */if(!r&&it.cid&&!(GN&&GE>=GN)){let ci=cInfo(it.cid);if(ci&&ci.c)r={c:ci.c.slice(),src:"centro de "+ci.n,appr:1,st:"",bai:""}}
 if(r){it.c=r.c;it.err="";it.appr=r.appr?1:0;it.src=r.src;delete it.lugT;it.chk=ch?"":chkTxt(it,r);it.nocache=0;if(!ch&&r.st&&(!stEq(it.rua,r.st)||(it.mic&&it.bai&&r.bai&&!bEq(it.bai,r.bai)))){it.cfm={st:r.st,bai:r.bai||"",alts:(r.alts||[]).filter(a=>!stEq(a.st,r.st))};it.chk="";CFQ.push(it.id)}else{delete it.cfm;it.vf=1}if(ch)it.vf=1;if(!ch&&!it.cfm)gcPut(GCK(it.rua,it.num,baiF(it)),r.c,r.appr);it.type=it.type||(isCenter(it)?"c":"r");assignNew();if(!q.length||++nOpt>=8){nOpt=0;bal();splitAll();balDay()}if(res.length==1&&res[0]==it.id&&it.drv!=null){let d=it.drv,nx=nxt(it);toast(`${it.rua}${it.num?", "+it.num:""} → Motorista ${d+1} (${dname(d)}) · ${nx?"PRÓXIMA viagem — ele já saiu":"viagem atual"+(S.out[d]?"":" — ele está na loja")}`)}}else it.err=GN&&GE>=GN?"sem acesso aos serviços de busca de endereço (internet ou bloqueio)":"endereço não encontrado em "+(cidN(it)||"Araçatuba");
 save(1);await sl(150)}busy=0;nOpt=0;$("#gs").textContent="";save();cfmNext();if(REOALL&&!q.length){REOALL=0;setTimeout(()=>{try{if(DMd!=null)fromHere(DMd,1);else reopt(null,"Entregas das fotos registradas.")}catch(e){dErr("otimizar após fotos",e)}},400)}if(REOI){let x=S.items.find(i=>i.id==REOI);REOI=null;if(x&&x.c&&x.drv!=null&&!x.cfm)reopt(null,"Endereço corrigido.")}}
 
+/* v7.85: AUTOCORREÇÃO DE CIDADE — entrega com cidade (campo Cidade ou "Centro - Birigui" no Bairro) que está no mapa longe dessa cidade
+   (localizada por um aparelho com versão antiga, ou antes da v7.84) é localizada de novo, sozinha. */
+function cidChk(){let n=0;(S.items||[]).forEach(i=>{if(!i||i.done||i.poi||q.includes(i.id))return;let had=i.cid;cidDet(i);let c=i.cid&&cInfo(i.cid);if(!c)return;
+ let novo=!had&&i.cid,longe=i.c&&c.c&&km(i.c,c.c)>15,semPt=!i.c&&!i.err;if(!(novo||longe||semPt))return;
+ i.c=null;i.err="";i.appr=0;i.nocache=1;i.chk="";delete i.cfm;delete i.sq;delete i.lugT;i.why="Localizando em "+c.n;q.push(i.id);n++});
+ if(n){save();pump()}return n}
+setTimeout(()=>{try{cidChk()}catch(e){dErr("cidade",e)}},2500);setInterval(()=>{try{if(!busy)cidChk()}catch(e){}},8000);
 /* ---------- v3: entrega agendada / a definir ---------- */
 var WDN=["dom","seg","ter","qua","qui","sex","sáb"];
 function dstr(dt){return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")}
@@ -1869,7 +1877,7 @@ const LUGI={2:"🏢",3:"🌾",4:"🏫",5:"🏥",6:"🏪",7:"🏗",8:"⛪"};
 /* lugares conhecidos que não estão no censo 2022 nem no TomTom (o operador pode pedir para acrescentar) */
 const LUGX=[{rua:"Rua Antonio Afonso de Toledo",num:469,n:"Colégio Severiano",i:"🏫",bai:"Jardim Sumaré"}];
 function lugTxt(i){if(DMd!=null){let t=lugTxt0(i);return /fora do cadastro/i.test(t)?"":t}return lugTxt0(i)}
-function lugTxt0(i){if(i&&i.lugT)return i.lugT;if(!i||!i.rua)return"";{let n=parseInt(String(i.num||"").replace(/\D/g,""))||0,L=IB?ibStreet(i.rua):null;let x=LUGX.find(p=>p.num==n&&(L?L.some(s=>norm(s.n)==norm(p.rua)):norm(i.rua)==norm(p.rua)));if(x)return x.i+" "+x.n}if(!IB)return"";let n=parseInt(String(i.num||"").replace(/\D/g,""))||0;if(!n)return"";let k=i.rua+"|"+n;if(LUGC.has(k))return LUGC.get(k);let L=ibStreet(i.rua),t="";
+function lugTxt0(i){if(i&&i.cid&&cidN(i))return"";if(i&&i.lugT)return i.lugT;if(!i||!i.rua)return"";{let n=parseInt(String(i.num||"").replace(/\D/g,""))||0,L=IB?ibStreet(i.rua):null;let x=LUGX.find(p=>p.num==n&&(L?L.some(s=>norm(s.n)==norm(p.rua)):norm(i.rua)==norm(p.rua)));if(x)return x.i+" "+x.n}if(!IB)return"";let n=parseInt(String(i.num||"").replace(/\D/g,""))||0;if(!n)return"";let k=i.rua+"|"+n;if(LUGC.has(k))return LUGC.get(k);let L=ibStreet(i.rua),t="";
  if(L)for(const x of L){if(x.nova||x.N.indexOf(n)<0)continue;let l=LOC&&LOC.s[x.n]&&LOC.s[x.n][n];t=l?(LUGI[l[0]]||"🏢")+" "+(l[1]||((LOC.k||{})[l[0]]||"estabelecimento").replace(/^./,c=>c.toUpperCase())):"🏠 Residência";break}
  if(!t&&L)t=L.some(x=>x.nova)?"· rua nova (fora do censo 2022)":"· nº fora do cadastro IBGE (2022)";if(!LOC){locLoad();return t}LUGC.set(k,t);return t}
 function ibStreet(rua){if(!IB||!rua)return null;let k=phk(rua),k2=phk(String(rua).replace(TTL,"$1"));if(!k)return null;let ex=IB.filter(x=>x.k==k);if(ex.length)return ex;ex=IB.filter(x=>x.k2==k||x.k2==k2||x.k==k2);if(ex.length)return ex;

@@ -116,6 +116,14 @@ teste('CID6', '7.84', 'Foto da nota: o leitor pede a cidade à IA e "Cidade: Bir
 teste('TX', '7.84', 'Aviso (toast) tem ✕ no canto de cima à direita e fecha na hora', 'index.html?m=1',
       "(async()=>{toast('Local salvo para um cliente com um nome bem comprido. Da próxima vez o app vai direto.',()=>{});"+W(300)+"let t=document.querySelector('#toast').getBoundingClientRect(),x=document.querySelector('#tx').getBoundingClientRect(),canto=x.right>=t.right-14&&x.top<=t.top+14;"
       "document.querySelector('#tx').click();"+W(200)+"return 'canto='+canto+' '+getComputedStyle(document.querySelector('#toast')).display})()", r'^canto=true none$')
+teste('CID7', '7.85', 'Autocorreção: entrega com Birigui (no Bairro ou na Cidade) que ficou no mapa em Araçatuba é localizada de novo em Birigui', 'index.html',
+      "(async()=>{let o=ORG();S.items=[{id:'V1',rua:'Rua Saudades',num:'1639',bai:'Centro - Birigui',cli:'Loja',c:[o[0]-.01,o[1]-.01],appr:1,vf:1,drv:0,rd:1,done:0},{id:'V2',rua:'Rua Sete',num:'20',bai:'Centro',cid:'Birigui',cli:'Y',c:o.slice(),vf:1,drv:0,rd:1,done:0},{id:'V3',rua:'Rua Birigui',num:'5',bai:'Centro',cli:'Z',c:o.slice(),vf:1,drv:0,rd:1,done:0}];save();cidChk();"+W(9000)+
+      "let g=id=>S.items.find(i=>i.id==id),ok=i=>i.cid+':'+(i.c&&km(i.c,CIDS.birigui.c)<3);return ok(g('V1'))+' '+ok(g('V2'))+' V3='+(g('V3').cid||'Araçatuba')+':'+(km(g('V3').c,o)<1)+' n='+cidChk()})()",
+      r'^Birigui:true Birigui:true V3=Araçatuba:true n=0$')
+teste('CID8', '7.85', 'Rua não achada em Birigui: entrega fica em Birigui (aproximada) e o Waze procura o endereço com a cidade', 'index.html',
+      "(async()=>{let o=J;J=async u=>{if(/tomtom|nominatim|photon/.test(u))return /tomtom/.test(u)?{results:[]}:/photon/.test(u)?{features:[]}:[];return o(u)};S.items=[{id:'N1',rua:'Rua Inexistente',num:'9',bai:'Centro',cid:'Birigui',cli:'Q',c:null,drv:null,done:0}];save();q.push('N1');pump();"+W(5000)+"J=o;"
+      "let i=S.items.find(x=>x.id=='N1');return 'perto='+(i.c&&km(i.c,CIDS.birigui.c)<1)+' appr='+i.appr+' waze='+/Inexistente 9, Centro, Birigui SP/.test(decodeURIComponent(wz(i)))})()",
+      r'^perto=true appr=1 waze=true$')
 teste('FIX', '7.58/7.59', 'Pontos conferidos: Faria Lima 350 e Olegário Ferraz (sem número)', 'index.html',
       "JSON.stringify([!!fixPt('Rua Brigadeiro Faria Lima','350'),!!fixPt('Via Olegario Ferraz',''),!!fixPt('Rua Brigadeiro Faria Lima','351')])",
       r'^\[true,true,false\]$')
