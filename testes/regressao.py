@@ -303,6 +303,11 @@ teste('NAVVOZ', '7.95', 'Voz da navegação: "Em 50 metros, vire à direita" e, 
       "(()=>{let r={m:'TURN_RIGHT',o:100,st:'Rua A'},l={m:'TURN_LEFT',o:160},f={m:'TURN_LEFT',o:400},ro={m:'ROUNDABOUT_RIGHT',o:300,ex:2};NVL='pt';let a=nvFala(r,52,l),b=nvFala(r,48,f),c=nvFala(r,290,l,1),d=nvFala(ro,55,null),d1=nvFala({m:'ROUNDABOUT_LEFT',o:50,ex:1},50,null);NVL='en';let e=nvFala(r,50,l),g=nvFala(ro,50,null);NVL='pt';return [a,b,c,d,d1,e,g].join(' | ')})()",
       r'^Em 50 metros, vire à direita, e logo na sequência, à esquerda\. \| Em 50 metros, vire à direita\. \| Em 300 metros, vire à direita para a Rua A, e logo na sequência, à esquerda\. \| Em 60 metros, na rotatória, entre na segunda saída\. \| Em 50 metros, na rotatória, entre na primeira saída\. \| In 50 meters, turn right, then left\. \| In 50 meters, at the roundabout, take the second exit\.$')
 
+teste('NAVAU', '7.97', 'Voz no iPhone: tocar Navegar/🔊/PT-EN liga o som mudo (voz como mídia) e a fala usa uma voz do idioma escolhido', 'index.html?m=1',
+      "(async()=>{let said=[];window.SpeechSynthesisUtterance=function(t){this.text=t};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,pending:false,cancel(){},getVoices(){return[{lang:'en-US',name:'Samantha'},{lang:'pt-BR',name:'Luciana'},{lang:'en-GB',name:'Daniel'}]},speak(u){said.push((u.voice&&u.voice.name)+':'+u.text)}}});HTMLMediaElement.prototype.play=function(){this.__p=1;return Promise.resolve()};NVOZ=1;navAudio(1);NVL='pt';navSay('Em 50 metros, vire à direita.');NVL='en';navSay('In 50 meters, turn right.');NVL='pt';"
+      "return !!(NAU&&NAU.__p&&NAU.loop)+' | '+said.filter(x=>!/: $/.test(x)).join(' | ')})()",
+      r'^true \| Luciana:Em 50 metros, vire à direita\. \| Daniel:In 50 meters, turn right\.$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
