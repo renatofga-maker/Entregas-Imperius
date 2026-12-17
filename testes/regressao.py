@@ -67,10 +67,10 @@ teste('ENC', '7.83', 'Encaixe: entrega de última hora da próxima viagem entra 
       "document.body.appendChild(b);b.click();b.remove();"+W(2500)+"let n=S.items.find(i=>i.id=='N'),f=S.from[0],og=ORG();"
       "return 'menu='+__o.startsWith('addcur')+' rd='+n.rd+' lc='+n.lc+' loja='+(km([f.la,f.lo],og)<.1)+' rota='+st(0).rt.some(i=>i.id=='N')+' A='+S.items[0].done})()",
       r'^menu=true rd=1 lc=1 loja=true rota=true A=1$')
-teste('WZ', '7.82', 'Cartão do motorista: Waze na mesma linha do Entregue (aparece sem rolar)', 'index.html?m=1',
+teste('WZ', '7.99', 'Cartão do motorista: Navegar e Waze lado a lado, logo acima do Entregue (tudo sem rolar)', 'index.html?m=1',
       "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(600)+
       "let w=document.querySelector('#nextc .hero .wz').getBoundingClientRect(),e=document.querySelector('#nextc .hero .b-ok').getBoundingClientRect();"
-      "return (Math.abs(w.top-e.top)<2&&w.right<=e.left+1)?'ok':'wz='+w.top+'/'+w.left+' ok='+e.top+'/'+e.left})()", r'^ok$')
+      "let n=document.querySelector('#nextc .hero .nvgo').getBoundingClientRect();return (Math.abs(w.top-n.top)<2&&n.right<=w.left+1&&e.top>=w.bottom&&e.top-w.bottom<20&&e.bottom<innerHeight)?'ok':'wz='+w.top+'/'+w.left+' nav='+n.top+'/'+n.left+' ok='+e.top+'/'+e.bottom})()", r'^ok$')
 teste('TOPO', '7.65', 'Depois de Entregue, a tela volta para a próxima parada no topo', 'index.html?m=1',
       "(async()=>{"+MK+"S.items=[1,2,3,4,5,6,7,8].map(k=>mk('P'+k,k));S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();window.sheet=(m,L,cb)=>cb(1);"+W(500)+
       "scrollTo(0,900);"+W(200)+"document.querySelector('#nextc [data-a=done]').click();"+W(900)+"return 'y='+scrollY})()", r'^y=([0-9]|[1-5][0-9])$')
@@ -304,9 +304,18 @@ teste('NAVVOZ', '7.95', 'Voz da navegação: "Em 50 metros, vire à direita" e, 
       r'^Em 50 metros, vire à direita, e logo na sequência, à esquerda\. \| Em 50 metros, vire à direita\. \| Em 300 metros, vire à direita para a Rua A, e logo na sequência, à esquerda\. \| Em 60 metros, na rotatória, entre na segunda saída\. \| Em 50 metros, na rotatória, entre na primeira saída\. \| In 50 meters, turn right, then left\. \| In 50 meters, at the roundabout, take the second exit\.$')
 
 teste('NAVAU', '7.97', 'Voz no iPhone: tocar Navegar/🔊/PT-EN liga o som mudo (voz como mídia) e a fala usa uma voz do idioma escolhido', 'index.html?m=1',
-      "(async()=>{let said=[];window.SpeechSynthesisUtterance=function(t){this.text=t};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,pending:false,cancel(){},getVoices(){return[{lang:'en-US',name:'Samantha'},{lang:'pt-BR',name:'Luciana'},{lang:'en-GB',name:'Daniel'}]},speak(u){said.push((u.voice&&u.voice.name)+':'+u.text)}}});HTMLMediaElement.prototype.play=function(){this.__p=1;return Promise.resolve()};NVOZ=1;navAudio(1);NVL='pt';navSay('Em 50 metros, vire à direita.');NVL='en';navSay('In 50 meters, turn right.');NVL='pt';"
+      "(async()=>{let said=[];window.SpeechSynthesisUtterance=function(t){this.text=t};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,pending:false,cancel(){},getVoices(){return[{lang:'en-US',name:'Samantha'},{lang:'pt-BR',name:'Luciana'},{lang:'en-GB',name:'Daniel'}]},speak(u){said.push((u.voice&&u.voice.name)+':'+u.text)}}});HTMLMediaElement.prototype.play=function(){this.__p=1;return Promise.resolve()};window.nvClip=()=>Promise.reject(new Error('off'));NVOZ=1;navAudio(1);NVL='pt';navSay('Em 50 metros, vire à direita.');await new Promise(r=>setTimeout(r,60));NVL='en';navSay('In 50 meters, turn right.');await new Promise(r=>setTimeout(r,60));NVL='pt';"
       "return !!(NAU&&NAU.__p&&NAU.loop)+' | '+said.filter(x=>!/: $/.test(x)).join(' | ')})()",
       r'^true \| Luciana:Em 50 metros, vire à direita\. \| Daniel:In 50 meters, turn right\.$')
+
+teste('VOZCLIP', '7.99', 'Voz em áudio gravado (funciona no iPhone): a fala é tocada em partes ("Em 50 metros," + "vire à direita" + "e logo na sequência, à esquerda"), na ordem, no idioma escolhido; 38 frases em português, 49 em inglês', 'index.html?m=1',
+      "(async()=>{let pl=[];HTMLMediaElement.prototype.play=function(){let a=this;if(!/^data:/.test(a.src))pl.push(a.src.replace(/^.*?clip:/,''));setTimeout(()=>a.onended&&a.onended(),5);return Promise.resolve()};window.nvClip=(L,t)=>Promise.resolve('https://x/clip:'+L+':'+t);let r={m:'TURN_RIGHT',o:100,st:'Rua A'},l={m:'TURN_LEFT',o:160};NVOZ=1;NVL='pt';navSay(nvFala(r,52,l),nvParts(r,52,l));await new Promise(z=>setTimeout(z,200));NVL='en';navSay(nvFala(r,290,null,1),nvParts(r,290,null,1));await new Promise(z=>setTimeout(z,200));NVL='pt';"
+      "return pl.map(decodeURIComponent).join(' | ')+' | '+nvAll('pt').length+' '+nvAll('en').length})()",
+      r'^pt:Em 50 metros, \| pt:vire à direita \| pt:e logo na sequência, \| pt:à esquerda \| en:In 300 meters, \| en:turn right \| 38 49$')
+
+teste('NAVGO', '7.99', 'Cartão da próxima parada tem o botão Navegar (ao lado do Waze): antes do "Saiu para entrega" pede para tocar nele; depois abre o mapa do app em navegação', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[0,0];save();R();"+W(200)+"let b=document.querySelector('#nextc [data-a=navgo]');if(!b)return 'sem botão';let t1=b.textContent.trim();b.click();let g=document.querySelector('#outg.on')?'pede saiu':'abriu direto';document.querySelector('#outgx').click();S.out[0]=Date.now();R();"+W(200)+"document.querySelector('#nextc [data-a=navgo]').click();"+W(300)+"return t1+' | '+g+' | '+TAB+' '+MEF})()",
+      r'^Navegar \| pede saiu \| map 1$')
 
 async def main():
     so = sys.argv[1:]
