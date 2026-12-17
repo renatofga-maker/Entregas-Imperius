@@ -10,8 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness
 
 T = []
-def teste(cod, versao, oque, url, js, espera, nada_de_erro=True):
-    T.append(dict(cod=cod, v=versao, oque=oque, url=url, js=js, espera=espera, ne=nada_de_erro))
+def teste(cod, versao, oque, url, js, espera, nada_de_erro=True, vw=390, vh=0):
+    T.append(dict(cod=cod, v=versao, oque=oque, url=url, js=js, espera=espera, ne=nada_de_erro, vw=vw, vh=vh))
 
 W = lambda ms: f"await new Promise(r=>setTimeout(r,{ms}));"
 # entregas de teste perto da loja
@@ -157,13 +157,18 @@ teste('VOZBAR', '7.75', 'Várias entregas: barra com 📷 🖼 e 🎤; ao falar 
       "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();let b=document.querySelector('#vbtn');vbS('rec');let r=b.dataset.st+' '+document.querySelector('#vwave').classList.contains('on')+' '+!!b.querySelector('.sq');vbS('idle');return r+' | '+b.dataset.st+' '+document.querySelector('#vwave').classList.contains('on')+' '+!!document.querySelector('.cbar label[for=phc]')+' '+!!document.querySelector('.cbar label[for=phf]')})()",
       r'^rec true true \| idle false true true$')
 
+teste('UMATELA', '7.76', 'Tela + (Várias entregas) cabe numa tela do iPhone com zoom (320×693) e mostra "Com tecnologia de IA"', 'index.html',
+      "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();document.querySelector('#vbox').style.display='flex';"+W(300)+"let g=document.querySelector('#gob').getBoundingClientRect();return (g.bottom<=innerHeight?'cabe':'passa '+Math.round(g.bottom)+'>'+innerHeight)+' '+/Com tecnologia de IA/.test(document.querySelector('#fp2').innerText)})()",
+      r'^cabe true$', vh=693, vw=320)
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
     for t in T:
         if so and t['cod'] not in so: continue
         try:
-            out, errs = await harness.run(t['url'], [('r', t['js'], 200)])
+            os.environ['VH'] = str(t['vh'] or '')
+            out, errs = await harness.run(t['url'], [('r', t['js'], 200)], t['vw'])
             r = out[0].split(': ', 1)[1] if out else '(nada)'
         except Exception as e:
             r, errs = 'EXC ' + str(e)[:200], []
