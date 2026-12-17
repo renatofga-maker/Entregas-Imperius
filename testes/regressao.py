@@ -211,6 +211,21 @@ teste('ONDAS', '7.80', 'Ondas do microfone: paradas em silêncio; mexem só quan
       "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();vbS('rec');let B=[...document.querySelectorAll('#vwave i')],hs=()=>B.map(b=>parseInt(b.style.height)||0),av=a=>a.reduce((x,y)=>x+y,0)/a.length;"+W(300)+"let q1=hs();"+W(200)+"let q2=hs();vbPulse();"+W(150)+"let f1=hs();"+W(150)+"let f2=hs();vbS('idle');return 'silencio_parado='+(JSON.stringify(q1)==JSON.stringify(q2)&&av(q2)<=4)+' fala_mexe='+(JSON.stringify(f1)!=JSON.stringify(f2)&&av(f2)>6)})()",
       r'^silencio_parado=true fala_mexe=true$')
 
+teste('ASKAI', '7.86', 'Mais › ✨ Ask AI: lista as entregas de hoje com a origem do local (📍 salvo à mão etc.), link do Google Maps e copiar; a IA recebe a origem do local', 'index.html',
+      "(async()=>{TOK='t';"+MK+"S.items=[mk('A',1,{cli:'Cliente A',src:'pino manual'}),mk('B',2,{cli:'Cliente B',src:'tomtom'})];save();setTab('mais');R();"+W(300)+"document.querySelector('#askb').click();"+W(300)+
+      "let p=document.querySelector('#rpp').innerText,l=locList(),c=aiCtx('x');return /Ask AI/.test(document.body.innerText)+' '+/salvo à mão: 1 de 2/.test(p)+' '+/maps.google.com\/\?q=/.test(l)+' '+/salvo à mão/.test(c)})()",
+      r'^true true true true$')
+
+teste('ASKCTX', '7.86', 'Ask AI recebe o histórico: clientes que mais recebem, lugares mais visitados, mais longe, por mês; e busca empresa pelo nome no mapa', 'index.html',
+      "(async()=>{TOK='t';"+MK+"S.items=[];S.log=[1,2,3].map(k=>Object.assign(mk('H'+k,k,{cli:'Cliente Fiel',done:1}),{day:S.day,ak:S.day+'_0_1'})).concat([Object.assign(mk('L',9,{cli:'Longe Ltda',done:1}),{day:S.day,ak:S.day+'_0_1'})]);save();let c=await askCtx('endereço da empresa Oral Unic');"
+      "return /Cliente Fiel \\(3\\)/.test(c)+' '+/MAIS LONGE/.test(c)+' '+/BUSCA PELO NOME 'Oral Unic'/.test(c)+' '+(c.length<=8000)})()",
+      r'^true true true true$')
+
+teste('ASKVOZ', '7.86', 'Ask AI por voz: 🎤 vira ■ com ondas, o que é falado aparece na caixa e, ao tocar ■, a pergunta vai para a IA', 'index.html',
+      "(async()=>{TOK='t';window.SpeechRecognition=window.webkitSpeechRecognition=function(){let r=this;window.__R=r;r.start=()=>{};r.stop=()=>{setTimeout(()=>r.onend&&r.onend(),10)}};setTab('mais');R();"+W(200)+"askOpen();"+W(200)+"document.querySelector('#askmic').click();let st=document.querySelector('#askmic').dataset.st+' '+document.querySelector('#askwave').classList.contains('on');"
+      "__R.onresult({results:[Object.assign([{transcript:'quantas entregas hoje'}],{isFinal:true})]});let tx=document.querySelector('#askq').value;document.querySelector('#askmic').click();"+W(1500)+"return st+' | '+tx+' | '+(document.querySelector('#askr').innerText.length>20)})()",
+      r'^rec true \| quantas entregas hoje \| true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
