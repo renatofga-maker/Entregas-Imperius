@@ -226,6 +226,11 @@ teste('ASKVOZ', '7.86', 'Ask AI por voz: 🎤 vira ■ com ondas, o que é falad
       "__R.onresult({results:[Object.assign([{transcript:'quantas entregas hoje'}],{isFinal:true})]});let tx=document.querySelector('#askq').value;document.querySelector('#askmic').click();"+W(1500)+"return st+' | '+tx+' | '+(document.querySelector('#askr').innerText.length>20)})()",
       r'^rec true \| quantas entregas hoje \| true$')
 
+teste('ASKMAP', '7.87', 'Ask AI mostra no mapa cada viagem de hoje (fechadas e a atual), pelo botão ou pedindo "mostre a viagem 1 do motorista 1"', 'index.html',
+      "(async()=>{TOK='t';"+MK+"let ak=S.day+'_0_1';S.items=[mk('C',3)];S.trip=[2,1];S.items[0].rd=2;S.hist=[{day:S.day,drv:0,trip:1,n:2,km:8.4,ak,ts:Date.now()-36e5}];S.log=[1,2].map(k=>Object.assign(mk('H'+k,k,{done:1,doneTs:Date.now()-k*6e5}),{day:S.day,ak}));save();setTab('mais');R();"+W(200)+"askOpen();"+W(300)+
+      "let nb=document.querySelectorAll('.asktc [data-tk]').length;document.querySelector('#askq').value='mostre no mapa a viagem 1 do motorista 1';document.querySelector('#askgo').click();"+W(500)+"let t=document.querySelector('#asktm').innerText;return 'viagens='+nb+' '+/Motorista 1 · Viagem 1/.test(t)+' '+/2 de 2 entregues/.test(t)+' '+!!document.querySelector('#askmap')})()",
+      r'^viagens=2 true true true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
