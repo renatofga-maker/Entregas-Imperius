@@ -5,4 +5,4 @@ window.L={map(){return layer({setView(){return this},fitBounds(){},removeLayer()
 tileLayer(){return layer({})},layerGroup(){return layer({})},
 polyline(p,o){let l=layer({});l.addTo=function(g){window.__PL.push({p,o,g});return this};return l},
 marker(c,o){let l=layer({});l.addTo=function(g){(window.__MK=window.__MK||[]).push({c,o,g});return this};return l},
-divIcon(o){return o},circle(){return layer({})},circleMarker(){return layer({})},latLngBounds(){return{pad(){return this},extend(){return this}}},control:{scale(){return layer({})}},DomUtil:{},Util:{}};})();
+divIcon(o){return o},circle(){return layer({})},polygon(){return layer({})},circleMarker(){return layer({})},latLngBounds(){return{pad(){return this},extend(){return this}}},control:{scale(){return layer({})}},DomUtil:{},Util:{}};})();

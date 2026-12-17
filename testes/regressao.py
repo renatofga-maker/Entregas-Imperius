@@ -254,7 +254,7 @@ teste('CIDSP', '7.89', 'Cadastro IBGE das 645 cidades de SP: "Centro - Bauru" vi
       r'^644 bauru null 3506003 IBGE Bauru true$')
 teste('VLANG', '7.91', 'Botão de voz ao lado do 🎤: 🌐 Auto (IA ouve PT e EN juntos) → 🇧🇷 PT → 🇬🇧 EN → Auto; fica guardado', 'index.html',
       "(async()=>{openF();"+W(150)+"try{document.querySelector('[data-fm=\"2\"]').click()}catch(_){}"+W(100)+"let b=document.querySelector('#vbox .clang'),o=[b.textContent];for(let k=0;k<3;k++){b.click();o.push(b.textContent+':'+VLANG)}return o.join(' ')+' '+localStorage.eVmode})()",
-      r'^🌐 Auto 🇧🇷 PT:pt-BR 🇬🇧 EN:en-US 🌐 Auto:pt-BR auto$')
+      r'^(🌐)? Auto 🇧🇷 PT:pt-BR 🇬🇧 EN:en-US 🌐 Auto:pt-BR auto$')
 teste('VOZAI', '7.91', 'Voz pela IA: 🎤 grava, ■ manda o áudio para a IA (modo voz) e o texto entendido entra na caixa como entrega; sem entender, avisa e não muda nada', 'index.html',
       "(async()=>{TOK='t';try{Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>null},configurable:true})}catch(_){}window.MediaRecorder=window.MediaRecorder||function(){};VMODE='auto';let modes=[];window.aiRecStart=async(cb)=>{cb(.5);return{mt:'audio/mp4',stop:async()=>new Blob([new Uint8Array(5000)],{type:'audio/mp4'})}};window.aiCall=async(t,m,c,ex)=>{modes.push(m+(ex&&ex.audio?'+audio':''));if(m=='voz')return{texto:'Rua Alfa 10, Centro, cliente Ana'};return null};openF();"+W(150)+"try{document.querySelector('[data-fm=\"2\"]').click()}catch(_){}"+W(100)+
       "let ta=document.querySelector('#inp');ta.value='';document.querySelector('#vbtn').click();"+W(200)+"let st=document.querySelector('#vbtn').dataset.st;document.querySelector('#vbtn').click();"+W(1500)+"return st+' | '+modes.join(',')+' | '+/Rua Alfa/.test(ta.value)})()",
@@ -285,6 +285,17 @@ teste('NAVAHEAD', '7.93', 'Navegação: o tracejado começa no motorista e mostr
       "(()=>{let P=[];for(let k=0;k<=10;k++)P.push([-21.2+k*.001,-50.44]);P.push([-21.19,-50.43]);let M={pts:P},me=[-21.1949,-50.44002],A=navAhead(M,me),first=A[0],behind=A.some(p=>p[0]<-21.1951);"
       "return A.length+' '+(Math.abs(first[0]+21.1949)<2e-4)+' '+behind+' '+M.pi})()",
       r'^7 true false 5$')
+
+teste('ICONS', '7.94', 'Emojis da interface viram ícones de linha (SVG); caixa de texto, pergunta do usuário e textos enviados continuam com emoji', 'index.html',
+      "(async()=>{let d=document.createElement('div');d.innerHTML='<button>📍 Local</button><textarea>📍 nota</textarea><div class=\"bub me\">📍 minha</div>';document.body.appendChild(d);"+W(100)+"let b=d.querySelector('button'),t=d.querySelector('textarea'),m=d.querySelector('.me');"
+      "return !!b.querySelector('svg.ik')+' '+b.textContent.trim()+' | '+t.value+' | '+m.textContent})()",
+      r'^true Local \| 📍 nota \| 📍 minha$')
+teste('NAVSTY', '7.94', 'Navegação estilo Waze: mapa noturno e 3D ligados por padrão (botões ☀/🌙 e 3D), seta da próxima curva com ponta e balão com o nome da rua', 'index.html?m=1',
+      "(async()=>{let c=document.querySelector('#mapclip');NAVON=1;navStyle();let cls=c.classList.contains('ndark')+' '+c.classList.contains('ntilt')+' '+document.querySelectorAll('#nsty [data-ns]').length;"
+      "let P=[[-21.2,-50.44],[-21.199,-50.44],[-21.198,-50.44],[-21.198,-50.439],[-21.198,-50.438]],A=navSeg(P,200,260),h=navHead(A);"
+      "document.querySelector('[data-ns=t]').click();let t2=NTILT+' '+localStorage.eNtilt;document.querySelector('[data-ns=t]').click();NAVON=0;navStyle();"
+      "return cls+' | '+A.length+' '+(h&&h.length)+' | '+t2+' | '+c.classList.contains('ndark')})()",
+      r'^true true 2 \| 3 3 \| false 0 \| false$')
 
 async def main():
     so = sys.argv[1:]
