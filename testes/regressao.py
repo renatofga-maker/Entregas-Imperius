@@ -57,7 +57,7 @@ teste('PERTO2', '7.69', 'Urgente marcado à mão continua passando na frente', '
 # ---------- motorista ----------
 teste('GATE', '7.63', 'Motorista não abre o Waze antes de tocar Saiu para entrega (aviso piscando)', 'index.html?m=1',
       "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[false,false];save();setTab('rotas');R();"+W(500)+
-      "window.__op=[];window.open=u=>__op.push(u);let top=!!document.querySelector('#nextc .outtop');document.querySelector('#nextc a.wz').click();"+W(300)+
+      "window.__op=[];window.open=u=>__op.push(u);let top=!!document.querySelector('#nxtop .outtop');document.querySelector('#nextc a.wz').click();"+W(300)+
       "let g=document.querySelector('#outg').classList.contains('on');document.querySelector('#outgo').click();"+W(500)+
       "return 'botao='+top+' aviso='+g+' saiu='+S.out[0]+' waze='+__op.length})()", r'^botao=true aviso=true saiu=true waze=1$')
 teste('ENC', '7.83', 'Encaixe: entrega de última hora da próxima viagem entra na viagem atual, rota refeita saindo da loja', 'index.html?m=1',
@@ -67,13 +67,13 @@ teste('ENC', '7.83', 'Encaixe: entrega de última hora da próxima viagem entra 
       "document.body.appendChild(b);b.click();b.remove();"+W(2500)+"let n=S.items.find(i=>i.id=='N'),f=S.from[0],og=ORG();"
       "return 'menu='+__o.startsWith('addcur')+' rd='+n.rd+' lc='+n.lc+' loja='+(km([f.la,f.lo],og)<.1)+' rota='+st(0).rt.some(i=>i.id=='N')+' A='+S.items[0].done})()",
       r'^menu=true rd=1 lc=1 loja=true rota=true A=1$')
-teste('WZ', '7.99', 'Cartão do motorista: Navegar e Waze lado a lado, logo acima do Entregue (tudo sem rolar)', 'index.html?m=1',
-      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(600)+
+teste('WZ', '8.00', 'Cartão do motorista (janela própria): Smart e Waze lado a lado, logo acima do Entregue (tudo sem rolar)', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();dcOpen();"+W(600)+
       "let w=document.querySelector('#nextc .hero .wz').getBoundingClientRect(),e=document.querySelector('#nextc .hero .b-ok').getBoundingClientRect();"
       "let n=document.querySelector('#nextc .hero .nvgo').getBoundingClientRect();return (Math.abs(w.top-n.top)<2&&n.right<=w.left+1&&e.top>=w.bottom&&e.top-w.bottom<20&&e.bottom<innerHeight)?'ok':'wz='+w.top+'/'+w.left+' nav='+n.top+'/'+n.left+' ok='+e.top+'/'+e.bottom})()", r'^ok$')
-teste('TOPO', '7.65', 'Depois de Entregue, a tela volta para a próxima parada no topo', 'index.html?m=1',
+teste('TOPO', '8.00', 'Depois de Entregue, o cartão (janela própria) continua aberto, já com a próxima parada, no topo', 'index.html?m=1',
       "(async()=>{"+MK+"S.items=[1,2,3,4,5,6,7,8].map(k=>mk('P'+k,k));S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();window.sheet=(m,L,cb)=>cb(1);"+W(500)+
-      "scrollTo(0,900);"+W(200)+"document.querySelector('#nextc [data-a=done]').click();"+W(900)+"return 'y='+scrollY})()", r'^y=([0-9]|[1-5][0-9])$')
+      "dcOpen();"+W(200)+"let c=document.querySelector('#dcb');c.scrollTop=900;"+W(200)+"document.querySelector('#nextc [data-a=done]').click();"+W(900)+"return 'y='+c.scrollTop+' '+document.body.classList.contains('dco')+' '+/P2/.test(document.querySelector('#nextc .big2').textContent)})()", r'^y=0 true true$')
 teste('AQUI', '7.66', '📍 Estou aqui salva o GPS do cliente (memória de todos + agenda) e recusa GPS impreciso', 'index.html?m=1',
       "(async()=>{"+MK+"S.items=[mk('A',1,{cli:'Cliente Teste'}),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(400)+
       "navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-21.19,longitude:-50.46,accuracy:300}});MYP=null;hereSave(S.items[0]);"+W(200)+
@@ -313,9 +313,21 @@ teste('VOZCLIP', '7.99', 'Voz em áudio gravado (funciona no iPhone): a fala é 
       "return pl.map(decodeURIComponent).join(' | ')+' | '+nvAll('pt').length+' '+nvAll('en').length})()",
       r'^pt:Em 50 metros, \| pt:vire à direita \| pt:e logo na sequência, \| pt:à esquerda \| en:In 300 meters, \| en:turn right \| 38 49$')
 
-teste('NAVGO', '7.99', 'Cartão da próxima parada tem o botão Navegar (ao lado do Waze): antes do "Saiu para entrega" pede para tocar nele; depois abre o mapa do app em navegação', 'index.html?m=1',
-      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[0,0];save();R();"+W(200)+"let b=document.querySelector('#nextc [data-a=navgo]');if(!b)return 'sem botão';let t1=b.textContent.trim();b.click();let g=document.querySelector('#outg.on')?'pede saiu':'abriu direto';document.querySelector('#outgx').click();S.out[0]=Date.now();R();"+W(200)+"document.querySelector('#nextc [data-a=navgo]').click();"+W(300)+"return t1+' | '+g+' | '+TAB+' '+MEF})()",
-      r'^Navegar \| pede saiu \| map 1$')
+teste('NAVGO', '7.99', 'Cartão da próxima parada tem o botão Smart (ao lado do Waze): antes do "Saiu para entrega" pede para tocar nele; depois abre o mapa do app em navegação', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[0,0];save();R();dcOpen();"+W(200)+"let b=document.querySelector('#nextc [data-a=navgo]');if(!b)return 'sem botão';let t1=b.textContent.trim();b.click();let g=document.querySelector('#outg.on')?'pede saiu':'abriu direto';document.querySelector('#outgx').click();S.out[0]=Date.now();R();"+W(200)+"document.querySelector('#nextc [data-a=navgo]').click();"+W(300)+"return t1+' | '+g+' | '+TAB+' '+MEF+' '+document.body.classList.contains('dco')})()",
+      r'^Smart \| pede saiu \| map 1 false$')
+
+teste('DCARD', '8.00', 'Motorista: a aba começa com o botão laranja e a lista; tocar na 1ª parada abre o cartão em tela cheia (✕ fecha); tocar em outra só abre a linha', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2),mk('C',3)];S.trip=[1,1];S.out=[0,0];save();setTab('rotas');R();"+W(300)+"let top=!!document.querySelector('#nxtop .outtop'),vis=getComputedStyle(document.querySelector('#dcp')).display;let f=document.querySelector('#cols .it.nx');let lb=f?f.querySelector('.nxl').textContent:'';f.click();"+W(200)+"let op=getComputedStyle(document.querySelector('#dcp')).display,cx=document.querySelector('#dcp [data-a=dcx]').getBoundingClientRect();let hd=document.querySelector('#dct').textContent.trim();document.querySelector('#dcp [data-a=dcx]').click();"+W(100)+"let cl=getComputedStyle(document.querySelector('#dcp')).display;let q=[...document.querySelectorAll('#cols .it')].find(e=>!e.classList.contains('nx')&&/B|C/.test(e.textContent));q&&q.click();"+W(100)+"return top+' '+vis+' | '+lb+' | '+op+' '+(cx.top>=0&&cx.bottom<120)+' '+hd+' | '+cl+' '+getComputedStyle(document.querySelector('#dcp')).display})()",
+      r'^true none \| Próxima parada · toque para abrir \| flex true Próxima parada · restam 3 \| none none$')
+
+teste('SHFS', '8.00', 'Loja: Registrar todas abre o mapa em tela cheia para ver as rotas sendo montadas; botão ✕ Sair da tela cheia volta', 'index.html',
+      "(async()=>{let b=document.querySelector('#fab')||document.querySelector('.fab');openF&&0;document.querySelector('[data-fm=\"2\"]')&&0;$('#inp').value='Rua Alfa, 120, Centro';$('#gob').click();"+W(600)+"let a=TAB+' '+document.body.classList.contains('mfs')+' '+getComputedStyle(document.querySelector('#shfx')).display;document.querySelector('#shfx').click();"+W(200)+"return a+' | '+document.body.classList.contains('mfs')})()",
+      r'^map true flex \| false$')
+
+teste('RPFIX', '8.00', 'Painéis (Ask AI etc.) em tela cheia: o topo com ✕ fica fixo e só o meio rola', 'index.html',
+      "(async()=>{askOpen();"+W(200)+"let b=document.querySelector('#rpb');b.insertAdjacentHTML('afterbegin','<div style=\"height:3000px\"></div>');b.scrollTop=2000;"+W(100)+"let x=document.querySelector('#rpp [data-a=rpx]').getBoundingClientRect(),p=document.querySelector('#rpp').getBoundingClientRect();return (x.top>=0&&x.bottom<100)+' '+(b.scrollTop>1000)+' '+Math.round(p.height)+'='+innerHeight})()",
+      r'^true true (\d+)=\1$')
 
 async def main():
     so = sys.argv[1:]
