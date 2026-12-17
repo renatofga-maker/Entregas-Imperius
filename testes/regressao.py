@@ -60,6 +60,17 @@ teste('GATE', '7.63', 'Motorista não abre o Waze antes de tocar Saiu para entre
       "window.__op=[];window.open=u=>__op.push(u);let top=!!document.querySelector('#nextc .outtop');document.querySelector('#nextc a.wz').click();"+W(300)+
       "let g=document.querySelector('#outg').classList.contains('on');document.querySelector('#outgo').click();"+W(500)+
       "return 'botao='+top+' aviso='+g+' saiu='+S.out[0]+' waze='+__op.length})()", r'^botao=true aviso=true saiu=true waze=1$')
+teste('ENC', '7.83', 'Encaixe: entrega de última hora da próxima viagem entra na viagem atual, rota refeita saindo da loja', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2),mk('C',3),mk('N',4,{rd:2})];S.trip=[1,1];S.out=[true,false];S.day=today();"
+      "S.items[0].done=1;S.items[0].doneTs=Date.now();save();setTab('rotas');R();"+W(500)+
+      "window.sheet=(t,o,cb)=>{window.__o=o.map(x=>x.v).join();cb('addcur')};let b=document.createElement('button');b.dataset.a='more';b.dataset.id='N';"
+      "document.body.appendChild(b);b.click();b.remove();"+W(2500)+"let n=S.items.find(i=>i.id=='N'),f=S.from[0],og=ORG();"
+      "return 'menu='+__o.startsWith('addcur')+' rd='+n.rd+' lc='+n.lc+' loja='+(km([f.la,f.lo],og)<.1)+' rota='+st(0).rt.some(i=>i.id=='N')+' A='+S.items[0].done})()",
+      r'^menu=true rd=1 lc=1 loja=true rota=true A=1$')
+teste('WZ', '7.82', 'Cartão do motorista: Waze na mesma linha do Entregue (aparece sem rolar)', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(600)+
+      "let w=document.querySelector('#nextc .hero .wz').getBoundingClientRect(),e=document.querySelector('#nextc .hero .b-ok').getBoundingClientRect();"
+      "return (Math.abs(w.top-e.top)<2&&w.right<=e.left+1)?'ok':'wz='+w.top+'/'+w.left+' ok='+e.top+'/'+e.left})()", r'^ok$')
 teste('TOPO', '7.65', 'Depois de Entregue, a tela volta para a próxima parada no topo', 'index.html?m=1',
       "(async()=>{"+MK+"S.items=[1,2,3,4,5,6,7,8].map(k=>mk('P'+k,k));S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();window.sheet=(m,L,cb)=>cb(1);"+W(500)+
       "scrollTo(0,900);"+W(200)+"document.querySelector('#nextc [data-a=done]').click();"+W(900)+"return 'y='+scrollY})()", r'^y=([0-9]|[1-5][0-9])$')
