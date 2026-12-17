@@ -161,9 +161,9 @@ teste('UMATELA', '7.78', 'Tela + cabe no iPhone com zoom (320×693, sobrando ~60
       "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();document.querySelector('#vbox').style.display='flex';"+W(300)+"let a=Math.round(document.querySelector('#gob').getBoundingClientRect().bottom),ai=/Powered by AI/.test(document.querySelector('#fp2').innerText);document.querySelector('[data-fm=\"1\"]').click();"+W(300)+"let b=Math.round(document.querySelector('#go').getBoundingClientRect().bottom);return (a<=600&&b<=600?'cabe':'passa varias='+a+' uma='+b)+' '+ai})()",
       r'^cabe true$', vh=693, vw=320)
 
-teste('ONDAS', '7.80', 'Ondas do microfone mexem por código (mesmo com "Reduzir movimento" no iPhone) e sobem quando a fala é reconhecida', 'index.html',
-      "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();vbS('rec');let B=[...document.querySelectorAll('#vwave i')],hs=()=>B.map(b=>parseInt(b.style.height)||0),av=a=>a.reduce((x,y)=>x+y,0)/a.length;"+W(300)+"let a=hs();"+W(200)+"let b=hs();let quieto=av(b);vbPulse();"+W(250)+"let fala=av(hs());vbS('idle');return 'mexe='+(JSON.stringify(a)!=JSON.stringify(b))+' sobe='+(fala>quieto+3)})()",
-      r'^mexe=true sobe=true$')
+teste('ONDAS', '7.80', 'Ondas do microfone: paradas em silêncio; mexem só quando há fala (por código, funciona com "Reduzir movimento")', 'index.html',
+      "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();vbS('rec');let B=[...document.querySelectorAll('#vwave i')],hs=()=>B.map(b=>parseInt(b.style.height)||0),av=a=>a.reduce((x,y)=>x+y,0)/a.length;"+W(300)+"let q1=hs();"+W(200)+"let q2=hs();vbPulse();"+W(150)+"let f1=hs();"+W(150)+"let f2=hs();vbS('idle');return 'silencio_parado='+(JSON.stringify(q1)==JSON.stringify(q2)&&av(q2)<=4)+' fala_mexe='+(JSON.stringify(f1)!=JSON.stringify(f2)&&av(f2)>6)})()",
+      r'^silencio_parado=true fala_mexe=true$')
 
 async def main():
     so = sys.argv[1:]
