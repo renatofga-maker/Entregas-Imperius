@@ -927,6 +927,32 @@ body.dco #dcp{display:flex}body.dco{overflow:hidden}
 #nxtop .nh,#nxtop .tg,#nxtop .dadd{}#nxtop .nh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 12px}#nxtop .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);border:1px solid var(--ln2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px}#nxtop .tg{display:flex;gap:6px;flex-wrap:wrap}#nxtop .tg button{min-height:44px;font-size:12px;padding:5px 10px;border-radius:999px}#nxtop .dadd{text-align:center;display:flex;align-items:center;justify-content:center;cursor:pointer;width:100%;min-height:48px;margin-top:12px;border-radius:14px;font-weight:750;font-size:14.5px;background:rgba(59,130,246,.12);border:1px solid rgba(96,165,250,.35)}
 #nextc .hero .nvgo,#nextc .hero .wz{padding:0 10px!important;white-space:nowrap;gap:10px!important;font-size:20px!important;min-height:64px!important}
 #shfx{display:none}body.mfs:not(.dm)[data-t=map] #shfx{display:flex;align-items:center;gap:6px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:3100;min-height:48px;padding:0 18px;white-space:nowrap;border-radius:999px;font-weight:800;font-size:15px;background:rgba(17,26,51,.94);border:1px solid var(--ln2);color:#fff;box-shadow:0 10px 30px -8px rgba(0,0,0,.8)}
+
+/* v8.01: cartão do motorista sem barra de cima e compacto — cabe inteiro na tela (iPhone com zoom). Para voltar à lista: tocar no tracinho do topo ou arrastar para baixo. */
+#dcp .dch{display:none!important}
+#dcp .dgrab{flex:none;display:flex;justify-content:center;align-items:center;width:100%;height:28px;min-height:28px!important;margin:calc(env(safe-area-inset-top,0px) + 2px) 0 0;padding:0;background:none!important;border:0!important;box-shadow:none!important}
+#dcp .dgrab i{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.35)}
+#dcp .dcb{padding:0 10px calc(env(safe-area-inset-bottom,0px) + 10px)!important}
+#dcp #nextc{padding:12px!important;border-radius:20px}
+#dcp #nextc .big2{font-size:24px!important;margin:0 0 2px!important;line-height:1.1}
+#dcp #nextc .lug{font-size:15px!important;margin:0!important}
+#dcp #nextc .ncl{font-size:14px!important;margin:0 0 2px!important}
+#dcp #nextc>div[style*="margin-bottom:8px"]{margin-bottom:4px!important;font-size:14px}
+#dcp #nextc .hero{margin-top:8px!important;gap:6px!important}
+#dcp #nextc .hero .nvgo,#dcp #nextc .hero .wz{min-height:48px!important;font-size:17px!important;border-radius:14px!important}
+#dcp #nextc .hero .nvgo svg,#dcp #nextc .hero .wz svg,#dcp #nextc .hero .nvgo .ico,#dcp #nextc .hero .wz .ico{width:20px!important;height:20px!important}
+#dcp #nextc .hero .b-ok{min-height:54px!important;font-size:19px!important;border-radius:14px!important}
+#dcp #nextc .hero .b-bad{min-height:40px!important;font-size:14px!important;border-radius:12px!important}
+#dcp #nextc .hrow{margin-top:6px!important;gap:6px!important}
+#dcp #nextc .hrow>button{min-height:44px!important;padding:4px 6px!important;font-size:14px!important;border-radius:12px!important}
+#dcp #nextc .hrow>button small{font-size:10.5px!important}
+#dcp #nextc>.herep{min-height:40px!important;font-size:13px!important;margin-top:6px!important}#dcp #nextc .hrow{align-items:stretch}#dcp #nextc .hrow>button{margin:0!important}
+#dcp #nextc .dtl{margin-top:6px!important;gap:6px!important}
+#dcp #nextc .dtl>*{min-height:44px!important;flex-direction:row!important;gap:6px!important;font-size:13px!important;padding:4px 6px!important;border-radius:12px!important}
+#dcp #nextc .dtl b,#dcp #nextc .dtl svg{font-size:15px!important;width:18px;height:18px}
+#dcp #nextc .gm1{margin-top:6px!important}#dcp #nextc .gm1 a,#dcp #nextc .gm1 summary,#dcp #nextc .gmx summary{min-height:40px!important;font-size:13px!important;padding-top:4px!important;padding-bottom:4px!important}
+#dcp #nextc .tgr{margin-top:6px!important;gap:6px!important}#dcp #nextc .tgr button{min-height:40px!important;font-size:13px!important}
+#dcp #nextc .fromi{font-size:11.5px}
 </style></head><body>
 <header class="ab"><div class="hb"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><div class="hbt"><div class="brand">Imperius <span>Roteador de Entregas</span></div><div class="hsub"><span id="sync" role="status"></span><span id="ver" data-a="diag" title="Diagnóstico" role="button"></span></div><h1>Roteador de Entregas</h1></div></div><div class="hr"><button id="inst" style="display:none" aria-label="Instalar app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar</button><button id="gear" class="gear" aria-label="Ajustes e backup" title="Ajustes e backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
 <div id="ibar"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span><b>Instale o app</b>Abre em tela cheia, sem a barra do navegador.</span><button class="b-pr" id="ibi">Instalar</button><button class="x" id="ibx" aria-label="Fechar">✕</button></div>
@@ -936,7 +962,7 @@ body.dco #dcp{display:flex}body.dco{overflow:hidden}
 <section class="view" id="v-hoje"><div class="wrap"><div class="hello"><small id="hdate"></small><h2>Visão do dia</h2></div><div id="home"></div>
 <details class="blk"><summary>📊 Painel completo do dia</summary><div id="pai"></div></details></div></section>
 
-<section class="view" id="v-rotas"><div class="wrap"><div id="nxtop"></div><div id="cols"></div></div></section><div id="dcp" role="dialog" aria-modal="true" aria-label="Cartão da entrega"><div class="dch"><button data-a="dcx" type="button" aria-label="Fechar o cartão">✕</button><b id="dct"></b></div><div class="dcb" id="dcb"><div class="card" id="nextc"></div></div></div><button id="shfx" data-a="shfx" type="button">✕ Sair da tela cheia</button>
+<section class="view" id="v-rotas"><div class="wrap"><div id="nxtop"></div><div id="cols"></div></div></section><div id="dcp" role="dialog" aria-modal="true" aria-label="Cartão da entrega"><div class="dch"><b id="dct"></b></div><button class="dgrab" data-a="dcx" type="button" aria-label="Fechar o cartão e voltar para a lista"><i></i></button><div class="dcb" id="dcb"><div class="card" id="nextc"></div></div></div><button id="shfx" data-a="shfx" type="button">✕ Sair da tela cheia</button>
 
 <section class="view mapcard" id="v-map"><div class="mtop"><div id="mfl" role="tablist" aria-label="Qual motorista mostrar"></div><div id="mv" role="tablist" aria-label="Qual rota mostrar"><button data-mv="cur" id="mvc" role="tab"></button><button data-mv="nx" id="mvn" role="tab"></button></div><div id="rstat"></div><button id="reob" class="reob" data-a="reopt" type="button"><span class="reoi">↻</span><span class="reol">Atualizar e otimizar a rota</span></button><div class="lg"><span id="lgd"></span><span class="pill">🏪 Partida</span><span class="pill">🚚 Ao vivo</span></div></div><div id="mapclip"><div id="map"></div></div><button id="trb" class="trb" type="button" aria-pressed="false">🚦 Trânsito</button><button id="lgb" class="lgb" aria-expanded="false" aria-controls="lgc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Legenda</button><div id="lgc" class="lgc" role="dialog" aria-label="Legenda do mapa"></div><div id="mlist" class="wrap"></div></section>
 
@@ -994,7 +1020,7 @@ body.dco #dcp{display:flex}body.dco{overflow:hidden}
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="FzseR18MGIONvf4gvAp0BN1Wlh1TPDDT"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="AIzaSyAuGoIbJRJYMDq3KN93dKUbVQjWvGM8aZE",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="8.00";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="8.01";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1547,6 +1573,7 @@ function doDone(it,rcv){FL={id:it.id,t:Date.now(),n:0};XP=null;if(!it.done&&it.d
 var DCO=0,SHFS=0;function dcSync(x){if(!x)DCO=0;document.body.classList.toggle("dco",!!(DCO&&x&&DMd!=null))}
 function dcOpen(){DCO=1;R();try{$("#dcb").scrollTop=0}catch(_){}}
 function dcClose(){DCO=0;document.body.classList.remove("dco")}
+(function(){let y0=null;document.addEventListener("touchstart",e=>{let p=e.target.closest&&e.target.closest("#dcp");if(!p){y0=null;return}let b=$("#dcb");y0=(b&&b.scrollTop>0&&!e.target.closest(".dgrab"))?null:e.touches[0].clientY},{passive:true});document.addEventListener("touchend",e=>{if(y0==null)return;let dy=e.changedTouches[0].clientY-y0;y0=null;if(dy>90&&DCO)dcClose()},{passive:true})})();
 function nxTop(){if(DCO){[60,300].forEach(t=>setTimeout(()=>{try{$("#dcb").scrollTop=0}catch(_){}},t));return}[120,450].forEach(t=>setTimeout(()=>{try{if(DMd==null||TAB=="map")return;let n=$("#nextc");if(!n||!n.offsetParent)return;let hd=document.querySelector("header,.top,.hdr"),off=hd?hd.getBoundingClientRect().height:0,y=n.getBoundingClientRect().top+scrollY-off-8;scrollTo({top:Math.max(0,y),behavior:t>200?"smooth":"auto"});let sc=n.closest(".view");if(sc&&sc.scrollHeight>sc.clientHeight+5)sc.scrollTop=Math.max(0,n.offsetTop-8)}catch(_){}},t))}
 /* ---------- v5.9: caixa "Várias entregas" mais esperta ---------- */
 const STT=/^(rua|r\.?|av\.?|avenida|travessa|trav\.?|tv\.?|alameda|al\.?|pra[çc]a|estrada|rodovia|viela|largo)$/i,

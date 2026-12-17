@@ -329,6 +329,10 @@ teste('RPFIX', '8.00', 'Painéis (Ask AI etc.) em tela cheia: o topo com ✕ fic
       "(async()=>{askOpen();"+W(200)+"let b=document.querySelector('#rpb');b.insertAdjacentHTML('afterbegin','<div style=\"height:3000px\"></div>');b.scrollTop=2000;"+W(100)+"let x=document.querySelector('#rpp [data-a=rpx]').getBoundingClientRect(),p=document.querySelector('#rpp').getBoundingClientRect();return (x.top>=0&&x.bottom<100)+' '+(b.scrollTop>1000)+' '+Math.round(p.height)+'='+innerHeight})()",
       r'^true true (\d+)=\1$')
 
+teste('DCFIT', '8.01', 'Cartão do motorista sem barra de cima (sem ✕ e sem "Próxima parada") e compacto: cabe inteiro no iPhone com zoom (320×693), sem rolar; o tracinho do topo volta para a lista', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1,{bai:'Saudade'}),mk('B',2),mk('C',3)];S.trip=[1,1];S.out=[1,0];save();setTab('rotas');R();"+W(300)+"dcOpen();"+W(400)+"let b=document.querySelector('#dcb'),h=getComputedStyle(document.querySelector('#dcp .dch')).display,fit=document.querySelector('#nextc').getBoundingClientRect().bottom<=innerHeight-80;window.__h=Math.round(document.querySelector('#nextc').getBoundingClientRect().bottom);document.querySelector('#dcp .dgrab').click();"+W(100)+"return h+' '+fit+' '+document.body.classList.contains('dco')+' '+__h})()",
+      r'^none true false \d+$', vh=693, vw=320)
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
