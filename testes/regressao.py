@@ -157,8 +157,8 @@ teste('VOZBAR', '7.75', 'Várias entregas: barra com 📷 🖼 e 🎤; ao falar 
       "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();let b=document.querySelector('#vbtn');vbS('rec');let r=b.dataset.st+' '+document.querySelector('#vwave').classList.contains('on')+' '+!!b.querySelector('.sq');vbS('idle');return r+' | '+b.dataset.st+' '+document.querySelector('#vwave').classList.contains('on')+' '+!!document.querySelector('.cbar label[for=phc]')+' '+!!document.querySelector('.cbar label[for=phf]')})()",
       r'^rec true true \| idle false true true$')
 
-teste('UMATELA', '7.76', 'Tela + (Várias entregas) cabe numa tela do iPhone com zoom (320×693) e mostra "Powered by AI"', 'index.html',
-      "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();document.querySelector('#vbox').style.display='flex';"+W(300)+"let g=document.querySelector('#gob').getBoundingClientRect();return (g.bottom<=innerHeight?'cabe':'passa '+Math.round(g.bottom)+'>'+innerHeight)+' '+/Powered by AI/.test(document.querySelector('#fp2').innerText)})()",
+teste('UMATELA', '7.78', 'Tela + cabe no iPhone com zoom (320×693, sobrando ~60 px do entalhe/topo): Várias e Uma entrega; mostra "Powered by AI"', 'index.html',
+      "(async()=>{openF();document.querySelector('[data-fm=\"2\"]').click();document.querySelector('#vbox').style.display='flex';"+W(300)+"let a=Math.round(document.querySelector('#gob').getBoundingClientRect().bottom),ai=/Powered by AI/.test(document.querySelector('#fp2').innerText);document.querySelector('[data-fm=\"1\"]').click();"+W(300)+"let b=Math.round(document.querySelector('#go').getBoundingClientRect().bottom);return (a<=600&&b<=600?'cabe':'passa varias='+a+' uma='+b)+' '+ai})()",
       r'^cabe true$', vh=693, vw=320)
 
 async def main():
