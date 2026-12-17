@@ -116,9 +116,9 @@ teste('CID6', '7.84', 'Foto da nota: o leitor pede a cidade à IA e "Cidade: Bir
 teste('TX', '7.84', 'Aviso (toast) tem ✕ no canto de cima à direita e fecha na hora', 'index.html?m=1',
       "(async()=>{toast('Local salvo para um cliente com um nome bem comprido. Da próxima vez o app vai direto.',()=>{});"+W(300)+"let t=document.querySelector('#toast').getBoundingClientRect(),x=document.querySelector('#tx').getBoundingClientRect(),canto=x.right>=t.right-14&&x.top<=t.top+14;"
       "document.querySelector('#tx').click();"+W(200)+"return 'canto='+canto+' '+getComputedStyle(document.querySelector('#toast')).display})()", r'^canto=true none$')
-teste('CID7', '7.85', 'Autocorreção: entrega com Birigui (no Bairro ou na Cidade) que ficou no mapa em Araçatuba é localizada de novo em Birigui', 'index.html',
+teste('CID7', '7.85', 'Autocorreção: entrega com Birigui (no Bairro ou na Cidade) que ficou no mapa em Araçatuba é localizada de novo em Birigui (desde a v7.89 pelo IBGE de Birigui: Rua Sete fica a ~5 km do centro)', 'index.html',
       "(async()=>{let o=ORG();S.items=[{id:'V1',rua:'Rua Saudades',num:'1639',bai:'Centro - Birigui',cli:'Loja',c:[o[0]-.01,o[1]-.01],appr:1,vf:1,drv:0,rd:1,done:0},{id:'V2',rua:'Rua Sete',num:'20',bai:'Centro',cid:'Birigui',cli:'Y',c:o.slice(),vf:1,drv:0,rd:1,done:0},{id:'V3',rua:'Rua Birigui',num:'5',bai:'Centro',cli:'Z',c:o.slice(),vf:1,drv:0,rd:1,done:0}];save();cidChk();"+W(9000)+
-      "let g=id=>S.items.find(i=>i.id==id),ok=i=>i.cid+':'+(i.c&&km(i.c,CIDS.birigui.c)<3);return ok(g('V1'))+' '+ok(g('V2'))+' V3='+(g('V3').cid||'Araçatuba')+':'+(km(g('V3').c,o)<1)+' n='+cidChk()})()",
+      "let g=id=>S.items.find(i=>i.id==id),ok=i=>i.cid+':'+(i.c&&km(i.c,CIDS.birigui.c)<8);return ok(g('V1'))+' '+ok(g('V2'))+' V3='+(g('V3').cid||'Araçatuba')+':'+(km(g('V3').c,o)<1)+' n='+cidChk()})()",
       r'^Birigui:true Birigui:true V3=Araçatuba:true n=0$')
 teste('CID8', '7.85', 'Rua não achada em Birigui: entrega fica em Birigui (aproximada) e o Waze procura o endereço com a cidade', 'index.html',
       "(async()=>{let o=J;J=async u=>{if(/tomtom|nominatim|photon/.test(u))return /tomtom/.test(u)?{results:[]}:/photon/.test(u)?{features:[]}:[];return o(u)};S.items=[{id:'N1',rua:'Rua Inexistente',num:'9',bai:'Centro',cid:'Birigui',cli:'Q',c:null,drv:null,done:0}];save();q.push('N1');pump();"+W(5000)+"J=o;"
@@ -243,6 +243,18 @@ teste('DELTRIP', '7.88', 'Zona de cuidado: apagar só UMA viagem (fechada ou em 
       "let nb=document.querySelectorAll('[data-a=deltrip]').length;document.querySelector('[data-a=deltrip][data-c=\"1\"]').click();"+W(200)+"let a='h='+S.hist.length+' log='+S.log.length+' items='+S.items.length;"
       "document.querySelector('[data-a=deltrip][data-c=\"0\"]').click();"+W(200)+"return 'botoes='+nb+' '+a+' depois='+S.items.length})()",
       r'^botoes=2 h=0 log=0 items=1 depois=0$')
+
+teste('TIDY2', '7.89', 'Limpar lista com tudo numa linha separada por ";" e no formato do Ask AI ("Rua X 899, Bairro – Cliente (assinar)") dá um endereço por linha', 'index.html',
+      "(async()=>{openF();"+W(150)+"let ta=document.querySelector('#inp');ta.value='Rua das Flores 899, Jardim Teste; Rua Dois 120, Centro; Rodovia Tres 527, Campus Teste\\n1. Rua Quatro 10, Centro – Loja Teste Ltda (assinar) 2. Avenida Cinco 22, Vila Nova – Cli X';"
+      "let w=TIDYW.test('So I want you to clean up this information and give me address one by one line');tidyDo(false);return w+' | '+ta.value.replace(/\\n/g,' / ')})()",
+      r'^true \| Rua das Flores, 899, Jardim Teste, Araçatuba / Rua Dois, 120, Centro, Araçatuba / Rodovia Tres, 527, Campus Teste, Araçatuba / Rua Quatro, 10, Centro, Araçatuba / Avenida Cinco, 22, Vila Nova, Araçatuba$')
+teste('CIDSP', '7.89', 'Cadastro IBGE das 645 cidades de SP: "Centro - Bauru" vira cidade Bauru (bairro "Planalto" sozinho não), e o endereço de Bauru sai do IBGE de Bauru', 'index.html',
+      "(async()=>{await cspLoad();let n=Object.keys(CSPK).length,a=cityIn('Jardim Araruna - Bauru'),b=cityIn('Planalto'),c=cInfo('Bauru');let r=await geo('Alameda Amor Perfeito','11','Jardim Araruna','Bauru');"
+      "return n+' '+a+' '+b+' '+(c&&c.code)+' '+(r&&r.src)+' '+(r&&Math.abs(r.c[0]+22.32)<.2&&Math.abs(r.c[1]+49.08)<.2)})()",
+      r'^644 bauru null 3506003 IBGE Bauru true$')
+teste('VLANG', '7.89', 'Botão 🇧🇷 PT / 🇬🇧 EN ao lado do 🎤 troca o idioma da voz (no + e no Ask AI) e fica guardado', 'index.html',
+      "(async()=>{openF();"+W(150)+"try{document.querySelector('[data-fm=\"2\"]').click()}catch(_){}"+W(100)+"let b=document.querySelector('#vbox .clang');b.click();let a=VLANG+' '+localStorage.eVlang+' '+b.textContent;b.click();return a+' | '+VLANG})()",
+      r'^en-US en-US 🇬🇧 EN \| pt-BR$')
 
 async def main():
     so = sys.argv[1:]
