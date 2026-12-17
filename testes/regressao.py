@@ -290,13 +290,15 @@ teste('ICONS', '7.94', 'Emojis da interface viram ícones de linha (SVG); caixa 
       "(async()=>{let d=document.createElement('div');d.innerHTML='<button>📍 Local</button><textarea>📍 nota</textarea><div class=\"bub me\">📍 minha</div>';document.body.appendChild(d);"+W(100)+"let b=d.querySelector('button'),t=d.querySelector('textarea'),m=d.querySelector('.me');"
       "return !!b.querySelector('svg.ik')+' '+b.textContent.trim()+' | '+t.value+' | '+m.textContent})()",
       r'^true Local \| 📍 nota \| 📍 minha$')
-teste('NAVSTY', '7.94', 'Navegação estilo Waze: mapa noturno e 3D ligados por padrão (botões ☀/🌙 e 3D), seta da próxima curva com ponta e balão com o nome da rua', 'index.html?m=1',
-      "(async()=>{let c=document.querySelector('#mapclip');NAVON=1;navStyle();let cls=c.classList.contains('ndark')+' '+c.classList.contains('ntilt')+' '+document.querySelectorAll('#nsty [data-ns]').length;"
+teste('NAVSTY', '7.96', 'Mapa do motorista: noturno também fora da navegação e em tela cheia (não volta ao claro); navegando: 3D e PT/EN; seta da curva com ponta', 'index.html?m=1',
+      "(async()=>{setTab('map');R();"+W(300)+"let c=document.querySelector('#mapclip');NAVON=0;navStyle();let a=c.classList.contains('ndark')+' '+document.querySelectorAll('#nsty [data-ns]').length;NAVON=1;navStyle();let cls=c.classList.contains('ndark')+' '+c.classList.contains('ntilt')+' '+document.querySelectorAll('#nsty [data-ns]').length;"
       "let P=[[-21.2,-50.44],[-21.199,-50.44],[-21.198,-50.44],[-21.198,-50.439],[-21.198,-50.438]],A=navSeg(P,200,260),h=navHead(A);"
       "document.querySelector('[data-ns=t]').click();let t2=NTILT+' '+localStorage.eNtilt;document.querySelector('[data-ns=t]').click();NAVON=0;navStyle();"
-      "return cls+' | '+A.length+' '+(h&&h.length)+' | '+t2+' | '+c.classList.contains('ndark')})()",
-      r'^true true 3 \| 3 3 \| false 0 \| false$')
-
+      "return a+' | '+cls+' | '+A.length+' '+(h&&h.length)+' | '+t2+' | '+c.classList.contains('ndark')+' '+c.classList.contains('ntilt')})()",
+      r'^true 1 \| true true 3 \| 3 3 \| false 0 \| true false$')
+teste('MAPMISS', '7.96', 'Mapa do motorista avisa as paradas da viagem que não aparecem (sem local ou agendadas)', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2,{c:null}),mk('C',3,{ag:'15:00'})];S.trip=[1,1];save();setTab('map');R();"+W(300)+"drawMap();let b=document.querySelector('#mmiss');return b?b.textContent.trim():'nada'})()",
+      r'^(⚠️ ?)?2 paradas desta viagem fora do mapa$')
 teste('NAVVOZ', '7.95', 'Voz da navegação: "Em 50 metros, vire à direita" e, com outra curva logo depois, "e logo na sequência, à esquerda"; em inglês "In 50 meters, turn right, then left"', 'index.html',
       "(()=>{let r={m:'TURN_RIGHT',o:100,st:'Rua A'},l={m:'TURN_LEFT',o:160},f={m:'TURN_LEFT',o:400},ro={m:'ROUNDABOUT_RIGHT',o:300,ex:2};NVL='pt';let a=nvFala(r,52,l),b=nvFala(r,48,f),c=nvFala(r,290,l,1),d=nvFala(ro,55,null),d1=nvFala({m:'ROUNDABOUT_LEFT',o:50,ex:1},50,null);NVL='en';let e=nvFala(r,50,l),g=nvFala(ro,50,null);NVL='pt';return [a,b,c,d,d1,e,g].join(' | ')})()",
       r'^Em 50 metros, vire à direita, e logo na sequência, à esquerda\. \| Em 50 metros, vire à direita\. \| Em 300 metros, vire à direita para a Rua A, e logo na sequência, à esquerda\. \| Em 60 metros, na rotatória, entre na segunda saída\. \| Em 50 metros, na rotatória, entre na primeira saída\. \| In 50 meters, turn right, then left\. \| In 50 meters, at the roundabout, take the second exit\.$')
