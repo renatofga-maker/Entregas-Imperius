@@ -212,7 +212,7 @@ teste('ONDAS', '7.80', 'Ondas do microfone: paradas em silêncio; mexem só quan
       r'^silencio_parado=true fala_mexe=true$')
 
 teste('ASKAI', '7.86', 'Mais › ✨ Ask AI: lista as entregas de hoje com a origem do local (📍 salvo à mão etc.), link do Google Maps e copiar; a IA recebe a origem do local', 'index.html',
-      "(async()=>{TOK='t';"+MK+"S.items=[mk('A',1,{cli:'Cliente A',src:'pino manual'}),mk('B',2,{cli:'Cliente B',src:'tomtom'})];save();setTab('mais');R();"+W(300)+"document.querySelector('#askb').click();"+W(300)+
+      "(async()=>{TOK='t';"+MK+"S.items=[mk('A',1,{cli:'Cliente A',src:'pino manual'}),mk('B',2,{cli:'Cliente B',src:'tomtom'})];save();setTab('mais');R();"+W(300)+"document.querySelector('#askb').click();"+W(300)+"document.querySelector('[data-k=locs]').click();"+W(200)+
       "let p=document.querySelector('#rpp').innerText,l=locList(),c=aiCtx('x');return /Ask AI/.test(document.body.innerText)+' '+/salvo à mão: 1 de 2/.test(p)+' '+/maps.google.com\/\?q=/.test(l)+' '+/salvo à mão/.test(c)})()",
       r'^true true true true$')
 
@@ -221,13 +221,13 @@ teste('ASKCTX', '7.86', 'Ask AI recebe o histórico: clientes que mais recebem, 
       "return /Cliente Fiel \\(3\\)/.test(c)+' '+/MAIS LONGE/.test(c)+' '+/BUSCA PELO NOME 'Oral Unic'/.test(c)+' '+(c.length<=8000)})()",
       r'^true true true true$')
 
-teste('ASKVOZ', '7.86', 'Ask AI por voz: 🎤 vira ■ com ondas, o que é falado aparece na caixa e, ao tocar ■, a pergunta vai para a IA', 'index.html',
+teste('ASKVOZ', '7.86', 'Ask AI por voz: 🎤 vira ■ com ondas, o que é falado aparece na caixa; ■ para e deixa corrigir (não envia); ➤ envia e a resposta aparece na conversa', 'index.html',
       "(async()=>{TOK='t';VMODE='pt';window.SpeechRecognition=window.webkitSpeechRecognition=function(){let r=this;window.__R=r;r.start=()=>{};r.stop=()=>{setTimeout(()=>r.onend&&r.onend(),10)}};setTab('mais');R();"+W(200)+"askOpen();"+W(200)+"document.querySelector('#askmic').click();let st=document.querySelector('#askmic').dataset.st+' '+document.querySelector('#askwave').classList.contains('on');"
-      "__R.onresult({results:[Object.assign([{transcript:'quantas entregas hoje'}],{isFinal:true})]});let tx=document.querySelector('#askq').value;document.querySelector('#askmic').click();"+W(1500)+"return st+' | '+tx+' | '+(document.querySelector('#askr').innerText.length>20)})()",
-      r'^rec true \| quantas entregas hoje \| true$')
+      "__R.onresult({results:[Object.assign([{transcript:'quantas entregas hoje'}],{isFinal:true})]});let tx=document.querySelector('#askq').value;document.querySelector('#askmic').click();"+W(400)+"let me1=document.querySelectorAll('#askmsgs .bub.me').length,kept=document.querySelector('#askq').value;window.aiCall=async()=>({resposta:'Hoje são 3 entregas.'});document.querySelector('#askgo').click();"+W(800)+"return st+' | '+tx+' | '+me1+' '+kept+' | '+document.querySelectorAll('#askmsgs .bub.me').length+' '+/3 entregas/.test(document.querySelector('#askmsgs').innerText)})()",
+      r'^rec true \| quantas entregas hoje \| 0 quantas entregas hoje \| 1 true$')
 
 teste('ASKMAP', '7.87', 'Ask AI mostra no mapa cada viagem de hoje (fechadas e a atual), pelo botão ou pedindo "mostre a viagem 1 do motorista 1"', 'index.html',
-      "(async()=>{TOK='t';"+MK+"let ak=S.day+'_0_1';S.items=[mk('C',3)];S.trip=[2,1];S.items[0].rd=2;S.hist=[{day:S.day,drv:0,trip:1,n:2,km:8.4,ak,ts:Date.now()-36e5}];S.log=[1,2].map(k=>Object.assign(mk('H'+k,k,{done:1,doneTs:Date.now()-k*6e5}),{day:S.day,ak}));save();setTab('mais');R();"+W(200)+"askOpen();"+W(300)+
+      "(async()=>{TOK='t';"+MK+"let ak=S.day+'_0_1';S.items=[mk('C',3)];S.trip=[2,1];S.items[0].rd=2;S.hist=[{day:S.day,drv:0,trip:1,n:2,km:8.4,ak,ts:Date.now()-36e5}];S.log=[1,2].map(k=>Object.assign(mk('H'+k,k,{done:1,doneTs:Date.now()-k*6e5}),{day:S.day,ak}));save();setTab('mais');R();"+W(200)+"askOpen();"+W(300)+"document.querySelector('[data-k=trips]').click();"+W(200)+
       "let nb=document.querySelectorAll('.asktc [data-tk]').length;document.querySelector('#askq').value='mostre no mapa a viagem 1 do motorista 1';document.querySelector('#askgo').click();"+W(500)+"let t=document.querySelector('#asktm').innerText;return 'viagens='+nb+' '+/Motorista 1 · Viagem 1/.test(t)+' '+/2 de 2 entregues/.test(t)+' '+!!document.querySelector('#askmap')})()",
       r'^viagens=2 true true true$')
 
@@ -266,8 +266,14 @@ teste('BOXAI', '7.90', 'Caixa de Várias entregas: pedido que a correção linha
       r'^corrigir,pergunta \| Rua Um, 10, Centro, Araçatuba / Rua Dois, 20, Vila Nova, Araçatuba$')
 teste('BOXASK', '7.90', 'Pergunta falada com a caixa vazia ("how many deliveries today?") vai para o Ask AI e não vira endereço; a IA recebe as instruções de idioma', 'index.html',
       "(async()=>{TOK='t';let got='';window.aiCall=async(t,m,c)=>{got=m+' '+/idioma em que a pergunta/.test(c);return{resposta:'You have 3 deliveries today.'}};openF();"+W(150)+"vl=1;vtxt='how many deliveries do we have today';vint='';vfin();"+W(800)+
-      "return got+' | '+document.querySelector('#inp').value.length+' | '+/3 deliveries/.test((document.querySelector('#askr')||{}).innerText||'')})()",
+      "return got+' | '+document.querySelector('#inp').value.length+' | '+/3 deliveries/.test((document.querySelector('#askmsgs')||{}).innerText||'')})()",
       r'^pergunta true \| 0 \| true$')
+
+teste('ASKKM', '7.92', 'Ask AI em conversa: a IA recebe os km de hoje e as viagens (com horários), e a 2ª pergunta leva a conversa anterior', 'index.html',
+      "(async()=>{TOK='t';"+MK+"let ak=S.day+'_0_1';S.items=[];S.trip=[2,1];S.hist=[{day:S.day,drv:0,trip:1,n:2,km:8.4,ak,ts:Date.now()-36e5}];S.log=[1,2].map(k=>Object.assign(mk('H'+k,k,{done:1,doneTs:Date.now()-k*6e5}),{day:S.day,ak}));save();let C=[],T=[];window.aiCall=async(t,m,c)=>{T.push(t);C.push(c);return{resposta:'Foram 8,4 km.'}};askOpen();"+W(200)+
+      "let q=document.querySelector('#askq');q.value='total distance today?';document.querySelector('#askgo').click();"+W(500)+"q.value='and per trip?';document.querySelector('#askgo').click();"+W(500)+
+      "return /KM RODADOS HOJE.*8,4/.test(C[0])+' '+/Viagem 1: fechada/.test(C[0])+' '+/CONVERSA ATÉ AGORA[\\s\\S]*total distance today[\\s\\S]*8,4 km/.test(T[1])+' '+document.querySelectorAll('#askmsgs .bub.me').length})()",
+      r'^true true true 2$')
 
 async def main():
     so = sys.argv[1:]
