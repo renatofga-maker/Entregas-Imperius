@@ -222,7 +222,7 @@ teste('ASKCTX', '7.86', 'Ask AI recebe o histórico: clientes que mais recebem, 
       r'^true true true true$')
 
 teste('ASKVOZ', '7.86', 'Ask AI por voz: 🎤 vira ■ com ondas, o que é falado aparece na caixa e, ao tocar ■, a pergunta vai para a IA', 'index.html',
-      "(async()=>{TOK='t';window.SpeechRecognition=window.webkitSpeechRecognition=function(){let r=this;window.__R=r;r.start=()=>{};r.stop=()=>{setTimeout(()=>r.onend&&r.onend(),10)}};setTab('mais');R();"+W(200)+"askOpen();"+W(200)+"document.querySelector('#askmic').click();let st=document.querySelector('#askmic').dataset.st+' '+document.querySelector('#askwave').classList.contains('on');"
+      "(async()=>{TOK='t';VMODE='pt';window.SpeechRecognition=window.webkitSpeechRecognition=function(){let r=this;window.__R=r;r.start=()=>{};r.stop=()=>{setTimeout(()=>r.onend&&r.onend(),10)}};setTab('mais');R();"+W(200)+"askOpen();"+W(200)+"document.querySelector('#askmic').click();let st=document.querySelector('#askmic').dataset.st+' '+document.querySelector('#askwave').classList.contains('on');"
       "__R.onresult({results:[Object.assign([{transcript:'quantas entregas hoje'}],{isFinal:true})]});let tx=document.querySelector('#askq').value;document.querySelector('#askmic').click();"+W(1500)+"return st+' | '+tx+' | '+(document.querySelector('#askr').innerText.length>20)})()",
       r'^rec true \| quantas entregas hoje \| true$')
 
@@ -252,10 +252,13 @@ teste('CIDSP', '7.89', 'Cadastro IBGE das 645 cidades de SP: "Centro - Bauru" vi
       "(async()=>{await cspLoad();let n=Object.keys(CSPK).length,a=cityIn('Jardim Araruna - Bauru'),b=cityIn('Planalto'),c=cInfo('Bauru');let r=await geo('Alameda Amor Perfeito','11','Jardim Araruna','Bauru');"
       "return n+' '+a+' '+b+' '+(c&&c.code)+' '+(r&&r.src)+' '+(r&&Math.abs(r.c[0]+22.32)<.2&&Math.abs(r.c[1]+49.08)<.2)})()",
       r'^644 bauru null 3506003 IBGE Bauru true$')
-teste('VLANG', '7.89', 'Botão 🇧🇷 PT / 🇬🇧 EN ao lado do 🎤 troca o idioma da voz (no + e no Ask AI) e fica guardado', 'index.html',
-      "(async()=>{openF();"+W(150)+"try{document.querySelector('[data-fm=\"2\"]').click()}catch(_){}"+W(100)+"let b=document.querySelector('#vbox .clang');b.click();let a=VLANG+' '+localStorage.eVlang+' '+b.textContent;b.click();return a+' | '+VLANG})()",
-      r'^en-US en-US 🇬🇧 EN \| pt-BR$')
-
+teste('VLANG', '7.91', 'Botão de voz ao lado do 🎤: 🌐 Auto (IA ouve PT e EN juntos) → 🇧🇷 PT → 🇬🇧 EN → Auto; fica guardado', 'index.html',
+      "(async()=>{openF();"+W(150)+"try{document.querySelector('[data-fm=\"2\"]').click()}catch(_){}"+W(100)+"let b=document.querySelector('#vbox .clang'),o=[b.textContent];for(let k=0;k<3;k++){b.click();o.push(b.textContent+':'+VLANG)}return o.join(' ')+' '+localStorage.eVmode})()",
+      r'^🌐 Auto 🇧🇷 PT:pt-BR 🇬🇧 EN:en-US 🌐 Auto:pt-BR auto$')
+teste('VOZAI', '7.91', 'Voz pela IA: 🎤 grava, ■ manda o áudio para a IA (modo voz) e o texto entendido entra na caixa como entrega; sem entender, avisa e não muda nada', 'index.html',
+      "(async()=>{TOK='t';try{Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>null},configurable:true})}catch(_){}window.MediaRecorder=window.MediaRecorder||function(){};VMODE='auto';let modes=[];window.aiRecStart=async(cb)=>{cb(.5);return{mt:'audio/mp4',stop:async()=>new Blob([new Uint8Array(5000)],{type:'audio/mp4'})}};window.aiCall=async(t,m,c,ex)=>{modes.push(m+(ex&&ex.audio?'+audio':''));if(m=='voz')return{texto:'Rua Alfa 10, Centro, cliente Ana'};return null};openF();"+W(150)+"try{document.querySelector('[data-fm=\"2\"]').click()}catch(_){}"+W(100)+
+      "let ta=document.querySelector('#inp');ta.value='';document.querySelector('#vbtn').click();"+W(200)+"let st=document.querySelector('#vbtn').dataset.st;document.querySelector('#vbtn').click();"+W(1500)+"return st+' | '+modes.join(',')+' | '+/Rua Alfa/.test(ta.value)})()",
+      r'^rec \| voz\+audio.* \| true$')
 teste('BOXAI', '7.90', 'Caixa de Várias entregas: pedido que a correção linha a linha não entende vai para a IA geral (português ou inglês) e a lista volta refeita, com Desfazer', 'index.html',
       "(async()=>{TOK='t';openF();"+W(150)+"let ta=document.querySelector('#inp');ta.value='Rua Um 10, Centro; Rua Dois 20, Vila Nova';let asked=[];"
       "window.aiCall=async(t,m,c)=>{asked.push(m);if(m=='corrigir')return{acoes:[],resumo:'Nenhuma ação reconhecida'};return{resposta:'LISTA:\\n1. Rua Um, 10, Centro, Araçatuba\\n2. Rua Dois, 20, Vila Nova, Araçatuba'}};"
