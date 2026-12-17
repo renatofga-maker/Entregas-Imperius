@@ -89,6 +89,33 @@ teste('LOOP', '7.57', 'Registrar todas com 12 linhas parecidas com as de 16/12 (
       "(async()=>{TOK='t';S.items=[];save();openF();document.querySelector('[data-fm=\"2\"]').click();let ta=document.querySelector('#inp');"
       "ta.value="+json.dumps(LINHAS12)+";AILAST=ta.value.trim();let n=0;for(;n<4&&!S.items.length;n++){document.querySelector('#gob').click();"+W(1500)+"}"
       "return 'toques='+n+' itens='+S.items.length})()", r'^toques=[12] itens=12$')
+# ---------- outras cidades ----------
+teste('CID1', '7.84', 'Cidade no Bairro: "Centro - Birigui", "Birigui", "Cidade Birigui" viram Birigui; "Jardim Guararapes" e Rua Birigui (Araçatuba) não', 'index.html',
+      "JSON.stringify([cityIn('Centro - Birigui'),cityIn('Birigui'),cityIn('Cidade Birigui'),cityIn('Centro, Penápolis'),cityIn('Guararapes SP'),cityIn('Jardim Guararapes'),cityIn('Centro'),cityIn('Araçatuba'),cityStrip('Centro - Birigui'),cityStrip('Birigui')])",
+      r'^\["birigui","birigui","birigui","penapolis","guararapes",null,null,null,"Centro",""\]$')
+teste('CID2', '7.84', 'Entrega em Birigui é localizada em Birigui (não em Araçatuba) e o Waze leva para Birigui', 'index.html',
+      "(async()=>{S.items=[{id:'B1',rua:'Rua Saudades',num:'1639',bai:'Centro - Birigui',cli:'Loja Teste',c:null,drv:null,done:0}];save();q.push('B1');pump();"+W(6000)+
+      "let it=S.items.find(i=>i.id=='B1'),d=it.c?km(it.c,CIDS.birigui.c):-1;it.appr=1;"
+      "return 'cid='+it.cid+' bai='+it.bai+' perto='+(d>=0&&d<3)+' waze='+/Birigui/.test(decodeURIComponent(wz(it)))+' err='+(it.err||'')})()",
+      r'^cid=Birigui bai=Centro perto=true waze=true err=$')
+teste('CID3', '7.84', 'IA: cidade que vem separada (ou "Cidade Birigui" na observação) entra junto do bairro', 'index.html',
+      "JSON.stringify([aiLine({rua:'Rua Saudades',num:'1639',bai:'Centro',cidade:'Birigui',cli:'X'}),aiLine({rua:'Rua Saudades',num:'1639',bai:'Centro',obs:'Cidade Birigui',cli:'X'}),aiLine({rua:'Rua Birigui',num:'10',bai:'Centro',cli:'X'})])",
+      r'Centro - Birigui.*Centro - Birigui.*Rua Birigui, 10, Centro, cliente X"\]$')
+teste('CID4', '7.84', 'Campo Cidade na Nova entrega: "Birigui" localiza em Birigui; em branco fica em Araçatuba', 'index.html',
+      "(async()=>{S.items=[];save();openF();document.querySelector('[data-fm=\"1\"]').click();let f=(r,n,c)=>{$('#rua').value=r;$('#num').value=n;$('#cid').value=c;$('#go').click()};f('Rua Saudades','1639','Birigui');"+W(300)+"f('Rua Floriano Peixoto','250','');"+W(7000)+
+      "let a=S.items.find(i=>i.rua=='Rua Saudades'),b=S.items.find(i=>i.rua=='Rua Floriano Peixoto');return 'a='+a.cid+' perto='+(a.c&&km(a.c,CIDS.birigui.c)<3)+' b='+(b.cid||'Araçatuba')+' bperto='+(b.c&&km(b.c,ORG())<12)+' campo='+JSON.stringify($('#cid').value)})()",
+      r'^a=Birigui perto=true b=Araçatuba bperto=true campo=""$')
+teste('CID5', '7.84', 'Corrigir só este endereço tem o campo Cidade; salvar com Birigui leva a entrega para Birigui', 'index.html',
+      "(async()=>{let o=ORG();S.items=[{id:'E1',rua:'Rua Saudades',num:'1639',bai:'Centro',cli:'Loja',c:o.slice(),drv:0,rd:1,done:0,vf:1}];save();R();IED='E1';IEV={rua:'Rua Saudades',num:'1639',bai:'Centro',cid:'',cli:'Loja'};R();iedMount();"+W(300)+
+      "let has=!!$('#ied_cid');IEV.cid='Birigui';iedSave();"+W(6000)+"let it=S.items.find(i=>i.id=='E1');return 'campo='+has+' cid='+it.cid+' perto='+(it.c&&km(it.c,CIDS.birigui.c)<3)})()",
+      r'^campo=true cid=Birigui perto=true$')
+teste('CID6', '7.84', 'Foto da nota: o leitor pede a cidade à IA e "Cidade: Birigui" vira entrega em Birigui (qualquer cidade com "Cidade:")', 'index.html',
+      "(async()=>{TOK='t';aiImg=async()=>'x';aiCall=async(t)=>{window.__t=t;return{entregas:[{rua:'Rua Saudades',num:'1639',bai:'Centro',cli:'Loja',obs:'Cidade: Birigui'},{rua:'Rua Sete',num:'10',bai:'Centro',cli:'Y',obs:'Cidade: Bilac'},{rua:'Rua Oito',num:'20',bai:'Centro',cli:'Z',obs:''}]}};"
+      "let r=await phAI(new Blob([new Uint8Array(3000)],{type:'image/jpeg'}));let it={bai:'Centro - Cidade: Bilac'};cidDet(it);return /CIDADE/.test(__t)+' | '+r.split('\\n').map(x=>x.split(',')[2]).join(' | ')+' | '+it.cid+'/'+it.bai})()",
+      r'^true \|  Centro - Birigui \|  Centro - Cidade: Bilac \|  Centro \| Bilac/Centro$')
+teste('TX', '7.84', 'Aviso (toast) tem ✕ no canto de cima à direita e fecha na hora', 'index.html?m=1',
+      "(async()=>{toast('Local salvo para um cliente com um nome bem comprido. Da próxima vez o app vai direto.',()=>{});"+W(300)+"let t=document.querySelector('#toast').getBoundingClientRect(),x=document.querySelector('#tx').getBoundingClientRect(),canto=x.right>=t.right-14&&x.top<=t.top+14;"
+      "document.querySelector('#tx').click();"+W(200)+"return 'canto='+canto+' '+getComputedStyle(document.querySelector('#toast')).display})()", r'^canto=true none$')
 teste('FIX', '7.58/7.59', 'Pontos conferidos: Faria Lima 350 e Olegário Ferraz (sem número)', 'index.html',
       "JSON.stringify([!!fixPt('Rua Brigadeiro Faria Lima','350'),!!fixPt('Via Olegario Ferraz',''),!!fixPt('Rua Brigadeiro Faria Lima','351')])",
       r'^\[true,true,false\]$')

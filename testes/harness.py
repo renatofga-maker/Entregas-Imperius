@@ -59,7 +59,8 @@ async def run(url,steps,vw=390,tag=''):
         stq=re.sub(r'\s*\d+\w?$','',qq.split(',')[0]).strip() or 'Rua X'
         mk=lambda st,la,lo,ba:{'type':'Point Address','position':{'lat':la,'lon':lo},'address':{'streetName':st,'municipality':'Araçatuba','countrySubdivision':'SP','neighbourhood':ba,'streetNumber':'1'}}
         lq=qq.lower()
-        if 'belarmino' in lq: R=[mk('Rua Cornélio Pires',-21.1841609,-50.442796,'Ipanema'),mk('Rua Antônio Pires do Rio',-21.1894417,-50.448862,'')]
+        if 'birigui' in lq: R=[{'type':'Point Address','position':{'lat':-21.2893,'lon':-50.3391},'address':{'streetName':stq,'municipality':'Birigui','countrySubdivision':'SP','neighbourhood':'Centro','streetNumber':'1'}},mk(stq,-21.2089,-50.4328,'Centro')]
+        elif 'belarmino' in lq: R=[mk('Rua Cornélio Pires',-21.1841609,-50.442796,'Ipanema'),mk('Rua Antônio Pires do Rio',-21.1894417,-50.448862,'')]
         elif 'treze maia' in lq: R=[mk('Avenida Treze de Maio',-21.1471235,-50.4649639,'Jardim Atlântico'),mk('Avenida Prestes Maia',-21.1868522,-50.4537371,'')]
         else: R=[mk(stq,-21.2089+0.01*math.cos(h_),-50.4328+0.01*math.sin(h_),'Centro')]
         j={'results':R}
