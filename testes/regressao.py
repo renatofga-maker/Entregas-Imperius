@@ -275,6 +275,17 @@ teste('ASKKM', '7.92', 'Ask AI em conversa: a IA recebe os km de hoje e as viage
       "return /KM RODADOS HOJE.*8,4/.test(C[0])+' '+/Viagem 1: fechada/.test(C[0])+' '+/CONVERSA ATÉ AGORA[\\s\\S]*total distance today[\\s\\S]*8,4 km/.test(T[1])+' '+document.querySelectorAll('#askmsgs .bub.me').length})()",
       r'^true true true 2$')
 
+teste('STOPT', '7.93', 'Tempo parado por entrega: chegada pelo GPS perto da parada, saída pelo GPS (app aberto) ou pelo toque no Waze; média no painel e para a IA', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();let A=S.items[0],B=S.items[1],t0=Date.now();"
+      "STFG=1;MYP={la:A.c[0],lo:A.c[1],ac:10,sp:0,ts:t0};stopTrack();A.done=1;A.doneTs=t0+120e3;MYP={la:A.c[0]+.004,lo:A.c[1],ac:10,sp:8,ts:t0+200e3};STPV=t0+190e3;stopTrack();"
+      "STFG=1;MYP={la:B.c[0],lo:B.c[1],ac:10,sp:0,ts:t0+400e3};stopTrack();B.done=1;B.doneTs=t0+500e3;B.arr=t0+400e3;stopDep();B.dep=B.arr+300e3;save();"
+      "let x=stopStats(stopToday());return Math.round(stopDur(A))+' '+(A.arr==t0)+' '+x.n+' '+Math.round(x.avg)+' '+/TEMPO PARADO POR ENTREGA.*4 min 10 s/.test(aiKm())})()",
+      r'^200 true 2 250 true$')
+teste('NAVAHEAD', '7.93', 'Navegação: o tracejado começa no motorista e mostra só o caminho à frente (nada do trecho já passado nem linha reta até o início da rota)', 'index.html',
+      "(()=>{let P=[];for(let k=0;k<=10;k++)P.push([-21.2+k*.001,-50.44]);P.push([-21.19,-50.43]);let M={pts:P},me=[-21.1949,-50.44002],A=navAhead(M,me),first=A[0],behind=A.some(p=>p[0]<-21.1951);"
+      "return A.length+' '+(Math.abs(first[0]+21.1949)<2e-4)+' '+behind+' '+M.pi})()",
+      r'^7 true false 5$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
