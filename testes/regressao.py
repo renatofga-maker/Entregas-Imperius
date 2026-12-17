@@ -231,6 +231,19 @@ teste('ASKMAP', '7.87', 'Ask AI mostra no mapa cada viagem de hoje (fechadas e a
       "let nb=document.querySelectorAll('.asktc [data-tk]').length;document.querySelector('#askq').value='mostre no mapa a viagem 1 do motorista 1';document.querySelector('#askgo').click();"+W(500)+"let t=document.querySelector('#asktm').innerText;return 'viagens='+nb+' '+/Motorista 1 · Viagem 1/.test(t)+' '+/2 de 2 entregues/.test(t)+' '+!!document.querySelector('#askmap')})()",
       r'^viagens=2 true true true$')
 
+teste('TIDY', '7.88', 'Na caixa de Várias entregas, "limpe e deixe só rua, número, bairro e cidade" tira lista numerada, ✓, links, coordenadas e linhas de origem', 'index.html',
+      "(async()=>{openF();"+W(150)+"let ta=document.querySelector('#inp');ta.value='*Entregas de 17/12 — locais no mapa*\\n\\n1. ✓ Loja Teste Ltda — Rua das Flores, 120 (Centro)\\n   📍 salvo à mão (pino / Estou aqui) · https://maps.google.com/?q=-21.245713,-50.435187\\n2. Cli B — Avenida Brasil, 55 (Vila Nova - Birigui)\\n   🧠 memória -21.20000,-50.40000\\n\\nSalvos à mão: 1 de 2';"
+      "let w=TIDYW.test('limpe tudo e deixe só o nome das ruas, números, bairro e cidade')&&!TIDYN.test('limpe tudo e deixe só o nome das ruas, números, bairro e cidade');tidyDo(false);return w+' | '+ta.value.replace(/\\n/g,' / ')})()",
+      r'^true \| Rua das Flores, 120, Centro, Araçatuba / Avenida Brasil, 55, Vila Nova, Birigui$')
+teste('TIDYREG', '7.88', 'A linha limpa "Rua, número, Bairro, Araçatuba" registra com o bairro certo, sem virar outra cidade', 'index.html',
+      "(async()=>{openF();"+W(150)+"try{document.querySelector('[data-fm=\"2\"]').click()}catch(_){}document.querySelector('#inp').value='Rua das Flores, 120, Centro, Araçatuba';document.querySelector('#gob').click();"+W(2500)+"try{document.querySelectorAll('.sheet button,#sh button').forEach(b=>{if(/registrar|confirm|sim/i.test(b.textContent))b.click()})}catch(_){}"+W(1500)+"let i=S.items[0];return i?(i.rua+'|'+i.num+'|'+i.bai+'|'+(i.cid||'')):'nada'})()",
+      r'^Rua das Flores\|120\|Centro\|$')
+teste('DELTRIP', '7.88', 'Zona de cuidado: apagar só UMA viagem (fechada ou em andamento); as outras ficam', 'index.html',
+      "(async()=>{"+MK+"window.sheet=(m,L,cb)=>cb(1);let ak=S.day+'_0_1';S.items=[mk('C',3,{rd:2})];S.trip=[2,1];S.hist=[{day:S.day,drv:0,trip:1,n:2,km:8,ak,ts:Date.now()-36e5}];S.log=[1,2].map(k=>Object.assign(mk('H'+k,k,{done:1,doneTs:Date.now()}),{day:S.day,ak}));save();setTab('mais');R();tstR();"+W(200)+
+      "let nb=document.querySelectorAll('[data-a=deltrip]').length;document.querySelector('[data-a=deltrip][data-c=\"1\"]').click();"+W(200)+"let a='h='+S.hist.length+' log='+S.log.length+' items='+S.items.length;"
+      "document.querySelector('[data-a=deltrip][data-c=\"0\"]').click();"+W(200)+"return 'botoes='+nb+' '+a+' depois='+S.items.length})()",
+      r'^botoes=2 h=0 log=0 items=1 depois=0$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
