@@ -256,6 +256,16 @@ teste('VLANG', '7.89', 'Botão 🇧🇷 PT / 🇬🇧 EN ao lado do 🎤 troca o
       "(async()=>{openF();"+W(150)+"try{document.querySelector('[data-fm=\"2\"]').click()}catch(_){}"+W(100)+"let b=document.querySelector('#vbox .clang');b.click();let a=VLANG+' '+localStorage.eVlang+' '+b.textContent;b.click();return a+' | '+VLANG})()",
       r'^en-US en-US 🇬🇧 EN \| pt-BR$')
 
+teste('BOXAI', '7.90', 'Caixa de Várias entregas: pedido que a correção linha a linha não entende vai para a IA geral (português ou inglês) e a lista volta refeita, com Desfazer', 'index.html',
+      "(async()=>{TOK='t';openF();"+W(150)+"let ta=document.querySelector('#inp');ta.value='Rua Um 10, Centro; Rua Dois 20, Vila Nova';let asked=[];"
+      "window.aiCall=async(t,m,c)=>{asked.push(m);if(m=='corrigir')return{acoes:[],resumo:'Nenhuma ação reconhecida'};return{resposta:'LISTA:\\n1. Rua Um, 10, Centro, Araçatuba\\n2. Rua Dois, 20, Vila Nova, Araçatuba'}};"
+      "await vFix('please put each address on its own line');return asked.join(',')+' | '+ta.value.replace(/\\n/g,' / ')})()",
+      r'^corrigir,pergunta \| Rua Um, 10, Centro, Araçatuba / Rua Dois, 20, Vila Nova, Araçatuba$')
+teste('BOXASK', '7.90', 'Pergunta falada com a caixa vazia ("how many deliveries today?") vai para o Ask AI e não vira endereço; a IA recebe as instruções de idioma', 'index.html',
+      "(async()=>{TOK='t';let got='';window.aiCall=async(t,m,c)=>{got=m+' '+/idioma em que a pergunta/.test(c);return{resposta:'You have 3 deliveries today.'}};openF();"+W(150)+"vl=1;vtxt='how many deliveries do we have today';vint='';vfin();"+W(800)+
+      "return got+' | '+document.querySelector('#inp').value.length+' | '+/3 deliveries/.test((document.querySelector('#askr')||{}).innerText||'')})()",
+      r'^pergunta true \| 0 \| true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
