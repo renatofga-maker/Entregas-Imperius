@@ -333,6 +333,10 @@ teste('DCFIT', '8.01', 'Cartão do motorista sem barra de cima (sem ✕ e sem "P
       "(async()=>{"+MK+"S.items=[mk('A',1,{bai:'Saudade'}),mk('B',2),mk('C',3)];S.trip=[1,1];S.out=[1,0];save();setTab('rotas');R();"+W(300)+"dcOpen();"+W(400)+"let b=document.querySelector('#dcb'),h=getComputedStyle(document.querySelector('#dcp .dch')).display,fit=document.querySelector('#nextc').getBoundingClientRect().bottom<=innerHeight-80;window.__h=Math.round(document.querySelector('#nextc').getBoundingClientRect().bottom);document.querySelector('#dcp .dgrab').click();"+W(100)+"return h+' '+fit+' '+document.body.classList.contains('dco')+' '+__h})()",
       r'^none true false \d+$', vh=693, vw=320)
 
+teste('URGTAP', '8.02', 'Motorista toca numa entrega da lista e aparece "★ Urgente: entregar agora"; tocando, ela vira a próxima parada (rota refeita)', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[1,2,3,4,5].map(k=>mk('P'+k,k));S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(600)+"let last=st(0).rt.slice(-1)[0];let row=[...document.querySelectorAll('#cols .it')].find(e=>e.dataset.id==last.id);row.click();"+W(200)+"let u=document.querySelector('#cols .urgr');if(!u)return 'sem botão';let t1=u.firstChild.textContent.trim();u.click();"+W(2500)+"return t1+' | '+(st(0).rt[0].id==last.id?'virou a próxima':'primeira='+st(0).rt[0].id)})()",
+      r'^★ Urgente: entregar agora \| virou a próxima$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
