@@ -5,13 +5,23 @@ from playwright.async_api import async_playwright
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.path.join(HERE,'..')+'/'
-stub=open(os.path.join(HERE,'leaflet-stub.js')).read()
-SHOTS=os.environ.get('SHOTS','/tmp')
+stub=open(os.path.join(HERE,'leaflet-stub.js'),encoding='utf-8').read()
+import tempfile,shutil
+SHOTS=os.environ.get('SHOTS',tempfile.gettempdir())
+# Chrome: variável CHROME, senão procura no Linux, Windows e Mac (antes era só /usr/bin/google-chrome)
+def _chrome():
+  for c in [os.environ.get('CHROME'),'/usr/bin/google-chrome',shutil.which('google-chrome'),shutil.which('chrome'),
+            r'C:\Program Files\Google\Chrome\Application\chrome.exe',r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+            os.path.expandvars(r'%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe'),
+            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']:
+    if c and os.path.isfile(c): return c
+  return None
+CHROME=_chrome()
 ORG=None
 AIQ=[]
 async def run(url,steps,vw=390,tag=''):
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
     ctx=await b.new_context(viewport={'width':vw,'height':int(__import__('os').environ.get('VH') or 0) or (800 if vw>1000 else 844)},accept_downloads=True)
     pg=await ctx.new_page()
     errs=[]

@@ -3,7 +3,7 @@
 Cada teste protege uma correção já feita. Rodar ANTES de publicar qualquer versão:
     python3 testes/regressao.py
 Se algum der FALHOU, não publicar: a mudança nova quebrou algo que já funcionava.
-Precisa: Python 3, Playwright e Google Chrome (/usr/bin/google-chrome).
+Precisa: Python 3, Playwright e Google Chrome (acha sozinho no Linux, Windows e Mac; ou defina a variável CHROME).
 """
 import asyncio, re, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +17,7 @@ W = lambda ms: f"await new Promise(r=>setTimeout(r,{ms}));"
 # entregas de teste perto da loja
 MK = ("let o=ORG(),mk=(id,k,x)=>Object.assign({id,rua:'Rua '+id,num:'1'+k,cli:'Cli '+id,"
       "c:[o[0]+.004*k,o[1]+.003*(k%3)],drv:0,rd:1,type:'r',done:0,vf:1},x||{});")
-LINHAS12 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'linhas12.txt')).read()
+LINHAS12 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'linhas12.txt'), encoding='utf-8').read()
 
 # ---------- versão e atualização ----------
 teste('VER', '7.52', 'VER do app = V do sw.js (senão o aviso de atualização não funciona)', 'index.html',
@@ -337,6 +337,20 @@ teste('URGTAP', '8.02', 'Motorista toca numa entrega da lista e aparece "★ Urg
       "(async()=>{"+MK+"S.items=[1,2,3,4,5].map(k=>mk('P'+k,k));S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(600)+"let last=st(0).rt.slice(-1)[0];let row=[...document.querySelectorAll('#cols .it')].find(e=>e.dataset.id==last.id);row.click();"+W(200)+"let u=document.querySelector('#cols .urgr');if(!u)return 'sem botão';let t1=u.firstChild.textContent.trim();u.click();"+W(2500)+"return t1+' | '+(st(0).rt[0].id==last.id?'virou a próxima':'primeira='+st(0).rt[0].id)})()",
       r'^★ Urgente: entregar agora \| virou a próxima$')
 
+# ---------- auditoria 2026-12-17 ----------
+teste('LIMPM', '8.03', 'Horário "até 3" na lista = 15:00 (horário comercial), não 3 da manhã; "até 12h" continua 12:00', 'index.html',
+      "(async()=>{S.items=[];save();openF();let ta=$('#inp');ta.value='Rua Tupi, 627, Centro, cliente Joao até 3\\nRua Aguapeí, 420, Centro, cliente Maria até 12h';"
+      "for(let k=0;k<3&&!S.items.length;k++){gob0();"+W(300)+"}return S.items.map(i=>i.lim).join(',')})()", r'^900,720$')
+teste('GOBVAZ', '8.03', 'Registrar todas com a caixa vazia não diz "Registradas" nem pula para o mapa', 'index.html',
+      "(async()=>{S.items=[];save();openF();$('#inp').value='';$('#tmsg').textContent='';gob0();"+W(300)+"return /Registradas/.test($('#tmsg').textContent)?'falso sucesso':'ok'})()", r'^ok$')
+teste('TRIPMAP', '8.03', 'Ask AI › Viagens no mapa: o mapa da viagem desenha (antes dava erro: TP/ti não existiam fora do initMap)', 'index.html',
+      "(async()=>{"+MK+"let E=[];let d0=dErr;window.dErr=(w,e)=>{E.push(w+': '+e)};dErr=window.dErr;S.items=[mk('A',1,{done:1,doneTs:Date.now()}),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();"
+      "if(!$('#asktm')){let b=document.createElement('div');b.id='asktm';document.body.appendChild(b)}let T=tripsDay();if(!T.length)return 'sem viagem';tripMap(0);"+W(200)+"dErr=d0;"
+      "return E.length?E.join(' | '):($('#askmap')?'ok':'sem mapa')})()", r'^ok$')
+
+teste('BAKOK', '8.03', 'Importar backup: recusa arquivo que não é backup do app (ex.: cópia do Firebase) e aceita o "Baixar backup completo"', 'index.html',
+      "[okBak({}),okBak([]),okBak({gc:{},cli:{}}),okBak({items:[],day:'x'}),okBak(JSON.parse(JSON.stringify(S)))].join(',')", r'^false,false,false,false,true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
@@ -354,4 +368,6 @@ async def main():
     print(f"\n{len([t for t in T if not so or t['cod'] in so])-falhou} ok, {falhou} falharam")
     sys.exit(1 if falhou else 0)
 
+if hasattr(sys.stdout,'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 asyncio.run(main())
