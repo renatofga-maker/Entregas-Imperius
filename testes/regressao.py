@@ -375,6 +375,11 @@ teste('NALOJA', '8.04', 'Com viagem já feita mostra "Dia em andamento"; "Voltan
 teste('FECHADA', '8.04', 'Ruas fechadas do TomTom aparecem no mapa (só categoria 8)', 'index.html',
       "(()=>{let n=[],pl=L.polyline;L.polyline=(p,o)=>{n.push(p[0].join());return pl(p,o)};let g=t=>({geometry:{type:'LineString',coordinates:[[-50.44,-21.2],[-50.45,-21.21]]},properties:{iconCategory:t,from:'A',to:'B'}});closDraw([g(8),g(6)]);L.polyline=pl;return n.length+' '+n[0]})()", r'^2 -21\.2,-50\.44$')
 
+teste('MAPMAX', '8.05', 'Viagens no mapa: botão Tela cheia leva o mapa para cima de tudo e o botão Fechar (ou Esc) devolve ao lugar', 'index.html',
+      "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[1,2].map(t=>({day:D,drv:0,trip:t,ak:'h'+t,ts:Date.now(),km:5}));S.log=[1,2].flatMap(t=>[1,2].map(k=>({...mk('T'+t+k,k),day:D,done:1,doneTs:k,ak:'h'+t})));askOpen();askTrips();document.querySelector('.asktc [data-tk=\"0\"]').click();"+W(300)+
+      "let m=()=>document.querySelector('.askmap'),a=m().parentNode.id;document.querySelector('.amx').click();"+W(200)+"let f=m().classList.contains('full')&&m().parentNode==document.body&&document.querySelector('.amx').textContent.includes('Fechar')&&getComputedStyle(m()).position=='fixed';document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));"+W(200)+
+      "let b=!m().classList.contains('full')&&m().parentNode.id==a;document.querySelector('.askj').click();"+W(300)+"document.querySelector('.amx').click();"+W(100)+"let c=m().classList.contains('full');document.querySelector('.amx').click();return f+' '+b+' '+c+' '+!m().classList.contains('full')})()", r'^true true true true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0

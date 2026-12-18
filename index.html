@@ -960,6 +960,11 @@ body.dco #dcp{display:flex}body.dco{overflow:hidden}
 .urgr.on{border-color:rgba(148,163,184,.6)!important;background:rgba(148,163,184,.1)!important;color:#e2e8f0!important}.urgr.on small{color:#cbd5e1}
 
 /* v8.04 */
+.amx{position:absolute;right:10px;bottom:10px;z-index:1000;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(15,23,42,.9);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.askmap.full{position:fixed!important;inset:0;z-index:99999;height:100vh!important;height:100dvh!important;margin:0;border-radius:0;contain:none}
+.askmap.full .amx{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto}
+.askmap.full .leaflet-top{top:calc(env(safe-area-inset-top,0px) + 8px)}
+.amlg{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:1000;max-width:calc(100% - 20px);padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.92);color:#fff;font-size:13px;display:flex;flex-direction:column;gap:4px}.amlg small{color:#cbd5e1}
 .clo{width:24px;height:24px;border-radius:50%;background:linear-gradient(#fff,#fff) center/14px 5px no-repeat #dc2626;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:rotate(var(--mr,0deg))}
 #navb.arr{right:66px;flex-wrap:wrap;gap:8px 10px;padding:10px}
 #navb.arr .nvi{width:40px;height:40px;font-size:24px}
@@ -1047,7 +1052,7 @@ body #mapclip.nav .ovb{top:calc(env(safe-area-inset-top,0px) + 234px)!important}
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="FzseR18MGIONvf4gvAp0BN1Wlh1TPDDT"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="AIzaSyAuGoIbJRJYMDq3KN93dKUbVQjWvGM8aZE",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="8.04";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="8.05";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1876,25 +1881,32 @@ function askMic(go){if(ASKREC||(!ASKR&&vAuto())){askMicAI(go);return}let R0=wind
 /* v7.87: Ask AI — VIAGENS NO MAPA: cada viagem de hoje (Motorista · Viagem 1, 2, 3…) com o trajeto loja → paradas → loja */
 function tripsDay(D){D=D||S.day;let T=[];DRV().forEach(d=>{S.hist.filter(h=>h.day==D&&h.drv==d).sort((a,b)=>a.trip-b.trip).forEach(h=>{let dn=S.log.filter(l=>l.ak==h.ak).sort((a,b)=>(a.doneTs||0)-(b.doneTs||0)),ne=neOf(d,h);T.push({d,trip:h.trip,closed:1,ts:h.ts,km:h.km,L:dn.concat(ne)})});
  let rt=D==S.day?st(d,1).rt:[];if(rt.length)T.push({d,trip:S.trip[d],closed:0,L:rt})});return T}
-var ASKM=null,ASKD=null,ASKJ=null;
+var ASKM=null,ASKD=null,ASKJ=null,ASKB=null,AMXP=null;
+/* v8.05: botão "Tela cheia" no mapa das viagens (o mapa vai para o corpo da página, cobre a tela toda e volta ao lugar ao tocar de novo) */
+function amxOff(){let e=document.querySelector(".askmap.full");if(!e)return;e.classList.remove("full");let g=e.querySelector(".amlg");if(g)g.remove();if(AMXP&&AMXP.parentNode)AMXP.replaceWith(e);else e.remove();AMXP=null;let b=e.querySelector(".amx");if(b)b.textContent="⛶ Tela cheia";amxFit()}
+function amxFit(){setTimeout(()=>{try{ASKM.invalidateSize();if(ASKB)ASKM.fitBounds(ASKB,{padding:[24,24]})}catch(_){}},60)}
+document.addEventListener("click",e=>{let b=e.target.closest&&e.target.closest(".amx");if(!b)return;e.preventDefault();e.stopPropagation();let m=b.closest(".askmap");if(m.classList.contains("full")){amxOff();return}
+ let lg=document.createElement("div");lg.className="amlg";lg.innerHTML=(document.querySelector("#asktm .tmh")||{innerHTML:""}).innerHTML+(document.querySelector("#asktm .tmg")?'<div class="tmg">'+document.querySelector("#asktm .tmg").innerHTML+"</div>":"");
+ AMXP=document.createElement("span");m.before(AMXP);document.body.appendChild(m);m.classList.add("full");if(lg.innerHTML)m.appendChild(lg);b.textContent="✕ Fechar";amxFit()},true);
+document.addEventListener("keydown",e=>{if(e.key=="Escape")amxOff()});
 /* v8.04: JUNTAR VIAGENS — várias viagens do mesmo dia, uma por cima da outra, cada uma com a sua cor, para ver quantas vezes passamos na mesma região */
 const TMC=["#2563eb","#ea580c","#9333ea","#0d9488","#db2777","#ca8a04","#475569","#dc2626"];
-function tripJoin(){let T=tripsDay(ASKD),box=$("#asktm");if(!box)return;document.querySelectorAll(".asktc [data-tk]").forEach(b=>{let k=+b.dataset.tk,o=ASKJ.has(k);b.classList.toggle("on",o);b.style.borderColor=o?TMC[k%8]:"";b.style.background=o?TMC[k%8]+"40":""});
+function tripJoin(){amxOff();let T=tripsDay(ASKD),box=$("#asktm");if(!box)return;document.querySelectorAll(".asktc [data-tk]").forEach(b=>{let k=+b.dataset.tk,o=ASKJ.has(k);b.classList.toggle("on",o);b.style.borderColor=o?TMC[k%8]:"";b.style.background=o?TMC[k%8]+"40":""});
  let J=T.map((t,k)=>({t,k,L:t.L.map((i,n)=>({i,n:n+1})).filter(x=>x.i.c)})).filter(x=>ASKJ.has(x.k));if(ASKM){try{ASKM.remove()}catch(_){}ASKM=null}
  if(!J.length){box.innerHTML='<p class="mu">Toque nas viagens que você quer juntar.</p>';return}
  let A=J.flatMap(x=>x.L.map(y=>({k:x.k,c:y.i.c}))),rp=A.filter(a=>A.some(b=>b.k!=a.k&&km(a.c,b.c)/1.3<=.5)).length,kmT=J.reduce((a,x)=>a+(+x.t.km||0),0);
- box.innerHTML=`<div class="tmh"><b>${J.length} viage${J.length>1?"ns juntas":"m"}</b><small>${A.length} paradas${kmT?" · ≈"+kmT.toFixed(1).replace(".",",")+" km":""}</small>${J.length>1?`<small class="tmr">🔁 <b>${rp}</b> de ${A.length} paradas ficaram a até 500 m de uma parada de outra viagem</small>`:""}</div><div id="askmap" class="askmap big" role="img" aria-label="Mapa das viagens juntas"></div><div class="tmg">${J.map(x=>`<span><i style="background:${TMC[x.k%8]}"></i>Mot. ${x.t.d+1} · Viagem ${x.t.trip} · ${x.L.length} paradas</span>`).join("")}</div>`;
+ box.innerHTML=`<div class="tmh"><b>${J.length} viage${J.length>1?"ns juntas":"m"}</b><small>${A.length} paradas${kmT?" · ≈"+kmT.toFixed(1).replace(".",",")+" km":""}</small>${J.length>1?`<small class="tmr">🔁 <b>${rp}</b> de ${A.length} paradas ficaram a até 500 m de uma parada de outra viagem</small>`:""}</div><div id="askmap" class="askmap big" role="img" aria-label="Mapa das viagens juntas"><button type="button" class="amx">⛶ Tela cheia</button></div><div class="tmg">${J.map(x=>`<span><i style="background:${TMC[x.k%8]}"></i>Mot. ${x.t.d+1} · Viagem ${x.t.trip} · ${x.L.length} paradas</span>`).join("")}</div>`;
  try{let o=ORG(),W=window.L,P=[o];ASKM=W.map("askmap",{zoomControl:true,attributionControl:false});W.tileLayer(window.MTU||"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19}).addTo(ASKM);
   J.forEach(x=>{let c=TMC[x.k%8],Q=[o].concat(x.L.map(y=>y.i.c),[o]);P=P.concat(Q);W.polyline(Q,{color:c,weight:4,opacity:.75,dashArray:x.t.closed?null:"8 6"}).addTo(ASKM);x.L.forEach(y=>W.marker(y.i.c,{icon:W.divIcon({className:"",html:`<div class="tmk" style="background:${c}">${y.n}</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(ASKM))});
   W.marker(o,{icon:W.divIcon({className:"",html:'<div class="tmk shop">🏪</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(ASKM);
-  ASKM.fitBounds(P,{padding:[24,24]});setTimeout(()=>{try{ASKM&&ASKM.invalidateSize();ASKM&&ASKM.fitBounds(P,{padding:[24,24]})}catch(_){}},350);setTimeout(()=>{try{box.scrollIntoView({block:"start",behavior:"smooth"})}catch(_){}},80)}catch(e){dErr("mapa das viagens juntas",e)}}
-function tripMap(k){let T=tripsDay(ASKD),t=T[k],box=$("#asktm");if(!t||!box)return;document.querySelectorAll(".asktc [data-tk]").forEach(b=>b.classList.toggle("on",+b.dataset.tk==k));
- let L=t.L.filter(i=>i.c),nd=t.L.filter(i=>i.done).length;box.innerHTML=`<div class="tmh"><b>Motorista ${t.d+1} · Viagem ${t.trip}</b><small>${t.closed?"fechada "+hhmm(t.ts):"em andamento"} · ${nd} de ${t.L.length} entregue${t.L.length==1?"":"s"}${t.km?" · ≈"+String((+t.km).toFixed(1)).replace(".",",")+" km":""}</small></div><div id="askmap" class="askmap" role="img" aria-label="Mapa da viagem"></div><ol class="tml">${t.L.map((i,n)=>`<li class="${i.done?"ok":i.ne?"ne":""}"><b>${n+1}</b><span>${esc(i.cli||i.rua)}<small>${esc(i.rua)}${i.num?", "+esc(i.num):""}${i.done&&i.doneTs?" · "+hhmm(i.doneTs):i.ne?" · não entregue":" · falta"}</small></span></li>`).join("")}</ol>`;
+  ASKM.fitBounds(ASKB=P,{padding:[24,24]});setTimeout(()=>{try{ASKM&&ASKM.invalidateSize();ASKM&&ASKM.fitBounds(ASKB=P,{padding:[24,24]})}catch(_){}},350);setTimeout(()=>{try{box.scrollIntoView({block:"start",behavior:"smooth"})}catch(_){}},80)}catch(e){dErr("mapa das viagens juntas",e)}}
+function tripMap(k){amxOff();let T=tripsDay(ASKD),t=T[k],box=$("#asktm");if(!t||!box)return;document.querySelectorAll(".asktc [data-tk]").forEach(b=>b.classList.toggle("on",+b.dataset.tk==k));
+ let L=t.L.filter(i=>i.c),nd=t.L.filter(i=>i.done).length;box.innerHTML=`<div class="tmh"><b>Motorista ${t.d+1} · Viagem ${t.trip}</b><small>${t.closed?"fechada "+hhmm(t.ts):"em andamento"} · ${nd} de ${t.L.length} entregue${t.L.length==1?"":"s"}${t.km?" · ≈"+String((+t.km).toFixed(1)).replace(".",",")+" km":""}</small></div><div id="askmap" class="askmap" role="img" aria-label="Mapa da viagem"><button type="button" class="amx">⛶ Tela cheia</button></div><ol class="tml">${t.L.map((i,n)=>`<li class="${i.done?"ok":i.ne?"ne":""}"><b>${n+1}</b><span>${esc(i.cli||i.rua)}<small>${esc(i.rua)}${i.num?", "+esc(i.num):""}${i.done&&i.doneTs?" · "+hhmm(i.doneTs):i.ne?" · não entregue":" · falta"}</small></span></li>`).join("")}</ol>`;
  try{if(ASKM){ASKM.remove();ASKM=null}let o=ORG();ASKM=window.L.map("askmap",{zoomControl:true,attributionControl:false});window.L.tileLayer(window.MTU||"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19}).addTo(ASKM);
   let P=[o].concat(L.map(i=>i.c)).concat([o]);window.L.polyline(P,{color:COL[t.d]||"#3b82f6",weight:4,opacity:.85,dashArray:t.closed?null:"8 6"}).addTo(ASKM);
   window.L.marker(o,{icon:window.L.divIcon({className:"",html:'<div class="tmk shop">🏪</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(ASKM);
   L.forEach((i,n)=>{let c=i.done?"ok":i.ne?"ne":"";window.L.marker(i.c,{icon:window.L.divIcon({className:"",html:`<div class="tmk ${c}">${t.L.indexOf(i)+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(ASKM)});
-  ASKM.fitBounds(P,{padding:[24,24]});setTimeout(()=>{try{ASKM&&ASKM.invalidateSize();ASKM&&ASKM.fitBounds(P,{padding:[24,24]})}catch(_){}},350)}catch(e){dErr("mapa da viagem",e)}}
+  ASKM.fitBounds(ASKB=P,{padding:[24,24]});setTimeout(()=>{try{ASKM&&ASKM.invalidateSize();ASKM&&ASKM.fitBounds(ASKB=P,{padding:[24,24]})}catch(_){}},350)}catch(e){dErr("mapa da viagem",e)}}
 /* v7.92: Ask AI como conversa (igual ao Claude): mensagens em balões, caixa de texto fixa embaixo; 🎤 escreve na caixa, ■ para (dá para corrigir), ➤ envia — também enquanto grava */
 var ASKH=[],ASKSEND=0;
 function askB(kind,html){let m=$("#askmsgs");if(!m)return null;let d=document.createElement("div");d.className="bub "+kind;d.innerHTML=html;m.appendChild(d);setTimeout(()=>{let o=$("#rpb")||$("#rpp");if(o)o.scrollTop=o.scrollHeight},30);return d}
