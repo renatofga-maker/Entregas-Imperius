@@ -387,6 +387,9 @@ teste('MAPEXP', '8.06', 'Mapa em tela cheia: escolher o dia e várias viagens (d
 teste('MAPRUA', '8.06', 'Mapa em tela cheia: a linha de cada viagem segue as ruas (rota TomTom loja → paradas na ordem feita → loja), não retas', 'index.html',
       "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[{day:D,drv:0,trip:1,ak:'h1',ts:Date.now(),km:5}];S.log=[1,2,3].map(k=>({...mk('T'+k,k),day:D,done:1,doneTs:k,ak:'h1'}));askOpen();askTrips();document.querySelector('.asktc [data-tk=\\\"0\\\"]').click();"+W(300)+"window.__PL.length=0;document.querySelector('.amx').click();"+W(1500)+"let n=window.__PL.filter(x=>x.p.length>6).length;return n>0?'ruas':'retas '+window.__PL.map(x=>x.p.length).join()})()", r'^ruas$')
 
+teste('MAPLINHA', '8.07', 'Escolha as viagens: cada viagem ocupa uma linha só (nome e paradas lado a lado)', 'index.html',
+      "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[1,2].map(t=>({day:D,drv:0,trip:t,ak:'h'+t,ts:Date.now(),km:5}));S.log=[1,2].flatMap(t=>[1,2].map(k=>({...mk('T'+t+k,k),day:D,done:1,doneTs:k,ak:'h'+t})));askOpen();askTrips();document.querySelector('.asktc [data-tk=\"0\"]').click();"+W(300)+"document.querySelector('.amx').click();"+W(600)+"let b=[...document.querySelectorAll('.amc [data-am=t]')];return String(b.length>=2&&b.every(x=>x.getBoundingClientRect().height<46&&x.scrollWidth<=x.clientWidth+1))})()", r'^true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
