@@ -390,6 +390,9 @@ teste('MAPRUA', '8.06', 'Mapa em tela cheia: a linha de cada viagem segue as rua
 teste('MAPLINHA', '8.07', 'Escolha as viagens: cada viagem ocupa uma linha só (nome e paradas lado a lado)', 'index.html',
       "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[1,2].map(t=>({day:D,drv:0,trip:t,ak:'h'+t,ts:Date.now(),km:5}));S.log=[1,2].flatMap(t=>[1,2].map(k=>({...mk('T'+t+k,k),day:D,done:1,doneTs:k,ak:'h'+t})));askOpen();askTrips();document.querySelector('.asktc [data-tk=\"0\"]').click();"+W(300)+"document.querySelector('.amx').click();"+W(600)+"let b=[...document.querySelectorAll('.amc [data-am=t]')];return String(b.length>=2&&b.every(x=>x.getBoundingClientRect().height<46&&x.scrollWidth<=x.clientWidth+1))})()", r'^true$')
 
+teste('MAPZOOM', '8.08', 'Os 3 mapas das viagens (no card, juntas e tela cheia) dão zoom em passos de 1/4 de nível (≈1,2× por toque em +)', 'index.html',
+      "(()=>{let t=[...document.scripts].map(x=>x.textContent).join('\\n');let a=t.split('ASKM=').filter(x=>/^(window\\.)?(L|W)\\.map\\(/.test(x));return a.length+' '+a.filter(x=>/zoomSnap:\\.25,zoomDelta:\\.25/.test(x.slice(0,200))).length})()", r'^3 3$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
