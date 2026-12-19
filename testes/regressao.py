@@ -409,6 +409,13 @@ teste('IACALC', '8.12', 'IA pede um cálculo (CALCULAR: {...}), o app faz a cont
 teste('IADIA', '8.12', 'IA entende o dia da pergunta (ontem, data)', 'index.html',
       "(()=>{let y=new Date();y.setDate(y.getDate()-1);let iso=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');return [aiDay('quantos km ontem?')==iso,aiDay('km yesterday')==iso,aiDay('hoje')==S.day].join(' ')})()", r'^true true true$')
 
+teste('FORMFS', '8.13', 'Botão + abre a Nova entrega em tela cheia e tudo cabe sem rolar até Registrar entrega (iPhone 320×693)', 'index.html',
+      "(async()=>{openF();"+W(600)+"let f=document.querySelector('#fsheet .fsc'),g=document.querySelector('#go').getBoundingClientRect(),r=f.getBoundingClientRect();return [Math.round(r.top)==0&&Math.round(r.height)==innerHeight,g.bottom<=innerHeight,f.scrollHeight<=f.clientHeight+1].join(' ')})()", r'^true true true$', vw=320, vh=693)
+teste('PGSIZE', '8.13', 'Campo Pagamento (Assinar) com a mesma largura do campo de cima', 'index.html',
+      "(async()=>{openF();"+W(500)+"let a=document.querySelector('#pg').getBoundingClientRect(),b=document.querySelector('#lim').getBoundingClientRect(),c=document.querySelector('#bai').getBoundingClientRect();return [Math.abs(a.width-b.width)<2,Math.abs(a.width-c.width)<2,Math.abs(a.left-b.left)<2].join(' ')})()", r'^true true true$', vw=320, vh=693)
+teste('AIINS', '8.13', 'Pedido escrito na caixa (limpe/deixe só rua e CEP) é reconhecido como pedido e não como endereço; CEP pede busca nos Correios', 'index.html',
+      "[AIINS.test('limpe a lista e deixe só a rua e o CEP'),AIINS.test('give me only street and number'),AIINS.test('Rua Paraguai, 306'),AICEPW.test('only street and CEP'),aiAddr('Rua Teste, 306, Centro, Birigui, cliente Fulano').cid].join(' ')", r'^true true false true Birigui$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
