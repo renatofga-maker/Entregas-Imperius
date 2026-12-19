@@ -423,6 +423,9 @@ teste('ROTAS', '8.14', 'Depois de registrar várias entregas, o app vai para a a
 teste('HERE', '8.14', 'Longe da loja, a cidade vazia vira a cidade onde o celular está', 'index.html',
       "(()=>{let o=HERE;hereSet({c:[-22.9,-47.06],n:'Campinas',k:'campinas',uf:'SP',cc:'BR',ts:Date.now()});let r=hereCid()+' '+document.querySelector('#cid').placeholder;hereSet(o);return r})()", r'^Campinas Campinas$')
 
+teste('IDIOMA', '8.15', 'Idioma do app: em inglês os textos principais trocam (tradutor), em português nada muda', 'index.html',
+      "[i18t('Registrar entrega'),i18t('Motorista 1 · Viagem 2'),i18t('Amanhã — dom 20/12'),i18t('Rua Hoje 12'),LANG,!!document.querySelector('.langsw [data-lang=en]')].join('|')", r'^Add delivery\|Driver 1 · Trip 2\|Tomorrow — Sun 20/12\|\|pt\|true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
