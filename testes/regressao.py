@@ -399,6 +399,16 @@ teste('MARCA', '8.09', 'Marca Entrega Certeira: título, logo e nome no topo, co
 teste('MAPAUTO', '8.11', 'Perguntar à IA › Viagens no mapa: tocar numa viagem abre o mapa direto em tela cheia', 'index.html',
       "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[{day:D,drv:0,trip:1,ak:'h1',ts:Date.now(),km:5}];S.log=[1,2,3].map(k=>({...mk('T'+k,k),day:D,done:1,doneTs:k,ak:'h1'}));askOpen();askTrips();window.__AUTOFS=1;document.querySelector('.asktc [data-tk=\\\"0\\\"]').click();"+W(500)+"return String(!!document.querySelector('.askmap.full'))})()", r'^true$')
 
+teste('IAROTA', '8.12', 'Ask AI: o app calcula os km das viagens e as mesmas entregas numa viagem só (melhor ordem), e a viagem única nunca é maior', 'index.html',
+      "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[];S.log=[1,2,3,4,5,6].map(k=>({...mk('R'+k,k),day:D,done:1,doneTs:k,trip:k<4?1:2,ak:'h'+(k<4?1:2)}));"
+      "let t=await aiRoutes(D,0),m=t.match(/TOTAL ([\\d,]+) km/),u=t.match(/VIAGEM SÓ[^:]*: ([\\d,]+) km/),f=v=>+v.replace(',','.');return (m&&u&&f(u[1])<=f(m[1])&&/2 viagens/.test(t)&&/Ordem da viagem única: 1\\./.test(t))?'ok':t.slice(0,300)})()", r'^ok$')
+teste('IACALC', '8.12', 'IA pede um cálculo (CALCULAR: {...}), o app faz a conta e pergunta de novo com o resultado', 'index.html',
+      "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[];S.log=[1,2,3].map(k=>({...mk('C'+k,k),day:D,done:1,doneTs:k,trip:1,ak:'c1'}));let n=0,last='',oc=window.aiCall;"
+      "window.aiCall=async(t)=>{n++;last=t;return n==1?{resposta:'CALCULAR: {\"dia\":null,\"motorista\":1,\"viagens\":null,\"enderecos\":null}'}:{resposta:'pronto'}};"
+      "try{let d=await aiSmart('pergunta','ctx');return n+' '+d.resposta+' '+/RESULTADO DO CÁLCULO[\\s\\S]*Motorista 1/.test(last)}finally{window.aiCall=oc}})()", r'^2 pronto true$')
+teste('IADIA', '8.12', 'IA entende o dia da pergunta (ontem, data)', 'index.html',
+      "(()=>{let y=new Date();y.setDate(y.getDate()-1);let iso=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');return [aiDay('quantos km ontem?')==iso,aiDay('km yesterday')==iso,aiDay('hoje')==S.day].join(' ')})()", r'^true true true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
