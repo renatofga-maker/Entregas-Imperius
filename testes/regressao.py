@@ -416,6 +416,13 @@ teste('PGSIZE', '8.13', 'Campo Pagamento (Assinar) com a mesma largura do campo 
 teste('AIINS', '8.13', 'Pedido escrito na caixa (limpe/deixe só rua e CEP) é reconhecido como pedido e não como endereço; CEP pede busca nos Correios', 'index.html',
       "[AIINS.test('limpe a lista e deixe só a rua e o CEP'),AIINS.test('give me only street and number'),AIINS.test('Rua Paraguai, 306'),AICEPW.test('only street and CEP'),aiAddr('Rua Teste, 306, Centro, Birigui, cliente Fulano').cid].join(' ')", r'^true true false true Birigui$')
 
+teste('HOJEASK', '8.14', 'Tela Hoje tem o botão Ask AI (abre a mesma conversa do Mais) e o texto novo do botão', 'index.html',
+      "(async()=>{setTab('hoje');"+W(300)+"let b=document.querySelector('[data-a=askopen]');if(!b)return 'sem botão';b.click();"+W(300)+"return [!!document.querySelector('#askmsgs'),/Faça qualquer análise/.test(b.textContent)].join(' ')})()", r'^true true$')
+teste('ROTAS', '8.14', 'Depois de registrar várias entregas, o app vai para a aba Rotas (não para o Mapa)', 'index.html',
+      "(()=>{let t=[...document.scripts].map(x=>x.textContent).join('\\n');return /Registradas\\. Montando as rotas…/.test(t)&&/setTab\\(\"rotas\"\\);scrollTo\\(0,0\\);toast\\(\"Registradas/.test(t)?'ok':'não'})()", r'^ok$')
+teste('HERE', '8.14', 'Longe da loja, a cidade vazia vira a cidade onde o celular está', 'index.html',
+      "(()=>{let o=HERE;hereSet({c:[-22.9,-47.06],n:'Campinas',k:'campinas',uf:'SP',cc:'BR',ts:Date.now()});let r=hereCid()+' '+document.querySelector('#cid').placeholder;hereSet(o);return r})()", r'^Campinas Campinas$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
