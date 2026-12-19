@@ -393,6 +393,9 @@ teste('MAPLINHA', '8.07', 'Escolha as viagens: cada viagem ocupa uma linha só (
 teste('MAPZOOM', '8.08', 'Os 3 mapas das viagens (no card, juntas e tela cheia) dão zoom em passos de 1/4 de nível (≈1,2× por toque em +)', 'index.html',
       "(()=>{let t=[...document.scripts].map(x=>x.textContent).join('\\n');let a=t.split('ASKM=').filter(x=>/^(window\\.)?(L|W)\\.map\\(/.test(x));return a.length+' '+a.filter(x=>/zoomSnap:\\.25,zoomDelta:\\.25/.test(x.slice(0,200))).length})()", r'^3 3$')
 
+teste('MARCA', '8.09', 'Marca Entrega Certeira: título, logo e nome no topo, cor do fundo #0B1026 e o topo cabe em 320 px sem sair da tela', 'index.html',
+      "(async()=>{"+W(300)+"let w=document.querySelector('header .brand .wm'),l=document.querySelector('header .logo img'),bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toUpperCase(),h=document.querySelector('header.ab');return [document.title,!!(w&&w.complete&&w.naturalWidth),!!(l&&l.complete&&l.naturalWidth),bg,h.scrollWidth<=h.clientWidth+1].join('|')})()", r'^Entrega Certeira\|true\|true\|#0B1026\|true$', vw=320)
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
