@@ -396,6 +396,9 @@ teste('MAPZOOM', '8.08', 'Os 3 mapas das viagens (no card, juntas e tela cheia) 
 teste('MARCA', '8.09', 'Marca Entrega Certeira: título, logo e nome no topo, cor do fundo #0B1026 e o topo cabe em 320 px sem sair da tela', 'index.html',
       "(async()=>{"+W(300)+"let w=document.querySelector('header .brand .wm'),l=document.querySelector('header .logo img'),bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toUpperCase(),h=document.querySelector('header.ab');return [document.title,!!(w&&w.complete&&w.naturalWidth),!!(l&&l.complete&&l.naturalWidth),bg,h.scrollWidth<=h.clientWidth+1].join('|')})()", r'^Entrega Certeira\|true\|true\|#0B1026\|true$', vw=320)
 
+teste('MAPAUTO', '8.11', 'Perguntar à IA › Viagens no mapa: tocar numa viagem abre o mapa direto em tela cheia', 'index.html',
+      "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[{day:D,drv:0,trip:1,ak:'h1',ts:Date.now(),km:5}];S.log=[1,2,3].map(k=>({...mk('T'+k,k),day:D,done:1,doneTs:k,ak:'h1'}));askOpen();askTrips();window.__AUTOFS=1;document.querySelector('.asktc [data-tk=\\\"0\\\"]').click();"+W(500)+"return String(!!document.querySelector('.askmap.full'))})()", r'^true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
