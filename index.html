@@ -1122,7 +1122,7 @@ document.addEventListener("click",e=>{let b=e.target.closest&&e.target.closest("
 let DB_URL="https://roteador-entregas-imperius-default-rtdb.firebaseio.com";DB_URL=DB_URL.trim().replace(/\/+$/,"");
 const TOMTOM_KEY="FzseR18MGIONvf4gvAp0BN1Wlh1TPDDT"; // opcional: chave gratuita do TomTom melhora muito a busca de endereços
 const FB_KEY="AIzaSyAuGoIbJRJYMDq3KN93dKUbVQjWvGM8aZE",FB_EMAIL="entregas@imperios.app"; // FB_KEY = chave Web do Firebase (ativa o PIN)
-const VER="8.15";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
+const VER="8.16";try{window.Sentry&&Sentry.setTag&&Sentry.setTag("versao",VER)}catch(_){};
 const DG={err:(()=>{try{return JSON.parse(localStorage.eDiag||"[]")}catch(e){return[]}})(),gq:0,gf:0,rq:0,rf:0,oq:0,of:0,push:0,pull:0,pf:0,gps:"desligado",gpsTs:0,gpsAcc:0,gpsErr:""};
 function dErr(w,e){try{if(window.Sentry&&Sentry.captureException&&!/rede|network|fetch|offline|sync|erro no app/i.test(String(w))){let x=e instanceof Error?e:new Error(String(w)+": "+(e&&(e.message||e.status)||e));Sentry.captureException(x,{tags:{onde:String(w).slice(0,40)}})}}catch(_){}let m=e==null?"?":typeof e=="object"?(e.message||e.status||JSON.stringify(e)):String(e);DG.err.push({t:Date.now(),w,m:String(m).slice(0,200)});DG.err=DG.err.slice(-30);try{localStorage.eDiag=JSON.stringify(DG.err)}catch(_){}}
 addEventListener("error",e=>dErr("erro no app",(e.message||"")+(e.lineno?" (linha "+e.lineno+")":"")));addEventListener("unhandledrejection",e=>dErr("erro no app",e.reason));
@@ -1384,7 +1384,8 @@ let o=ORG(),ang=i=>{let v=xy(i.c,o);return Math.atan2(v[1],v[0])},sw=A=>{if(A.le
 seq=sw(L.filter(i=>i.pri)).concat(L.filter(i=>!i.pri&&i.lim!=null).sort((a,b)=>a.lim-b.lim),sw(L.filter(i=>!i.pri&&i.lim==null))),k=Math.ceil(seq.length/cap),sz=Math.ceil(seq.length/k);seq.forEach((i,x)=>{i.rd=base+Math.floor(x/sz)})})}
 /* regra fixa: Motorista 1 = Centro; Motorista 2 = Bairros */
 /* equilíbrio: se o Motorista 2 ficar muito mais carregado, as entregas de bairro mais próximas do centro passam para o Motorista 1 */
-function bal(){if(NDV()<2||DMd!=null)return;QK=1;try{bal2()}finally{QK=0}}
+/* v8.16: "Atualizar e otimizar" e marcar urgente só reordenam a rota — não passam entregas de um motorista para o outro (antes 8 paradas viravam 5) */
+var NOBAL=0;function bal(){if(NDV()<2||DMd!=null||NOBAL)return;QK=1;try{bal2()}finally{QK=0}}
 /* v7.10: DIVISÃO JUSTA entre os 2 motoristas. Uma regra só, para não brigar uma com a outra:
    nota = hora em que o ÚLTIMO motorista volta (o dia acaba quando os dois voltam) + 0,3 × tempo somado dos dois.
    Testa passar cada parada para o outro e trocar pares; fica com a mudança que mais baixa a nota, e repete até não melhorar.
@@ -2340,7 +2341,7 @@ async function reopt(ds,pre){if(REOB)return;ds=(ds||DS()).filter(d=>S.items.some
  let gps={};if(!pre&&DMd==null)ds.forEach(d=>{let p=POS[d];if(p&&p.la&&Date.now()-p.ts<6e5&&km([p.la,p.lo],ORG())>.3){S.from=S.from||[];S.from[d]={la:+p.la,lo:+p.lo,ts:Date.now(),t:S.trip[d],day:S.day};S.items.filter(i=>i.drv==d&&cur(i)&&!i.done).forEach(i=>delete i.sq);gps[d]=1}else gps[d]=p&&p.la&&Date.now()-p.ts<6e5?2:0});
  REOB=1;reoBtn();
  try{ds.forEach(d=>{RCOL=[];try{st(d);st(d,0,1)}finally{var ks=RCOL;RCOL=null}ks.forEach(k=>{delete RO[k];RVW.delete(k)})});TC.clear();roSave();
-  optAll();save();R();let t0=Date.now();
+  NOBAL=1;try{optAll()}finally{NOBAL=0}save();R();let t0=Date.now();
   while(Date.now()-t0<60000){await sl(800);if(!ds.some(d=>{try{let v=vInfo(d);return v&&v.wait}catch(e){return 0}}))break}
  }catch(e){dErr("otimizar de novo",e)}
  REOB=0;try{localStorage.eReoSig=reoSig()}catch(_){}R();reoBtn();

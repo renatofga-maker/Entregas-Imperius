@@ -426,6 +426,9 @@ teste('HERE', '8.14', 'Longe da loja, a cidade vazia vira a cidade onde o celula
 teste('IDIOMA', '8.15', 'Idioma do app: em inglês os textos principais trocam (tradutor), em português nada muda', 'index.html',
       "[i18t('Registrar entrega'),i18t('Motorista 1 · Viagem 2'),i18t('Amanhã — dom 20/12'),i18t('Rua Hoje 12'),LANG,!!document.querySelector('.langsw [data-lang=en]')].join('|')", r'^Add delivery\|Driver 1 · Trip 2\|Tomorrow — Sun 20/12\|\|pt\|true$')
 
+teste('NOMOVE', '8.16', 'Otimizar a rota / marcar urgente só reordena: as 8 paradas do Motorista 1 continuam com ele (antes viravam 5 e 3 iam para o Motorista 2)', 'index.html',
+      "(async()=>{"+MK+"S.day=today();let r=[];for(const pri of [false,true]){S.items=[1,2,3,4,5,6,7,8].map(k=>mk('A'+k,k,{c:[o[0]+(k%2?.012:-.012)*(k/3)+.002*k,o[1]+.01*(k%4)-.015],pri:pri&&k<=3}));S.out=[false,false];S.trip=[1,1];S.hist=[];S.log=[];reopt([0]);"+W(1500)+"r.push(S.items.filter(i=>i.drv==0&&cur(i)).length)}return r.join()})()", r'^8,8$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
