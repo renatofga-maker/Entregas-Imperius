@@ -393,6 +393,12 @@ teste('MAPLINHA', '8.07', 'Escolha as viagens: cada viagem ocupa uma linha só (
 teste('MAPZOOM', '8.08', 'Os 3 mapas das viagens (no card, juntas e tela cheia) dão zoom em passos de 1/4 de nível (≈1,2× por toque em +)', 'index.html',
       "(()=>{let t=[...document.scripts].map(x=>x.textContent).join('\\n');let a=t.split('ASKM=').filter(x=>/^(window\\.)?(L|W)\\.map\\(/.test(x));return a.length+' '+a.filter(x=>/zoomSnap:\\.25,zoomDelta:\\.25/.test(x.slice(0,200))).length})()", r'^3 3$')
 
+teste('SMARTNAME', '8.09', 'Nome SmartDelivery com slogan no topo (PT e EN), botão PT/EN troca o idioma dos textos fixos e a escolha fica guardada; cabe em 320 px', 'index.html',
+      "(async()=>{let g=()=>document.getElementById('tag').textContent,b=document.getElementById('lgsw'),a=document.querySelector('.brand').textContent+'|'+g()+'|'+b.textContent;b.click();"+W(300)+"let c=g()+'|'+b.textContent+'|'+localStorage.eLang+'|'+document.documentElement.lang+'|'+(document.body.innerText.includes('Routes')||document.body.innerText.includes('Today'));b.click();"+W(300)+"let h=document.querySelector('header.ab').getBoundingClientRect();return a+'#'+c+'#'+g()+'|'+(document.documentElement.scrollWidth<=innerWidth)+'|'+(h.right<=innerWidth+1)})()", r'^SmartDelivery\|clientes contentes, donos sorridentes\|PT#where clients are pleased and owners are eased\|EN\|en\|en\|true#clientes contentes, donos sorridentes\|true\|true$')
+
+teste('AIUMA', '8.09', 'IA recebe a comparação "uma viagem só": km rodados, estimativa de uma viagem única e economia', 'index.html',
+      "(()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[1,2].map(t=>({day:D,drv:0,trip:t,ak:'h'+t,ts:Date.now(),km:9}));S.log=[1,2].flatMap(t=>[1,2,3].map(k=>({...mk('T'+t+k,k),day:D,done:1,doneTs:k,ak:'h'+t})));return aiOne()})()", r'^COMPARAÇÃO COM UMA VIAGEM SÓ[\s\S]*6 paradas, rodados 18,0 km; uma viagem só \(estimativa\) ≈ [\d,]+ km → (economizaria|gastaria)')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
