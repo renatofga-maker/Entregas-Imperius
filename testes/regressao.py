@@ -418,8 +418,8 @@ teste('AIINS', '8.13', 'Pedido escrito na caixa (limpe/deixe só rua e CEP) é r
 
 teste('HOJEASK', '8.14', 'Tela Hoje tem o botão Ask AI (abre a mesma conversa do Mais) e o texto novo do botão', 'index.html',
       "(async()=>{setTab('hoje');"+W(300)+"let b=document.querySelector('[data-a=askopen]');if(!b)return 'sem botão';b.click();"+W(300)+"return [!!document.querySelector('#askmsgs'),/Faça qualquer análise/.test(b.textContent)].join(' ')})()", r'^true true$')
-teste('ROTAS', '8.14', 'Depois de registrar várias entregas, o app vai para a aba Rotas (não para o Mapa)', 'index.html',
-      "(()=>{let t=[...document.scripts].map(x=>x.textContent).join('\\n');return /Registradas\\. Montando as rotas…/.test(t)&&/setTab\\(\"rotas\"\\);scrollTo\\(0,0\\);toast\\(\"Registradas/.test(t)?'ok':'não'})()", r'^ok$')
+teste('ROTAS', '8.17', 'Depois de registrar várias entregas, o app abre o Mapa em tela cheia (decisão do Renato; volta ao 8.00)', 'index.html',
+      "(()=>{let t=[...document.scripts].map(x=>x.textContent).join('\\n');return /Registradas\\. Montando as rotas…/.test(t)&&/SHFS=1;setTab\\(\"map\"\\);scrollTo\\(0,0\\);toast\\(\"Registradas/.test(t)?'ok':'não'})()", r'^ok$')
 teste('HERE', '8.14', 'Longe da loja, a cidade vazia vira a cidade onde o celular está', 'index.html',
       "(()=>{let o=HERE;hereSet({c:[-22.9,-47.06],n:'Campinas',k:'campinas',uf:'SP',cc:'BR',ts:Date.now()});let r=hereCid()+' '+document.querySelector('#cid').placeholder;hereSet(o);return r})()", r'^Campinas Campinas$')
 
