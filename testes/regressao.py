@@ -393,11 +393,38 @@ teste('MAPLINHA', '8.07', 'Escolha as viagens: cada viagem ocupa uma linha só (
 teste('MAPZOOM', '8.08', 'Os 3 mapas das viagens (no card, juntas e tela cheia) dão zoom em passos de 1/4 de nível (≈1,2× por toque em +)', 'index.html',
       "(()=>{let t=[...document.scripts].map(x=>x.textContent).join('\\n');let a=t.split('ASKM=').filter(x=>/^(window\\.)?(L|W)\\.map\\(/.test(x));return a.length+' '+a.filter(x=>/zoomSnap:\\.25,zoomDelta:\\.25/.test(x.slice(0,200))).length})()", r'^3 3$')
 
-teste('SMARTNAME', '8.09', 'Nome SmartDelivery com slogan no topo (PT e EN), botão PT/EN troca o idioma dos textos fixos e a escolha fica guardada; cabe em 320 px', 'index.html',
-      "(async()=>{let g=()=>document.getElementById('tag').textContent,b=document.getElementById('lgsw'),a=document.querySelector('.brand').textContent+'|'+g()+'|'+b.textContent;b.click();"+W(300)+"let c=g()+'|'+b.textContent+'|'+localStorage.eLang+'|'+document.documentElement.lang+'|'+(document.body.innerText.includes('Routes')||document.body.innerText.includes('Today'));b.click();"+W(300)+"let h=document.querySelector('header.ab').getBoundingClientRect();return a+'#'+c+'#'+g()+'|'+(document.documentElement.scrollWidth<=innerWidth)+'|'+(h.right<=innerWidth+1)})()", r'^SmartDelivery\|clientes contentes, donos sorridentes\|PT#where clients are pleased and owners are eased\|EN\|en\|en\|true#clientes contentes, donos sorridentes\|true\|true$')
+teste('MARCA', '8.09', 'Marca Entrega Certeira: título, logo e nome no topo, cor do fundo #0B1026 e o topo cabe em 320 px sem sair da tela', 'index.html',
+      "(async()=>{"+W(300)+"let w=document.querySelector('header .brand .wm'),l=document.querySelector('header .logo img'),bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toUpperCase(),h=document.querySelector('header.ab');return [document.title,!!(w&&w.complete&&w.naturalWidth),!!(l&&l.complete&&l.naturalWidth),bg,h.scrollWidth<=h.clientWidth+1].join('|')})()", r'^Entrega Certeira\|true\|true\|#0B1026\|true$', vw=320)
 
-teste('AIUMA', '8.09', 'IA recebe a comparação "uma viagem só": km rodados, estimativa de uma viagem única e economia', 'index.html',
-      "(()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[1,2].map(t=>({day:D,drv:0,trip:t,ak:'h'+t,ts:Date.now(),km:9}));S.log=[1,2].flatMap(t=>[1,2,3].map(k=>({...mk('T'+t+k,k),day:D,done:1,doneTs:k,ak:'h'+t})));return aiOne()})()", r'^COMPARAÇÃO COM UMA VIAGEM SÓ[\s\S]*6 paradas, rodados 18,0 km; uma viagem só \(estimativa\) ≈ [\d,]+ km → (economizaria|gastaria)')
+teste('MAPAUTO', '8.11', 'Perguntar à IA › Viagens no mapa: tocar numa viagem abre o mapa direto em tela cheia', 'index.html',
+      "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[{day:D,drv:0,trip:1,ak:'h1',ts:Date.now(),km:5}];S.log=[1,2,3].map(k=>({...mk('T'+k,k),day:D,done:1,doneTs:k,ak:'h1'}));askOpen();askTrips();window.__AUTOFS=1;document.querySelector('.asktc [data-tk=\\\"0\\\"]').click();"+W(500)+"return String(!!document.querySelector('.askmap.full'))})()", r'^true$')
+
+teste('IAROTA', '8.12', 'Ask AI: o app calcula os km das viagens e as mesmas entregas numa viagem só (melhor ordem), e a viagem única nunca é maior', 'index.html',
+      "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[];S.log=[1,2,3,4,5,6].map(k=>({...mk('R'+k,k),day:D,done:1,doneTs:k,trip:k<4?1:2,ak:'h'+(k<4?1:2)}));"
+      "let t=await aiRoutes(D,0),m=t.match(/TOTAL ([\\d,]+) km/),u=t.match(/VIAGEM SÓ[^:]*: ([\\d,]+) km/),f=v=>+v.replace(',','.');return (m&&u&&f(u[1])<=f(m[1])&&/2 viagens/.test(t)&&/Ordem da viagem única: 1\\./.test(t))?'ok':t.slice(0,300)})()", r'^ok$')
+teste('IACALC', '8.12', 'IA pede um cálculo (CALCULAR: {...}), o app faz a conta e pergunta de novo com o resultado', 'index.html',
+      "(async()=>{"+MK+"let D=today();S.day=D;S.items=[];S.hist=[];S.log=[1,2,3].map(k=>({...mk('C'+k,k),day:D,done:1,doneTs:k,trip:1,ak:'c1'}));let n=0,last='',oc=window.aiCall;"
+      "window.aiCall=async(t)=>{n++;last=t;return n==1?{resposta:'CALCULAR: {\"dia\":null,\"motorista\":1,\"viagens\":null,\"enderecos\":null}'}:{resposta:'pronto'}};"
+      "try{let d=await aiSmart('pergunta','ctx');return n+' '+d.resposta+' '+/RESULTADO DO CÁLCULO[\\s\\S]*Motorista 1/.test(last)}finally{window.aiCall=oc}})()", r'^2 pronto true$')
+teste('IADIA', '8.12', 'IA entende o dia da pergunta (ontem, data)', 'index.html',
+      "(()=>{let y=new Date();y.setDate(y.getDate()-1);let iso=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');return [aiDay('quantos km ontem?')==iso,aiDay('km yesterday')==iso,aiDay('hoje')==S.day].join(' ')})()", r'^true true true$')
+
+teste('FORMFS', '8.13', 'Botão + abre a Nova entrega em tela cheia e tudo cabe sem rolar até Registrar entrega (iPhone 320×693)', 'index.html',
+      "(async()=>{openF();"+W(600)+"let f=document.querySelector('#fsheet .fsc'),g=document.querySelector('#go').getBoundingClientRect(),r=f.getBoundingClientRect();return [Math.round(r.top)==0&&Math.round(r.height)==innerHeight,g.bottom<=innerHeight,f.scrollHeight<=f.clientHeight+1].join(' ')})()", r'^true true true$', vw=320, vh=693)
+teste('PGSIZE', '8.13', 'Campo Pagamento (Assinar) com a mesma largura do campo de cima', 'index.html',
+      "(async()=>{openF();"+W(500)+"let a=document.querySelector('#pg').getBoundingClientRect(),b=document.querySelector('#lim').getBoundingClientRect(),c=document.querySelector('#bai').getBoundingClientRect();return [Math.abs(a.width-b.width)<2,Math.abs(a.width-c.width)<2,Math.abs(a.left-b.left)<2].join(' ')})()", r'^true true true$', vw=320, vh=693)
+teste('AIINS', '8.13', 'Pedido escrito na caixa (limpe/deixe só rua e CEP) é reconhecido como pedido e não como endereço; CEP pede busca nos Correios', 'index.html',
+      "[AIINS.test('limpe a lista e deixe só a rua e o CEP'),AIINS.test('give me only street and number'),AIINS.test('Rua Paraguai, 306'),AICEPW.test('only street and CEP'),aiAddr('Rua Teste, 306, Centro, Birigui, cliente Fulano').cid].join(' ')", r'^true true false true Birigui$')
+
+teste('HOJEASK', '8.14', 'Tela Hoje tem o botão Ask AI (abre a mesma conversa do Mais) e o texto novo do botão', 'index.html',
+      "(async()=>{setTab('hoje');"+W(300)+"let b=document.querySelector('[data-a=askopen]');if(!b)return 'sem botão';b.click();"+W(300)+"return [!!document.querySelector('#askmsgs'),/Faça qualquer análise/.test(b.textContent)].join(' ')})()", r'^true true$')
+teste('ROTAS', '8.14', 'Depois de registrar várias entregas, o app vai para a aba Rotas (não para o Mapa)', 'index.html',
+      "(()=>{let t=[...document.scripts].map(x=>x.textContent).join('\\n');return /Registradas\\. Montando as rotas…/.test(t)&&/setTab\\(\"rotas\"\\);scrollTo\\(0,0\\);toast\\(\"Registradas/.test(t)?'ok':'não'})()", r'^ok$')
+teste('HERE', '8.14', 'Longe da loja, a cidade vazia vira a cidade onde o celular está', 'index.html',
+      "(()=>{let o=HERE;hereSet({c:[-22.9,-47.06],n:'Campinas',k:'campinas',uf:'SP',cc:'BR',ts:Date.now()});let r=hereCid()+' '+document.querySelector('#cid').placeholder;hereSet(o);return r})()", r'^Campinas Campinas$')
+
+teste('IDIOMA', '8.15', 'Idioma do app: em inglês os textos principais trocam (tradutor), em português nada muda', 'index.html',
+      "[i18t('Registrar entrega'),i18t('Motorista 1 · Viagem 2'),i18t('Amanhã — dom 20/12'),i18t('Rua Hoje 12'),LANG,!!document.querySelector('.langsw [data-lang=en]')].join('|')", r'^Add delivery\|Driver 1 · Trip 2\|Tomorrow — Sun 20/12\|\|pt\|true$')
 
 async def main():
     so = sys.argv[1:]

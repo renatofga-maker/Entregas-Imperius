@@ -6,8 +6,8 @@
   "minimal-ui"
  ],
  "orientation": "portrait",
- "background_color": "#070b18",
- "theme_color": "#070b18",
+ "background_color": "#0B1026",
+ "theme_color": "#0B1026",
  "scope": "./",
  "icons": [
   {
@@ -31,7 +31,7 @@
  ],
  "id": "./?m=3",
  "start_url": "./?m=3",
- "name": "Motorista 3 · Imperius",
+ "name": "Motorista 3 · Entrega Certeira",
  "short_name": "Motorista 3",
  "description": "Entregas do motorista"
 }
