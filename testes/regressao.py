@@ -429,6 +429,9 @@ teste('IDIOMA', '8.15', 'Idioma do app: em inglês os textos principais trocam (
 teste('NOMOVE', '8.16', 'Otimizar a rota / marcar urgente só reordena: as 8 paradas do Motorista 1 continuam com ele (antes viravam 5 e 3 iam para o Motorista 2)', 'index.html',
       "(async()=>{"+MK+"S.day=today();let r=[];for(const pri of [false,true]){S.items=[1,2,3,4,5,6,7,8].map(k=>mk('A'+k,k,{c:[o[0]+(k%2?.012:-.012)*(k/3)+.002*k,o[1]+.01*(k%4)-.015],pri:pri&&k<=3}));S.out=[false,false];S.trip=[1,1];S.hist=[];S.log=[];reopt([0]);"+W(1500)+"r.push(S.items.filter(i=>i.drv==0&&cur(i)).length)}return r.join()})()", r'^8,8$')
 
+teste('NAVREST', '8.18', 'Navegação: km/min de baixo diminuem chegando perto; rua, número e cliente inteiros; faixas coladas no topo e no fim da tela (320 px)', 'index.html?m=1',
+      "(async()=>{"+MK+"S.items=[mk('A',5,{rua:'Rua Professor Ademar Rodrigues de Aguiar',num:'1234',cli:'Cliente de Nome Bem Comprido Ltda'})];S.trip=[1,1];S.out=[true,false];save();setTab('map');MYP={la:o[0],lo:o[1],ac:5,sp:9,hd:0,ts:Date.now()};MEF=1;fsSet(1);navOn();drawMe();"+W(900)+"let x=meNext(),m=[o[0]+(x.c[0]-o[0])*.8,o[1]+(x.c[1]-o[1])*.8];MEL={id:x.id,pts:[o,x.c],km:4,min:8,ins:[],from:o,ts:Date.now(),st0:''};let g=()=>document.querySelector('#mebar small').textContent,meio=p=>{MYP={...MYP,la:p[0],lo:p[1],ts:Date.now()};meUI();return parseFloat(g().split('·')[1])*(g().split('·')[1].includes('km')?1000:1)};let a=meio(o),b=meio(m),e=document.querySelector('#mebar'),r=e.getBoundingClientRect(),n=document.querySelector('#navb'),t=e.textContent;return [a>b,t.includes('Aguiar, 1234'),t.includes('Ltda'),Math.abs(innerHeight-r.bottom)<2,r.left<1,!n||n.getBoundingClientRect().top<2,document.documentElement.scrollWidth<=innerWidth].join()})()", r'^true,true,true,true,true,true,true$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
