@@ -77,7 +77,7 @@ teste('TOPO', '8.00', 'Depois de Entregue, o cartão (janela própria) continua 
 teste('AQUI', '7.66', '📍 Estou aqui salva o GPS do cliente (memória de todos + agenda) e recusa GPS impreciso', 'index.html?m=1',
       "(async()=>{"+MK+"S.items=[mk('A',1,{cli:'Cliente Teste'}),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(400)+
       "navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-21.19,longitude:-50.46,accuracy:300}});MYP=null;hereSave(S.items[0]);"+W(200)+
-      "let ruim=JSON.stringify(S.items[0].c);navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-21.188,longitude:-50.4692,accuracy:12}});hereSave(S.items[0]);"+W(300)+
+      "let ruim=JSON.stringify(S.items[0].c);navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-21.188,longitude:-50.4692,accuracy:12}});S.items[0].c=[-21.1885,-50.4692];hereSave(S.items[0]);"+W(300)+
       "let i=S.items[0],g=GC[GCK(i.rua,i.num,i.bai)];return 'impreciso_nao_mudou='+(ruim!='[-21.19,-50.46]')+' c='+i.c+' manual='+(g&&g[5])+' agenda='+!!CL[norm('Cliente Teste')]})()",
       r'^impreciso_nao_mudou=true c=-21.188,-50.4692 manual=1 agenda=true$')
 
@@ -169,10 +169,10 @@ teste('VOLTOU', '7.70', 'De volta na loja: aviso piscando "Voltou?"; Sim fecha a
       "let on=document.querySelector('#outg').classList.contains('on')&&/Você está na loja/.test(document.querySelector('#outg').textContent);document.querySelector('#outgo').click();"+W(400)+"return 'aviso='+on+' out='+S.out[0]+' trip='+S.trip[0]})()",
       r'^aviso=true out=false trip=2$')
 teste('ENTLOC', '7.70', 'Entregue → opção "Assinado + confirmar o local" marca entregue e salva o GPS do cliente', 'index.html?m=1',
-      "(async()=>{"+MK+"S.items=[mk('A',1,{pg:'ass',cli:'Cliente A'}),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(400)+
-      "navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-21.2001,longitude:-50.4401,accuracy:10}});MYP=null;let ops='';window.sheet=(t,o,cb)=>{ops=o.map(x=>x.l).join('|');cb(2)};"
+      "(async()=>{"+MK+"S.items=[mk('A',1,{pg:'ass',cli:'Cliente A',c:[-21.2003,-50.4401]}),mk('B',2)];S.trip=[1,1];S.out=[true,false];save();setTab('rotas');R();"+W(400)+
+      "navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:-21.2001,longitude:-50.4401,accuracy:10}});MYP=null;let ops='',nq=0;window.sheet=(t,o,cb)=>{nq++;ops=o.map(x=>x.l).join('|');cb(2)};"
       "let a=S.items[0];let b=document.createElement('button');b.dataset.a='done';b.dataset.id=a.id;document.body.appendChild(b);b.click();b.remove();"+W(500)+
-      "return 'opcao='+/confirmar o local/.test(ops)+' feito='+a.done+' local='+a.c+' '+a.src})()", r'^opcao=true feito=1 local=-21.2001,-50.4401 pino manual$')
+      "return 'opcao='+/confirmar o local/.test(ops)+' feito='+a.done+' local='+a.c+' '+a.src+' perguntas='+nq})()", r'^opcao=true feito=1 local=-21.2001,-50.4401 pino manual perguntas=1$')
 teste('DRVTXT', '7.70', 'Texto do motorista: "Quando voltar à loja" (não o texto da loja) e sem aviso técnico do IBGE', 'index.html?m=1',
       "(async()=>{"+MK+"S.items=[mk('A',1),mk('B',2)];S.trip=[1,1];S.out=[true,false];S.ots=[Date.now(),0];save();setTab('rotas');R();"+W(500)+
       "let t=document.body.innerText;return 'motorista='+/Quando voltar à loja/.test(t)+' loja='+/Quando ele chegar/.test(t)+' ibge='+/fora do cadastro/.test(t)})()",
@@ -653,6 +653,14 @@ teste('FOTOAUTO', '8.47', 'Fotos da galeria são lidas sozinhas, sem tocar em Le
       "(async()=>{let z=[],rd=[],rel=null,w=ms=>new Promise(r=>setTimeout(r,ms)),q=x=>document.querySelector(x),n0=S.items.length,pick=(id,k)=>{let d=new DataTransfer();for(let i=0;i<k;i++)d.items.add(new File([new Uint8Array(9)],'f'+i+'.jpg',{type:'image/jpeg'}));q(id).files=d.files;q(id).dispatchEvent(new Event('change',{bubbles:true}))};phRead=async f=>{rd.push(f.length);await new Promise(r=>rel=r)};q('#inp').value='';"
       "pick('#phf',4);await w(400);z.push(rd.join()=='4',PHQ.length==0,q('#fsheet').classList.contains('on'),!q('[data-phgo]'));pick('#phf',2);await w(400);z.push(rd.join()=='4',PHQ.length==2);rel();await w(100);z.push(rd.join()=='4,2');rel();await w(50);"
       "pick('#phc',1);await w(400);z.push(rd.join()=='4,2',PHQ.length==1,!!q('[data-phgo]'));q('[data-phgo]').click();await w(50);z.push(rd.join()=='4,2,1');rel();await w(50);pick('#phc',1);await w(300);pick('#phf',2);await w(400);z.push(rd.join()=='4,2,1,3');rel();z.push(S.items.length==n0);return z.map(Number).join('')})()", r'^1{13}$', vw=320, vh=693)
+
+teste('PINOLONGE', '8.48', 'Estou aqui longe do endereço (mais de 300 m) pergunta antes de salvar; oferece a entrega mais perto; cancelar não muda nada; na porta salva direto; não atropela outra pergunta aberta', 'index.html?m=1',
+      "(async()=>{"+MK+"let z=[],w=ms=>new Promise(r=>setTimeout(r,ms)),q=x=>document.querySelector(x),on=()=>q('#sheet').classList.contains('on'),P=[o[0]+.004,o[1]],at=c=>{MYP=null;navigator.geolocation.getCurrentPosition=f=>f({coords:{latitude:c[0],longitude:c[1],accuracy:9}})},man=i=>{let g=GC[GCK(i.rua,i.num,i.bai)];return g&&g[5]?g[0].toFixed(4):''};"
+      "S.day=today();S.trip=[1,1];S.out=[Date.now(),false];S.items=[mk('A',1,{c:[o[0]+.04,o[1]]}),mk('B',2,{c:[o[0]+.0045,o[1]]}),mk('C',3,{c:[o[0]+.02,o[1]]})];save();R();let [a,b]=S.items,a0=a.c.join();at(P);"
+      "hereSave(a);await w(50);z.push(on(),/^Você está a 4\\.0 km de Rua A/.test(q('#shT').textContent),q('#shB').textContent.includes('Rua B'),a.c.join()==a0,man(a)=='');q('#shX').click();await w(50);z.push(!on(),a.c.join()==a0,man(a)=='');"
+      "hereSave(a);await w(50);q('#shB [data-sh=\"0\"]').click();await w(50);z.push(a.c.join()==a0,man(a)=='',man(b)==P[0].toFixed(4),b.c.join()==P.join(),!on());"
+      "hereSave(a);await w(50);q('#shB [data-sh=\"1\"]').click();await w(50);z.push(man(a)==P[0].toFixed(4));at([P[0]+.001,P[1]]);hereSave(a);await w(50);z.push(!on(),man(a)==(P[0]+.001).toFixed(4));at([P[0]+.02,P[1]]);sheet('Recebeu?',[{l:'x',v:1}],()=>{});hereSave(a);await w(100);z.push(q('#shT').textContent=='Recebeu?');q('#shX').click();await w(600);z.push(on(),/Rua A/.test(q('#shT').textContent));q('#shX').click();"
+      "z.push(i18t('Você está a 4.0 km de Rua A, 1. Salvar o local aqui mesmo assim?')=='You are 4.0 km from Rua A, 1. Save the place here anyway?',document.documentElement.scrollWidth<=320);return z.map(Number).join('')})()", r'^1{21}$', vw=320, vh=693)
 
 async def main():
     so = [a for a in sys.argv[1:] if not a.startswith('--parte=')]
