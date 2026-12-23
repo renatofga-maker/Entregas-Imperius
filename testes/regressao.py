@@ -561,6 +561,9 @@ teste('PINOFIXO', '8.36', 'Pino posto à mão nunca muda: vale sem o bairro, com
 teste('CEPRUA', '8.36', 'CEP no lugar da rua vira rua e bairro (campo Rua e caixa Várias entregas); CEP desconhecido e número comum ficam como estão', 'index.html',
       "(async()=>{await ibLoad();await corLoad();openF();let e=$('#rua');e.value='16015-240';e.dispatchEvent(new Event('input'));let z=[e.value=='Rua Silva Jardim',$('#bai').value=='Jardim Sumaré',cepTxt('16015-240, 466, cliente Teste')=='Rua Silva Jardim, 466, Jardim Sumaré, cliente Teste',cepTxt('CEP 16015240 nº 466 #pix 30')=='Rua Silva Jardim, 466, Jardim Sumaré, #pix 30',cepTxt('99999-999, 10')=='99999-999, 10',cepTxt('Rua Silva Jardim, 466')=='Rua Silva Jardim, 466'];return z.map(Number).join('')})()", r'^1{6}$')
 
+teste('CORLISTA', '8.37', 'Lista dos Correios: completa, sem número de casa no nome, nome genérico repetido fica de fora, e toda rua do IBGE continua achada', 'index.html',
+      "(async()=>{await ibLoad();await corLoad();let bad=IB.filter(x=>x.k&&!(ibStreet(x.n)||[]).some(y=>y.k==x.k)).length;return [COR.L.length>=420,Object.keys(COR.Z).length>=2600,!Object.values(COR.Z).some(z=>/[a-zà-ú]{3,} (Km )?\\d+$/i.test(z.n)&&!/^(Rua|Travessa|Estrada|Avenida) \\d+$/.test(z.n)),!corFind('Rua D',1),!!corFind('Rua Adolfo Lutz',1),bad==0].map(Number).join('')})()", r'^1{6}$')
+
 async def main():
     so = [a for a in sys.argv[1:] if not a.startswith('--parte=')]
     # --parte=1/4 roda só um quarto dos testes: assim dá para rodar as partes ao mesmo tempo
