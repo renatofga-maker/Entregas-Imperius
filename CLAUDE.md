@@ -33,7 +33,7 @@ Reply in the language of his last message.
 - Tests are public: no real client names or addresses in them.
 - Live data is read-only for testing (override `save`/`push` first).
 - Layout must fit 320×693 without overflow.
-- Backup to Renato's PC (C:\Speed Delivery App\Backup do app; before Renato renames it: C:\Smart Deliveries App\Backup do app) only every 3 days, not on every push.
+- Backup to Renato's PC (C:\Speed Delivery App\Backup do app) only every 3 days, not on every push.
 
 ## Compact instructions
 Keep: the current request, files changed, test results, open issues. Drop old screenshots and logs.
