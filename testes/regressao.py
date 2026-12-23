@@ -573,6 +573,15 @@ teste('VOZVOLTA', '8.38', 'Voz da navegação volta sozinha: som interrompido (l
       "mode='dead';AC.bad=1;AC.state='interrupted';log=[];els=[];navSay('T',['a']);await w(()=>els.length);z.push(els.length==1,sp==0,!NVBAD);elOk=0;els=[];navSay('T',['a']);await w(()=>sp);z.push(sp==1,!!NVBAD,nvIco()=='⚠️');"
       "mode='ok';elOk=1;AC.bad=0;let b=document.createElement('button');b.dataset.a='navvoz';document.body.appendChild(b);b.dispatchEvent(new Event('touchend',{bubbles:true}));"+W(250)+"b.click();"+W(700)+"z.push(NVOZ===true,!NVBAD,nvIco()=='🔊');navAudio(0);z.push(!NVKP,AC.state=='suspended');return z.map(Number).join('')})()", r'^1{19}$')
 
+teste('VAN3D', '8.39', 'Speed Van em 3D na navegação: de costas na reta; na curva a van vira primeiro (aparece de lado) e o mapa gira depois; olhando o mapa livre fica no lugar dela na rua; sem seta; some ao sair', 'index.html?m=1&leaflet=real',
+      "(async()=>{"+MK+"document.head.insertAdjacentHTML('beforeend','<style>#lg{display:none!important}</style>');let q1=x=>document.querySelector(x),w=ms=>new Promise(r=>setTimeout(r,ms)),K=Math.cos(o[0]*RD),P=(x,y)=>[o[0]+y/110574,o[1]+x/(111320*K)],z=[],go=(x,y,h)=>{let p=P(x,y);meSet({coords:{latitude:p[0],longitude:p[1],heading:h,speed:12,accuracy:5}})};window.meRoute=()=>{};S.items=[mk('A',1,{c:P(300,400)})];S.trip=[1,1];S.out=[Date.now(),false];save();setTab('map');NTILT=true;"
+      "MEL={id:'A',pts:[P(0,0),P(0,400),P(300,400)],km:.7,min:2,ins:[{o:400,m:'TURN_RIGHT',t:'Vire',st:'Rua B'}],from:o,ts:Date.now(),st0:'',said:{}};MYP={la:P(0,300)[0],lo:P(0,300)[1],ac:5,sp:12,hd:0,ts:Date.now()};MEF=1;fsSet(1);navOn();await w(400);"
+      "let v=q1('#van3'),px=()=>{let d=v.getContext('2d').getImageData(0,0,v.width,v.height).data,n=0;for(let i=3;i<d.length;i+=4)if(d[i]>200)n++;return n/(v.width*v.height)};z.push(!!v,Math.abs(v.__y)<3,px()>.08&&px()<.5,getComputedStyle(q1('#navme .meDot')).visibility=='hidden');"
+      "let r=v.getBoundingClientRect(),c=q1('#mapclip').getBoundingClientRect();z.push(Math.abs(r.left+46-c.left-c.width/2)<2,Math.abs(r.top+55.2-c.top-NAVCY)<2);"
+      "go(0,390,0);let top=0,sg=1;for(let i=0;i<40;i++){await w(40);if(i==15)go(6,400,90);if(i==30)go(24,400,90);if(Math.abs(v.__y)>Math.abs(top))top=v.__y}z.push(top>25&&top<100?1:'<'+top+'>');go(40,400,90);await w(1300);go(55,400,90);await w(1300);z.push(Math.abs(v.__y)<8?1:'<'+v.__y+'>',Math.abs(nvDf(NAVA,-90))<8);"
+      "nvFree();nvGo(P(60,440),16,-20,NTA);await w(150);let m=MEMK.getElement().getBoundingClientRect(),b=v.getBoundingClientRect(),dx=m.left+m.width/2-b.left-b.width/2,dy=m.top+m.height/2-b.top-b.height*.6;z.push(Math.hypot(dx,dy)<8?1:'<'+dx+','+dy+'>',Math.abs(nvDf(v.__y,70))<3);"
+      "navOff();z.push(!q1('#van3'));return z.map(x=>typeof x=='string'?x:+x).join('')})()", r'^1{12}$', vw=320, vh=693)
+
 async def main():
     so = [a for a in sys.argv[1:] if not a.startswith('--parte=')]
     # --parte=1/4 roda só um quarto dos testes: assim dá para rodar as partes ao mesmo tempo
