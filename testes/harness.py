@@ -23,7 +23,7 @@ ORG=None
 AIQ=[]
 async def run(url,steps,vw=390,tag=''):
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+    b=await p.chromium.launch(executable_path=CHROME,args=['--no-sandbox','--disable-audio-output'])
     ctx=await b.new_context(viewport={'width':vw,'height':int(__import__('os').environ.get('VH') or 0) or (800 if vw>1000 else 844)},accept_downloads=True)
     pg=await ctx.new_page()
     errs=[]
