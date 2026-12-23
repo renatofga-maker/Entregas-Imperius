@@ -1,4 +1,7 @@
-# Imperius Roteador de Entregas
+# Speed Delivery (Entrega Certeira)
+
+Official name: **Speed Delivery** in English and on every platform/folder/code; **Entrega Certeira** only when the app language is Portuguese.
+When the app language is English, everything on screen is English (`I18N`/`I18X`/`I18P` in index.html): add the English text with every new phrase.
 
 Delivery PWA for Livraria e Papelaria Imperius (Araçatuba-SP). Owner: Renato.
 Live: https://renatofga-maker.github.io/Entregas-Imperius/ (drivers: `?m=1`, `?m=2`).
@@ -30,7 +33,7 @@ Reply in the language of his last message.
 - Tests are public: no real client names or addresses in them.
 - Live data is read-only for testing (override `save`/`push` first).
 - Layout must fit 320×693 without overflow.
-- Backup to Renato's PC (C:\Smart Deliveries App\Backup do app) only every 3 days, not on every push.
+- Backup to Renato's PC (C:\Speed Delivery App\Backup do app; before Renato renames it: C:\Smart Deliveries App\Backup do app) only every 3 days, not on every push.
 
 ## Compact instructions
 Keep: the current request, files changed, test results, open issues. Drop old screenshots and logs.

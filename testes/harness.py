@@ -6,6 +6,8 @@ import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.path.join(HERE,'..')+'/'
 stub=open(os.path.join(HERE,'leaflet-stub.js'),encoding='utf-8').read()
+# o Leaflet de verdade (BSD-2), para os testes de movimento do mapa: abra com &leaflet=real
+real=open(os.path.join(HERE,'leaflet-1.9.4.js'),encoding='utf-8').read()
 import tempfile,shutil
 SHOTS=os.environ.get('SHOTS',tempfile.gettempdir())
 # Chrome: variável CHROME, senão procura no Linux, Windows e Mac (antes era só /usr/bin/google-chrome)
@@ -55,7 +57,8 @@ async def run(url,steps,vw=390,tag=''):
         elif 'FAIL' in bd.get('text',''): return await route.fulfill(status=502,body='{}')
         else: d={'entregas':[{'rua':'Belarmino Pires','num':'574','bai':'','cli':'Cliente W','pg':'car','vl':45,'troco':None,'ate':'15:00','obs':''},{'rua':'Rua Humaitá','num':'835','bai':'Centro','cli':'Cliente X, Souza','pg':'din','vl':30,'troco':50,'ate':'','obs':''}],'buscas':[{'q':'oral unic','perto':''}],'pergunta':''}
         return await route.fulfill(body=json.dumps({'ok':True,'data':d,'used':'mock'}),content_type='application/json')
-      if 'leaflet' in u and u.endswith('.js'):return await route.fulfill(body=stub,content_type='text/javascript')
+      if 'leaflet=real' in url and 'leaflet' in u and u.endswith('.css'):return await route.fulfill(body=open(os.path.join(HERE,'leaflet-1.9.4.css'),encoding='utf-8').read(),content_type='text/css')
+      if 'leaflet' in u and u.endswith('.js'):return await route.fulfill(body=(real if 'leaflet=real' in url else stub),content_type='text/javascript')
       if 'overpass' in u:
         names=['Rua Cornélio Pires','Avenida Prestes Maia','Avenida Treze de Maio','Rua General Glicério','Rua Bandeirantes','Rua Floriano Peixoto','Rua Tiradentes','Rua Marechal Deodoro','Rua Quinze de Novembro','Rua Sete de Setembro','Avenida Brasília','Rua Antônio Pires do Rio','Rua Duque de Caxias','Rua Luís Pereira Barreto','Avenida Joaquim Pompeu de Toledo','Rua Cussy de Almeida Júnior','Rua Gastão Vidigal']+['Rua Teste %d'%k for k in range(220)]
         return await route.fulfill(body='\n'.join(names),content_type='text/csv')
