@@ -503,7 +503,7 @@ teste('DEDOS', '8.30', 'Navegação (Leaflet de verdade, 3D): arrastar, girar e 
       # a van desenhada no mapa fica no lugar certo da tela
       "let mk0=MEMK.getElement().getBoundingClientRect(),vp=ll([mk0.left+mk0.width/2,mk0.top+mk0.height/2]);z.push(dm(vp,NVS.p)<6?1:JSON.stringify([dm(vp,NVS.p),mk0.left,mk0.top,mk0.width,mk0.height,NVTL,NAVA,cx,NAVCY]));"
       # girar + aproximar
-      "let A0=NAVA,z0=map.getZoom();e=await drag([[cx-60,330],[cx+60,330]],[[cx-20,250],[cx+30,420]]);z.push(Math.abs(nvDf(NAVA,A0))>40,Math.abs(map.getZoom()-z0)>.1,Math.max(...e)<20?1:'<'+e+'>');"
+      "let A0=NAVA,z0=map.getZoom();e=await drag([[cx-60,330],[cx+60,330]],[[cx-20,250],[cx+30,420]]);z.push(Math.abs(nvDf(NAVA,A0))>40,Math.abs(map.getZoom()-z0)>.1,Math.max(...e)<8?1:'<'+e+'>');"
       "q1('#mrc').click();await w(900);z.push(!NVU,!q1('#mrc'),dm(NVC,NVS.p)<.5,Math.abs(nvDf(NAVA,-NVS.h))<1,Math.abs(map.getZoom()-16)<.02);"
       # so pinca: segue
       "await drag([[cx-30,300],[cx+30,300]],[[cx-60,300],[cx+60,300]]);await w(200);z.push(!NVU,Math.abs(map.getZoom()-17)<.1,dm(NVC,NVS.p)<.5);"
@@ -612,6 +612,12 @@ teste('POSAUTO', '8.42', 'Posição do motorista: enviada sozinha com viagem na 
 
 teste('POSLOJA', '8.42', 'Mapa da loja: na rua, o último lugar do motorista fica apagado com "há 25 min"; posição de antes da viagem ou sem viagem na rua não aparece', 'index.html?leaflet=real',
       "(async()=>{"+MK+"let w=ms=>new Promise(r=>setTimeout(r,ms)),V=()=>[...document.querySelectorAll('#map .vmk')],n=Date.now(),z=[];setTab('map');await w(500);let p=m=>({la:o[0],lo:o[1],ts:n-m*6e4});S.out=[true,false];S.ots=[n-40*6e4,0];POS={0:p(25)};drawPos();z.push(V().length==1,V()[0].dataset.ago=='há 25 min',V()[0].querySelector('canvas').style.opacity=='0.5');POS={0:p(0)};drawPos();z.push(!V()[0].dataset.ago);POS={0:p(700)};drawPos();z.push(V().length==0);S.out=[false,false];POS={0:p(25)};drawPos();z.push(V().length==0,posAgo(65*6e4)=='há 1h05');return z.map(Number).join('')})()", r'^1{7}$')
+
+teste('VANBAIXO', '8.43', 'Navegação: a van fica mais embaixo na tela (mais rua à frente), sem encostar no nome da rua, na velocidade nem nos botões, em 2D e 3D (320 px)', 'index.html?m=1&leaflet=real',
+      "(async()=>{"+MK+"document.head.insertAdjacentHTML('beforeend','<style>#lg{display:none!important}</style>');let q1=x=>document.querySelector(x),w=ms=>new Promise(r=>setTimeout(r,ms)),K=Math.cos(o[0]*RD),P=(x,y)=>[o[0]+y/110574,o[1]+x/(111320*K)],z=[];window.meRoute=()=>{};S.items=[mk('A',1,{rua:'Rua Exemplo Comprida',num:'2299',cli:'Cliente Com Nome Comprido de Teste Ltda',c:P(300,400)})];S.trip=[1,1];S.out=[Date.now(),false];save();setTab('map');"
+      "MEL={id:'A',pts:[P(0,0),P(0,400),P(300,400)],km:.7,min:2,said:{},ins:[{o:400,m:'TURN_RIGHT',t:'Vire à direita para a Rua Exemplo',st:'Rua Exemplo'}],from:o,ts:Date.now(),st0:'Rua Orestes Exemplo Comprida'};for(let tilt of[false,true]){NTILT=tilt;MYP={la:P(0,50)[0],lo:P(0,50)[1],ac:5,sp:0,hd:0,ts:Date.now()};MEF=1;fsSet(1);navOn();await w(700);"
+      "let v=q1('#van3'),c=v.getContext('2d'),d=c.getImageData(0,0,v.width,v.height).data,r=v.getBoundingClientRect(),y0=1e9,y1=0,x0=1e9,x1=0;for(let i=3;i<d.length;i+=4)if(d[i]>200){let k=(i-3)/4,x=k%v.width,y=k/v.width|0;y0=Math.min(y0,y);y1=Math.max(y1,y);x0=Math.min(x0,x);x1=Math.max(x1,x)}let s=r.width/v.width,B={l:r.left+x0*s,r:r.left+x1*s,t:r.top+y0*s,b:r.top+y1*s},hit=e=>{let a=e.getBoundingClientRect();return a.width&&a.left<B.r+2&&a.right>B.l-2&&a.top<B.b+2&&a.bottom>B.t-2};"
+      "let bar=q1('#mebar').getBoundingClientRect().top,els=[...document.querySelectorAll('#mapclip>*, #mebar, body>button')].filter(e=>!e.contains(v)&&!['map','navme','van3','nvlabs'].includes(e.id)&&getComputedStyle(e).pointerEvents!='x'&&e.getBoundingClientRect().height<200&&getComputedStyle(e).display!='none');let h=els.filter(hit).map(e=>e.id||e.className);z.push(Math.abs(bar-92-NAVCY-q1('#mapclip').getBoundingClientRect().top)<=2?1:'<'+[bar,NAVCY]+'>',h.length?'<'+h+'>':1,B.b<bar-54?1:'<b'+[B.b,bar]+'>',B.t>q1('#navb').getBoundingClientRect().bottom+150);navOff();await w(200)}return z.map(x=>typeof x=='string'?x:+x).join('')})()", r'^1{8}$', vw=320, vh=693)
 
 async def main():
     so = [a for a in sys.argv[1:] if not a.startswith('--parte=')]
