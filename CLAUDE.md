@@ -4,7 +4,7 @@ Official name: **Speed Delivery** in English and on every platform/folder/code; 
 When the app language is English, everything on screen is English (`I18N`/`I18X`/`I18P` in index.html): add the English text with every new phrase.
 
 Delivery PWA for Livraria e Papelaria Imperius (Araçatuba-SP). Owner: Renato.
-Live: https://renatofga-maker.github.io/Entregas-Imperius/ (drivers: `?m=1`, `?m=2`).
+Live: https://renatofga-maker.github.io/speed-delivery/ (drivers: `?m=1`, `?m=2`).
 Renato tests on an iPhone 15 with Display Zoom (320×693) as a home-screen app.
 
 ## Before any work: summarize first
