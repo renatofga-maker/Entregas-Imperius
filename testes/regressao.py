@@ -528,6 +528,12 @@ CARTAO = ("(async()=>{"+MK+H823+"S.items=[mk('A',1,{pri:true,priM:1,po:1,pg:'din
 for _c, _u in (('CARTAOM', 'index.html?m=1'), ('CARTAOL', 'index.html')):
     teste(_c, '8.24', 'Tocar em qualquer entrega abre o cartão dela em tela cheia, sem rolar (320 px, tela útil de 600); arrastar troca de cartão até o último; Google Maps abre a rota a partir desta entrega, acima do Entregue; feita uma, aparece a seguinte', _u, CARTAO, r'^ABCNN,true,C,3 de 4,B,true,true,C,true,true,false,true$', vw=320, vh=600)
 
+teste('SEMAFORO', '8.32', 'Semáforos de Araçatuba no mapa de perto (um ícone por cruzamento) e escondidos de longe', 'index.html?leaflet=real',
+      "(async()=>{let w=ms=>new Promise(r=>setTimeout(r,ms)),n=()=>document.querySelectorAll('#map .sem').length;setTab('map');await w(900);map.setView([-21.2076,-50.4392],16,{animate:false});await w(2500);let a=n();map.setView([-21.2076,-50.4392],13,{animate:false});await w(2000);return a+','+n()})()", r'^70,0$', vw=320, vh=693)
+
+teste('SYNCEN', '8.32', 'Inglês: o aviso de sincronização no topo também aparece em inglês', 'index.html',
+      "(async()=>{try{localStorage.eLang='en'}catch(e){}let w=ms=>new Promise(r=>setTimeout(r,ms)),f=document.createElement('iframe');document.body.appendChild(f);f.src=location.pathname+'?en=1';await new Promise(r=>f.onload=r);await w(900);let z=[];for(let s of['🟢 Sincronizado em tempo real','⏳ Conectando…']){f.contentWindow.eval('sy('+JSON.stringify(s)+')');await w(300);z.push(f.contentDocument.querySelector('#sync').textContent)}localStorage.removeItem('eLang');return z.join('|')})()", r'^Synced in real time\|Connecting…$')
+
 async def main():
     so = sys.argv[1:]
     falhou = 0
