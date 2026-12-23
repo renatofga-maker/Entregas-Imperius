@@ -649,6 +649,11 @@ teste('SAIUVAZIO', '8.46', 'Sem entregas não dá para marcar "Saiu para entrega
       "let b=document.createElement('button');b.dataset.a='out';b.dataset.d=0;document.body.appendChild(b);b.click();z.push(!S.out[0]);S.out[0]=true;S.ots[0]=Date.now()-4e6;OUTE=[];outFix();z.push(!!S.out[0],np==1);OUTE[0]-=13e4;DG.pull=0;outFix();z.push(!!S.out[0]);DG.pull=Date.now();outFix();z.push(!S.out[0],!S.ots[0]);"
       "S.items=[mk('A',1,{rd:3})];R();z.push(!!q('[data-a=out]'));b.click();z.push(!!S.out[0]);OUTE=[Date.now()-1e7];DG.pull=Date.now();outFix();z.push(!!S.out[0]);S.items=[mk('N',1,{rd:4})];outFix();z.push(!!S.out[0]);return z.map(Number).join('')})()", r'^1{16}$', vw=320, vh=693)
 
+teste('FOTOAUTO', '8.47', 'Fotos da galeria são lidas sozinhas, sem tocar em Ler; da câmera esperam o botão; misturadas, lê todas; escolher mais durante a leitura espera a vez; nada é registrado sozinho', 'index.html',
+      "(async()=>{let z=[],rd=[],rel=null,w=ms=>new Promise(r=>setTimeout(r,ms)),q=x=>document.querySelector(x),n0=S.items.length,pick=(id,k)=>{let d=new DataTransfer();for(let i=0;i<k;i++)d.items.add(new File([new Uint8Array(9)],'f'+i+'.jpg',{type:'image/jpeg'}));q(id).files=d.files;q(id).dispatchEvent(new Event('change',{bubbles:true}))};phRead=async f=>{rd.push(f.length);await new Promise(r=>rel=r)};q('#inp').value='';"
+      "pick('#phf',4);await w(400);z.push(rd.join()=='4',PHQ.length==0,q('#fsheet').classList.contains('on'),!q('[data-phgo]'));pick('#phf',2);await w(400);z.push(rd.join()=='4',PHQ.length==2);rel();await w(100);z.push(rd.join()=='4,2');rel();await w(50);"
+      "pick('#phc',1);await w(400);z.push(rd.join()=='4,2',PHQ.length==1,!!q('[data-phgo]'));q('[data-phgo]').click();await w(50);z.push(rd.join()=='4,2,1');rel();await w(50);pick('#phc',1);await w(300);pick('#phf',2);await w(400);z.push(rd.join()=='4,2,1,3');rel();z.push(S.items.length==n0);return z.map(Number).join('')})()", r'^1{13}$', vw=320, vh=693)
+
 async def main():
     so = [a for a in sys.argv[1:] if not a.startswith('--parte=')]
     # --parte=1/4 roda só um quarto dos testes: assim dá para rodar as partes ao mesmo tempo
