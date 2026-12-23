@@ -534,8 +534,21 @@ teste('SEMAFORO', '8.32', 'Semáforos de Araçatuba no mapa de perto (um ícone 
 teste('SYNCEN', '8.32', 'Inglês: o aviso de sincronização no topo também aparece em inglês', 'index.html',
       "(async()=>{try{localStorage.eLang='en'}catch(e){}let w=ms=>new Promise(r=>setTimeout(r,ms)),f=document.createElement('iframe');document.body.appendChild(f);f.src=location.pathname+'?en=1';await new Promise(r=>f.onload=r);await w(900);let z=[];for(let s of['🟢 Sincronizado em tempo real','⏳ Conectando…']){f.contentWindow.eval('sy('+JSON.stringify(s)+')');await w(300);z.push(f.contentDocument.querySelector('#sync').textContent)}localStorage.removeItem('eLang');return z.join('|')})()", r'^Synced in real time\|Connecting…$')
 
+ASKSETUP = "TOK='t';localStorage.removeItem('eASK');ASKH=[];"+MK+"let q=s=>document.querySelector(s),ask=async t=>{q('#askq').value=t;q('#askgo').click();"+W(600)+"},LONGA=Array.from({length:40},(_,k)=>(k+1)+'. Cliente '+k+' | Rua Teste '+k+', '+(100+k)+' | Centro').join('\\n');"
+teste('ASKMEM', '8.33', 'Ask AI (servidor antigo): a lista inteira da resposta anterior vai na pergunta seguinte; a conversa continua depois de fechar; Nova conversa limpa', 'index.html',
+      "(async()=>{"+ASKSETUP+"AISV=1;let T=[];window.aiCall=async(t,m)=>{T.push(m+t);return{resposta:T.length==1?LONGA:'**ok**'}};askOpen();"+W(100)+"await ask('list the addresses');await ask('clean it: only street and number');let z=[/^pergunta/.test(T[1]),T[1].includes('Rua Teste 39, 139'),/PERGUNTA ATUAL: clean it/.test(T[1]),!q('#askmsgs').textContent.includes('**')];rpClose();askOpen();"+W(100)+"z.push(document.querySelectorAll('#askmsgs .bub.me').length==2,JSON.parse(localStorage.eASK).length==2);let r=q('#asknew').getBoundingClientRect(),x=q('#rpp .rph [data-a=rpx]').getBoundingClientRect();z.push(r.right<=x.left&&x.right<=innerWidth&&r.height>=44);q('#asknew').click();z.push(document.querySelectorAll('#askmsgs .bub.me').length==0,localStorage.eASK=='[]');return z.map(Number).join('')})()", r'^1{9}$', vw=320, vh=693)
+teste('ASKCHAT', '8.33', 'Ask AI (servidor novo): manda a conversa em mensagens; a IA pede DADOS e o app devolve e pergunta de novo', 'index.html',
+      "(async()=>{"+ASKSETUP+"AISV=2;S.items=[];S.log=[1,2,3].map(k=>({...mk('H'+k,k,{done:1,doneTs:Date.now()-k*6e5,bai:k<3?'Centro':'Vila Nova',vl:10}),day:S.day,ak:'a1'}));let B=[];window.aiCall=async(t,m,c,x)=>{B.push(JSON.parse(JSON.stringify({m,c,s:x.msgs})));return{resposta:B.length==1?LONGA:B.length==2?'DADOS: {\"de\":\"'+S.day+'\",\"ate\":\"'+S.day+'\",\"agrupar\":\"bairro\",\"lista\":true}':'pronto'}};askOpen();"+W(100)+"await ask('list');await ask('by neighbourhood?');let u=B[2].s[B[2].s.length-1].t;return [B.length==3,B[1].m=='chat',B[1].s.map(x=>x.r).join('')=='uau',B[1].s[1].t==LONGA,/COMO O APP FUNCIONA/.test(B[1].c),/3 entregas feitas, R\\$ 30/.test(u),/Centro: 2 entregas, R\\$ 20/.test(u),/Rua H3 13, Vila Nova/.test(u),q('#askmsgs').lastElementChild.textContent.startsWith('pronto')].map(Number).join('')})()", r'^1{9}$')
+teste('ASKBUSCA', '8.33', 'Ask AI: a IA pede o endereço de uma empresa e o app procura na agenda, nas entregas feitas e no mapa; pedido repetido sem fim vira um aviso', 'index.html',
+      "(async()=>{"+ASKSETUP+"AISV=1;Object.assign(CL,{a:{n:'Loja Exemplo',rua:'Rua Modelo',num:'50',bai:'Centro'}});window.lfSearch=async()=>[{nm:'Loja Exemplo Centro',ad:'Rua Mapa 9, Araçatuba',c:ORG()}];let last='',n=0;window.aiCall=async t=>{n++;last=t;return{resposta:'BUSCAR: {\"nome\":\"Loja Exemplo\"}'}};let d=await aiSmart('onde fica?','c');return [/Loja Exemplo: Rua Modelo 50, Centro/.test(last),/Rua Mapa 9/.test(last),n==4,d.resposta==AIFAIL].map(Number).join('')})()", r'^1111$')
+
 async def main():
-    so = sys.argv[1:]
+    so = [a for a in sys.argv[1:] if not a.startswith('--parte=')]
+    # --parte=1/4 roda só um quarto dos testes: assim dá para rodar as partes ao mesmo tempo
+    for a in sys.argv[1:]:
+        if a.startswith('--parte='):
+            k, n = map(int, a[8:].split('/'))
+            T[:] = T[k-1::n]
     falhou = 0
     for t in T:
         if so and t['cod'] not in so: continue
